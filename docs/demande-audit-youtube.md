@@ -212,15 +212,32 @@ Mesure de la page : la zone allant de « Accès à votre compte Google » à la 
 « Services tiers » fait 1 367 px de haut pour une fenêtre de 911 px. À 67 % de zoom
 elle tient dans un seul écran, barre d'adresse comprise.
 
-### Les pièces, et où elles sont — 07/12/2026
+### Les sept pièces — état final du 07/12/2026
 
-| Pièce | Champ | Fichier |
+Répondre « oui » à « accessible au public » a supprimé le compte de démonstration mais
+fait apparaître **deux pièces obligatoires de plus** : la capture de la page d'accueil
+et la documentation des conditions d'utilisation. Le marché reste avantageux — aucun
+compte Google jetable à créer, aucun mot de passe à transmettre.
+
+Tous les fichiers sont dans `C:\Dev\RESSOURCES\monflux\`, dans l'ordre des champs :
+
+| Ordre | Champ du formulaire | Fichier |
 | --- | --- | --- |
-| Règles de confidentialité | section 5, obligatoire | `regles-confidentialite-mon-flux.png` |
-| Consentement OAuth et révocation | section 5, cas (a) | `oauth-mon-flux.png` |
-| Lecteur et intégration | section 5, cas (c) | `lecteur-mon-flux.png` |
-| Schéma d'architecture | section 6 | `docs/audit/architecture-mon-flux.png` |
-| Parcours utilisateur | section 6 | `docs/audit/parcours-utilisateur-mon-flux.png` |
+| 1 | Section 5 — justificatifs requis | `regles-confidentialite-mon-flux.png` |
+| 2 | Section 5 — page d'accueil, lien confidentialité, marque YouTube | `page-accueil-mon-flux.png` |
+| 3 | Section 5 — documentation des conditions d'utilisation | `conditions-utilisation-mon-flux.png` |
+| 4 | Section 5 — si applicable : flux OAuth (a) et lecteur (c) | `oauth-et-lecteur-mon-flux.png` |
+| 5 | Section 6 — diagramme d'architecture | `architecture-mon-flux.png` |
+| 6 | Section 6 — parcours utilisateur | `parcours-utilisateur-mon-flux.png` |
+| 7 | Section 6 — autres documents | *(laisser vide)* |
+
+Le champ 4 couvre les cas (a) et (c) d'un seul fichier : d'où le montage du
+consentement, de la révocation et du lecteur sur une même image.
+
+Pour la pièce 2, la page de présentation `dahu-concept.fr/references/mon-flux/` ne
+convenait pas — 753 caractères, aucune mention de YouTube, aucun lien vers la
+politique. C'est la page d'accueil du dépôt qui sert, après ajout au README du lien de
+confidentialité et de l'attribution YouTube (commit `3fc9c0c`).
 
 **Les trois captures ne sont pas dans le dépôt**, qui est public : elles montrent des
 adresses de courriel personnelles, des abonnements et la barre d'outils du navigateur.
