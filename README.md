@@ -6,6 +6,15 @@ de page d'accueil, pas de Shorts sauf si on les demande.
 
 Expo SDK 58 · React Native · TypeScript · expo-router · SQLite local · aucun serveur.
 
+**[Télécharger l'APK](https://github.com/Epilouptique/MonFluxApp/releases/latest)** ·
+**[Confidentialité et conditions d'utilisation](https://dahu-concept.fr/references/mon-flux/confidentialite/)**
+
+Mon Flux n'est pas affilié à YouTube ni à Google LLC. YouTube est une marque de
+Google LLC. L'application utilise les services API YouTube ; en l'utilisant, vous
+acceptez les [conditions d'utilisation de YouTube](https://www.youtube.com/t/terms)
+et votre usage est soumis à la
+[politique de confidentialité de Google](https://policies.google.com/privacy).
+
 ## Démarrer
 
 ```powershell
