@@ -173,10 +173,44 @@ compte Google jetable, abonné à quelques chaînes pour que le flux ne soit pas
 | Numéro de projet Google Cloud | 631781454408 |
 | Points de terminaison | `subscriptions.list` et `videos.list`, à l'exclusion de tout autre |
 
-Cette section réclame aussi des « justificatifs requis » par projet : captures de la
-politique de confidentialité et de l'écran de consentement OAuth, aux normes de
-qualité données par le formulaire (1 280 × 720 minimum, texte lisible, barre d'adresse
-visible pour les pages web, noms de fichiers parlants).
+### Justificatifs exigés par la section 5 — texte relevé le 07/12
+
+Relevé mot pour mot dans le formulaire, après avoir choisi le cas d'utilisation
+« Sites Web et applications mobiles ». Ces exigences dépendent des réponses données,
+donc elles ne valent que pour cette configuration.
+
+**Obligatoire :**
+
+> Captures d'écran des règles de confidentialité (montrant les sections YouTube, le
+> lien vers les règles de confidentialité de Google, les règles relatives à la
+> suppression, etc.)
+
+**Si applicable — deux cas nous concernent :**
+
+> a) Captures d'écran du flux OAuth (si le type OAuth est défini sur « Oui ») : écran
+> de consentement, habilitations, révocation
+>
+> c) Captures d'écran du lecteur / de l'intégration (si le cas d'utilisation est
+> « Enseignement et recherche », « Smart TV, consoles et matériel » ou **« Sites Web et
+> applications mobiles »**)
+
+Il faut donc trois pièces, pas une : la politique, le parcours OAuth, et le lecteur
+intégré dans l'application.
+
+**Un seul fichier par champ.** Le formulaire le dit : « Si vous importez plusieurs
+fichiers ou un fichier de plus de 10 Mo, cela entraînera une erreur lors de l'envoi. »
+Chaque pièce doit donc tenir sur une image unique.
+
+Normes de qualité : 1 280 × 720 minimum, texte lisible, barre d'adresse du navigateur
+visible pour les pages web, noms de fichiers parlants, JPEG ou PNG seulement.
+
+**Vérifié le 07/12 sur la page en ligne** : elle contient bien les trois éléments
+réclamés — lien vers `policies.google.com/privacy`, lien vers les conditions YouTube,
+et lien vers la page de révocation des autorisations du compte Google.
+
+Mesure de la page : la zone allant de « Accès à votre compte Google » à la fin de
+« Services tiers » fait 1 367 px de haut pour une fenêtre de 911 px. À 67 % de zoom
+elle tient dans un seul écran, barre d'adresse comprise.
 
 ### Section 6 — Justificatifs
 
