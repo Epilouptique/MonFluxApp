@@ -94,4 +94,6 @@ if ($Brouillon) { $arguments += '--draft' }
 
 & gh @arguments
 Write-Output ''
-& gh release view $etiquette --json url, isDraft, assets
+# Sans espace apres les virgules : PowerShell couperait sinon la liste en trois
+# arguments distincts, et gh refuserait avec « accepts at most 1 arg(s), received 3 ».
+& gh release view $etiquette --json url,isDraft,tagName,assets
