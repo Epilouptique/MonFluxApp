@@ -43,6 +43,7 @@ yarn-error.*
 # Dahu-Concept 
 *.zip 
 CLAUDE.md 
+.claude/ 
 .env 
 .sonde.json 
 tools/journal-build.txt 
