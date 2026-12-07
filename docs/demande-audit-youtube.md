@@ -2,6 +2,23 @@
 
 Rédigé le 24/11/2026. Point 3 du plan arrêté le 21/11.
 
+## ENVOYÉE LE 07/12/2026
+
+Formulaire *YouTube API Services — Audit and Quota Extension* envoyé depuis le compte
+`dahu.concept@gmail.com`, pour le projet Cloud 631781454408 (`monflux-515013`).
+
+Ce qui a été déclaré : audit de conformité, **aucune augmentation de quota demandée**,
+moins de 1 000 requêtes par jour, deux points de terminaison (`subscriptions.list`,
+`videos.list`), application accessible au public depuis la release GitHub v1.0.0.
+Six pièces jointes. Les deux questions ouvertes — fusion API/RSS et valeur
+indépendante — sont posées franchement dans le texte de la section 3.
+
+Google ne publie pas de délai de réponse. Rien n'est bloqué en attendant : l'APK est
+distribué, l'application fonctionne.
+
+Le reste du document garde la trace de l'instruction du dossier, utile si Google
+demande des compléments ou s'il faut refaire une demande.
+
 ---
 
 ## Ce que j'ai découvert et qui change le calcul
