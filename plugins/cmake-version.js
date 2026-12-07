@@ -6,11 +6,19 @@ const { withAppBuildGradle } = require('expo/config-plugins');
 // Windows, même avec LongPathsEnabled, puisque le binaire lui-même n'en tient pas
 // compte. CMake 3.31.6 embarque ninja 1.12.1, qui les gère.
 //
-// Sans effet sur les builds EAS, qui tournent sous Linux et ignorent cette limite.
+// Le contournement ne vaut que pour Windows, et il doit s'y limiter : les serveurs
+// EAS tournent sous Linux, n'ont pas cette version de CMake installée, et le build y
+// echoue avec « [CXX1300] CMake '3.31.6' was not found in SDK, PATH, or by cmake.dir
+// property ». C'est arrive le 07/12/2026, sur un greffon dont le commentaire affirmait
+// justement l'inverse sans que ce soit verifie.
 const VERSION_CMAKE = '3.31.6';
 const MARQUEUR = '// version de CMake imposee par plugins/cmake-version.js';
 
 module.exports = function withVersionCmake(config) {
+  // La verification porte sur la machine qui execute « prebuild » : Windows chez nous,
+  // Linux sur les serveurs EAS. Ailleurs qu'ici, on ne touche a rien.
+  if (process.platform !== 'win32') return config;
+
   return withAppBuildGradle(config, (configuration) => {
     const fichier = configuration.modResults;
 

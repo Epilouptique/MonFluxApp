@@ -224,6 +224,23 @@ par la configuration, pas par des fichiers natifs committés. Attention, `prebui
 réécrit aussi les scripts de `package.json` en `expo run:*` — les remettre à la main
 plutôt que par `git checkout`, qui emporterait au passage les dépendances ajoutées.
 
+### Piège : un greffon de configuration s'exécute aussi sur EAS
+
+`plugins/cmake-version.js` impose CMake 3.31.6 pour contourner la limite des chemins
+longs de Windows. Son commentaire affirmait qu'il était « sans effet sur les builds
+EAS » — c'était faux, et jamais vérifié : le greffon écrivait la contrainte dans
+`build.gradle` sans condition, et le build EAS du 07/12/2026 a échoué sur
+`[CXX1300] CMake '3.31.6' was not found in SDK, PATH, or by cmake.dir property`,
+les serveurs EAS tournant sous Linux sans cette version.
+
+Un greffon de configuration tourne partout où `prebuild` tourne, machine locale **et**
+serveur de build. Un contournement propre à un système doit donc tester
+`process.platform`. `__tests__/plugins.test.ts` vérifie désormais les deux branches
+pour les deux greffons, ce qui aurait évité de perdre un build.
+
+`plugins/cle-debug.js` est hors de cause : il ne touche que la signature de debug,
+inutilisée par un build de release.
+
 ## Risques ouverts
 
 1. **Règles développeur YouTube.** Instruit en détail dans `docs/regles-youtube.md`.
