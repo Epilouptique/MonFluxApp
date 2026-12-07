@@ -64,21 +64,15 @@ $changelogs = Get-ChildItem 'fastlane\metadata\android\fr-FR\changelogs\*.txt' -
   Sort-Object { [int]($_.BaseName) } -Descending
 $notes = if ($changelogs) { [System.IO.File]::ReadAllText($changelogs[0].FullName).Trim() } else { "Version $version." }
 
-$notes = @"
-$notes
+# Le bloc d'installation vit dans docs/notes-release.md et non dans ce script : un
+# .ps1 est lu en ANSI par PowerShell 5.1 faute de BOM, ce qui massacre les accents.
+# ReadAllText lit en UTF-8, donc les accents du fichier arrivent intacts.
+# Le 07/12/2026, faute de cela, la release v1.0.0 est partie sans ses accents et il a
+# fallu les remettre a la main dans l'editeur GitHub avant publication.
+# Ce commentaire est volontairement sans accents : il ne doit pas subir ce qu'il decrit.
+$installation = [System.IO.File]::ReadAllText('C:\Dev\MonFluxApp\docs\notes-release.md').Trim()
 
-## Installation
-
-Telecharger l'APK ci-dessous et l'ouvrir sur l'appareil. Android demandera
-l'autorisation d'installer depuis cette source.
-
-Pour recevoir les mises a jour automatiquement, ajouter ce depot dans
-[Obtainium](https://github.com/ImranR98/Obtainium) :
-``https://github.com/Epilouptique/MonFluxApp``
-
-Cette application n'est pas distribuee par F-Droid : elle depend des services Google
-Play pour la connexion, ce que leur politique interdit. Voir ``docs/f-droid.md``.
-"@
+$notes = $notes + "`r`n`r`n" + $installation
 
 $nom = "monflux-$version.apk"
 $copie = Join-Path $env:TEMP $nom
