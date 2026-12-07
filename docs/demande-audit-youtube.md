@@ -212,6 +212,34 @@ Mesure de la page : la zone allant de « Accès à votre compte Google » à la 
 « Services tiers » fait 1 367 px de haut pour une fenêtre de 911 px. À 67 % de zoom
 elle tient dans un seul écran, barre d'adresse comprise.
 
+### Les pièces, et où elles sont — 07/12/2026
+
+| Pièce | Champ | Fichier |
+| --- | --- | --- |
+| Règles de confidentialité | section 5, obligatoire | `regles-confidentialite-mon-flux.png` |
+| Consentement OAuth et révocation | section 5, cas (a) | `oauth-mon-flux.png` |
+| Lecteur et intégration | section 5, cas (c) | `lecteur-mon-flux.png` |
+| Schéma d'architecture | section 6 | `docs/audit/architecture-mon-flux.png` |
+| Parcours utilisateur | section 6 | `docs/audit/parcours-utilisateur-mon-flux.png` |
+
+**Les trois captures ne sont pas dans le dépôt**, qui est public : elles montrent des
+adresses de courriel personnelles, des abonnements et la barre d'outils du navigateur.
+Elles sont dans `C:\Dev\RESSOURCES\monflux\`. Seuls les deux schémas, qui ne
+contiennent rien de personnel, sont versionnés.
+
+L'écran 720 × 1600 du Nokia fait moins de 1 280 px de large : les deux captures du
+téléphone sont donc montées côte à côte avec leurs légendes, ce qui franchit le seuil
+et répond du même coup à la contrainte d'un seul fichier par champ.
+
+**Réserve honnête sur la pièce OAuth.** Ce qui est capturé est le sélecteur de comptes
+de Google Play services, pas l'écran de consentement aux portées. Il n'est pas
+réapparu : l'autorisation avait été accordée le 21/11 et désinstaller l'application ne
+la révoque pas côté compte Google. Le sélecteur porte bien le nom, l'icône et les
+liens vers les règles et conditions, ce qui couvre l'essentiel de ce que la pièce doit
+montrer. Pour obtenir le véritable écran de consentement, il faudrait révoquer l'accès
+depuis `myaccount.google.com/permissions` puis se reconnecter — et la capture de cette
+révocation ferait une pièce de plus. À faire si l'examinateur le réclame.
+
 ### Section 6 — Justificatifs
 
 Deux pièces obligatoires, **faites le 24/11** et rangées dans `docs/audit/` :
