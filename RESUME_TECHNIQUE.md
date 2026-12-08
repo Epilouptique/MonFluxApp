@@ -152,6 +152,28 @@ ses proportions dès que le plafond s'applique, et la vidéo se retrouve réduit
 collée à gauche. La hauteur est calculée d'abord, la largeur en découle, et le cadre
 est centré.
 
+### Piège : « Lancer directement » ne marchait pas sur iOS
+
+Constaté le 08/12/2026 sur le premier build TestFlight. Le réglage était actif, mais
+appuyer sur une vidéo laissait l'écran intermédiaire affiché au lieu de passer en
+lecture plein écran. Sur Android le même code fonctionnait.
+
+Deux causes cumulées, dans la page du lecteur :
+
+1. `playerVars.autoplay: 1` est **ignoré par WKWebView**. Le démarrage doit être
+   demandé à l'API, par `playVideo()` dans `onReady`. Sans effet si la lecture a déjà
+   commencé, donc le correctif ne change rien sur Android.
+2. iOS n'autorise un démarrage sans geste de l'utilisateur **qu'en sourdine**. Le
+   lecteur partait avec le son, donc la lecture ne partait pas du tout. `onStateChange`
+   contenait déjà le `unMute()` qui rétablit le son à la première image, mais rien ne
+   mettait le lecteur en sourdine au départ : la moitié de la séquence manquait.
+   `mute: 1` est désormais posé en même temps qu'`autoplay`.
+
+À retenir : le plein écran n'est pas déclenché par le réglage lui-même, mais par
+l'état `1` (lecture en cours) remonté par le lecteur. Tout ce qui empêche la lecture
+de démarrer empêche donc aussi le plein écran, et le symptôme visible est un écran
+intermédiaire qui « reste », pas une erreur de lecture.
+
 ## Android
 
 Ajouté le 20/11/2026. Le code est resté commun aux deux plateformes ; seules quatre

@@ -59,9 +59,12 @@ function pageLecteur(videoId: string, lectureAuto: boolean): string {
       width: '100%',
       height: '100%',
       playerVars: {
-        // La WebView autorise la lecture sans geste préalable (mediaPlaybackRequires
-        // UserAction à false), donc le son part bien dès le début.
         autoplay: ${lectureAuto ? 1 : 0},
+        // iOS refuse tout démarrage automatique avec son, quel que soit le réglage de
+        // la WebView : la lecture ne part pas du tout et l'état « 1 » n'arrive jamais,
+        // donc le passage en plein écran non plus. On démarre donc en sourdine, seul
+        // cas autorisé, et onStateChange rétablit le son dès la première image.
+        mute: ${lectureAuto ? 1 : 0},
         playsinline: 1,
         modestbranding: 1,
         rel: 0,
@@ -90,6 +93,11 @@ function pageLecteur(videoId: string, lectureAuto: boolean): string {
           // d'un seul ne justifie pas de supprimer une fonction pour tous, et
           // cc_load_policy suffit dans le cas général. Voir docs/regles-youtube.md.
           post({ type: 'pret' });
+          // Le paramètre « autoplay » de l'iframe est ignoré par WKWebView : le
+          // démarrage doit être demandé explicitement à l'API, une fois le lecteur
+          // prêt. Sans effet si la lecture a déjà commencé, donc inoffensif sur
+          // Android, où autoplay suffisait.
+          if (${lectureAuto ? 'true' : 'false'}) { try { e.target.playVideo(); } catch (x) {} }
         },
         onStateChange: function(e){
           // iOS n'autorise le démarrage automatique qu'en sourdine : on rétablit le
