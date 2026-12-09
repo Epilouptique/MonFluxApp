@@ -89,8 +89,10 @@ VOS DONNÉES RESTENT CHEZ VOUS
 
 L'historique de lecture et la liste « à regarder » sont stockés sur votre iPhone et
 ne sont jamais envoyés à YouTube ni à personne d'autre. L'application n'a aucun
-serveur, aucun compte à créer, aucune publicité et aucun traceur. La connexion
-Google sert uniquement à lire la liste de vos abonnements, en lecture seule.
+serveur, aucun compte à créer et aucun traceur. Elle n'affiche aucune publicité de
+son côté ; seules les annonces du lecteur YouTube officiel peuvent apparaître, comme
+sur YouTube. La connexion Google sert uniquement à lire la liste de vos abonnements,
+en lecture seule.
 
 Se déconnecter supprime tout de l'appareil.
 
