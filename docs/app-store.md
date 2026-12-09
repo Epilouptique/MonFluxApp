@@ -1,5 +1,33 @@
 # App Store Connect — champs prêts à coller
 
+## État au 09/12/2026 — fiche remplie
+
+Tout est saisi dans App Store Connect, sauf le compte de démonstration. Quatre écarts
+par rapport à ce qui était prévu plus bas, à connaître avant de relire ce document :
+
+**Le nom « Mon Flux » est déjà pris sur l'App Store**, ainsi que « MonFlux ». Apple
+impose l'unicité du nom sur tout le store, contrairement à Google Play. La fiche
+s'appelle donc **« Mon Flux Vidéo »**. Sans effet sur le nom affiché sous l'icône,
+qui vient de la configuration Expo et reste « Mon Flux ».
+
+**La langue principale était l'anglais américain**, héritée de la création de la
+fiche. Elle est passée en français, et une localisation française a été ajoutée.
+
+**Les captures 1290 × 2796 ne sont plus acceptées.** App Store Connect demande
+désormais 1206 × 2622 ou 1179 × 2556. Les six captures ont été redimensionnées en
+1206 × 2622 — les proportions ne diffèrent que de 0,3 %, la déformation est
+invisible. Les sources restent dans `C:\Dev\RESSOURCES\monflux`.
+
+**La classification obtenue est 16+**, pas 17+ : Apple a changé son barème. Les
+réponses restent celles prévues plus bas — oui à l'accès web sans restriction et au
+contenu généré par les utilisateurs. S'y ajoute **oui à la publicité**, pour la même
+raison que sur Play : le lecteur YouTube diffuse ses annonces dans l'application.
+Détail par région : 16+ dans 173 pays, 18+ au Brésil, 15+ en Corée du Sud.
+
+La version est réglée sur **publication manuelle** : même approuvée par Apple, elle
+ne sortira pas sans action explicite. Le build 3 (correctif du lancement direct) est
+attaché à la version 1.0.
+
 ## Avant toute soumission
 
 ### 1. Écran de consentement Google — publié le 17/11/2026
