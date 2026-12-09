@@ -112,20 +112,57 @@ environnement.
 
 ## Ce qui reste à faire
 
-1. **Reconstruire** après le 01/12 (crédits EAS épuisés) : le dernier AAB est antérieur
-   au SDK natif Google Sign-In, sa connexion ne fonctionnerait pas.
-2. **Compléter la fiche** du magasin : visuels, déclaration « sécurité des données »,
-   classification du contenu — tout est rédigé plus bas.
-3. **Ajouter des testeurs internes** avant de déployer la release, aujourd'hui en
-   brouillon.
+Mis à jour le 09/12/2026. Les trois points d'origine sont réglés : l'AAB versionCode 4
+est construit et déployé en test interne, la connexion Google a été vérifiée depuis une
+installation Play — donc avec la clé de signature de Google et le client OAuth
+`...fmvdu2bl`, jamais éprouvés jusque-là — et les visuels sont complets.
+
+Reste uniquement de la saisie dans la console :
+
+1. **Remplir la fiche** : textes, visuels et réponses sont tous prêts (voir plus bas).
+2. **Sécurité des données** et **classification du contenu** : questionnaires à
+   soumettre, réponses rédigées plus bas.
+3. **Promouvoir** la release du test interne vers la production, une fois la fiche
+   complète et validée.
+
+### Piège rencontré le 08/12 : le compte de service
+
+`eas submit` a échoué deux fois de suite, avec deux causes distinctes qu'il faut traiter
+dans l'ordre :
+
+1. `HTTP 403 — Google Play Android Developer API has not been used in project…` :
+   l'API n'était pas activée sur le projet Cloud du compte de service. À activer dans
+   la console Google Cloud, sur **ce projet-là**, pas sur celui de l'application.
+2. `The Google service account cannot submit this app` : le compte de service existait
+   et pouvait parler à l'API, mais n'avait aucun droit sur l'application. À inviter dans
+   **Play Console → Utilisateurs et autorisations** (niveau compte développeur, pas
+   niveau application — c'est ce qui fait chercher), avec l'autorisation « Déployer les
+   applications sur des canaux de test ».
+
+La clé utilisée est celle du projet Firebase `domainwatch-7da80`, empruntée à un autre
+projet. Elle fonctionne, mais une clé dédiée créée depuis **Paramètres → Accès à l'API**
+serait plus propre le jour où ce projet-là bougera.
+
+### Visuels
+
+Produits et rangés dans `C:\Dev\RESSOURCES\monflux` (hors dépôt : les captures brutes
+montrent des abonnements personnels) :
+
+| Fichier | Format | Usage |
+| --- | --- | --- |
+| `play-icone-512.png` | 512×512, sans transparence | icône de la fiche |
+| `play-bandeau-1024x500.png` | 1024×500 | bandeau de la fiche |
+| `monflux-play-01` à `06` | 1080×1920 | captures téléphone |
+| `monflux-ios-01` à `06` | 1290×2796 | captures App Store |
 
 ## Fiche Play Console
 
 Application créée dans la Play Console le 21/11/2026 : identifiant
 `4972852064536423344`, compte développeur Dahu-Concept, langue par défaut fr-FR,
-gratuite. Une release de test interne existe **en brouillon** avec l'AAB versionCode 3,
-envoyé uniquement pour fixer la clé de signature de Google. Elle n'est pas déployée et
-ne doit pas l'être en l'état.
+gratuite. Le test interne porte depuis le 09/12/2026 l'AAB **versionCode 4**, déployé
+et installé : c'est sur cette installation que la connexion Google a été validée.
+L'AAB versionCode 3, envoyé en novembre uniquement pour fixer la clé de signature de
+Google, n'a plus d'usage.
 
 | Champ | Valeur |
 | --- | --- |
