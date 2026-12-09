@@ -24,6 +24,13 @@ contenu généré par les utilisateurs. S'y ajoute **oui à la publicité**, pou
 raison que sur Play : le lecteur YouTube diffuse ses annonces dans l'application.
 Détail par région : 16+ dans 173 pays, 18+ au Brésil, 15+ en Corée du Sud.
 
+Les deux pages du site sont en ligne depuis le 09/12/2026 : la page produit
+`https://dahu-concept.fr/references/mon-flux/`, déclarée comme site de l'application
+dans les deux consoles, et les conditions d'utilisation
+`https://dahu-concept.fr/references/mon-flux/conditions-utilisation/`, renseignées
+dans Play Console. Apple applique son contrat de licence type, le champ y est donc
+resté vide.
+
 La version est réglée sur **publication manuelle** : même approuvée par Apple, elle
 ne sortira pas sans action explicite. Le build 3 (correctif du lancement direct) est
 attaché à la version 1.0.
