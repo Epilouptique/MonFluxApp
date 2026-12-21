@@ -185,5 +185,17 @@ motif de retrait.
 
 ## Captures d'écran
 
-6,9 pouces (1290×2796) obligatoire. Fichiers générés dans
-`C:\Dev\screenshots-ios\monflux\store\`, préfixés `monflux-ios-`.
+6,9 pouces. Fichiers dans `docs/app-store/`, préfixés `monflux-ios-`, générés par
+`tools/generateur-captures.py ios` à partir des captures brutes de
+`docs/app-store/sources/` (hors dépôt : abonnements personnels visibles).
+La 01 envoyée à Apple est `monflux-ios-01-accroche-1206x2622.png`.
+Capture 01 (21/12) : sous-titre retiré, « Gratuit, sans pub ajoutée » sous le nom
+(« sans pub » seul serait inexact : le lecteur YouTube peut diffuser ses annonces).
+
+## Soumission du 21/12/2026
+
+Version 1.0, build 3, envoyée en vérification le 21/12/2026. Publication manuelle.
+Avant l'envoi : prix gratuit et disponibilité fixés (172 pays, hors Chine continentale,
+Biélorussie et Russie), localisation anglaise vide supprimée (le français reste seule
+langue), droits relatifs au contenu déclarés (accès à des contenus tiers, YouTube).
+Validation Google : branding et accès aux données `youtube.readonly` validés.

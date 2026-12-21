@@ -52,3 +52,9 @@ tools/ecran.png
 tools/message-commit.txt
 tools/metro-sortie.txt
 coverage/ 
+
+# Binaires de build et captures brutes (abonnements personnels visibles)
+*.aab
+*.apk
+builds/
+docs/app-store/sources/

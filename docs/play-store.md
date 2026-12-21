@@ -35,8 +35,7 @@ Fait :
 - code compatible Android (client OAuth et URL de retour choisis selon la plateforme,
   bouton retour matériel pris en charge en plein écran, marges de la barre de gestes) ;
 - icône adaptative (avant-plan, arrière-plan, monochrome pour Android 13+) ;
-- icône 512×512 et bandeau 1024×500 du Play Store, dans
-  `C:\Dev\screenshots-ios\Mon flux\store\` ;
+- icône 512×512 et bandeau 1024×500 du Play Store, dans `docs/play-store/` ;
 - six captures au format 1080×1920, même dossier ;
 - métadonnées `fastlane/metadata/android/fr-FR/`, utilisables aussi par IzzyOnDroid ;
 - `eas.json` : APK pour `preview`, app-bundle pour `production` ;
@@ -145,8 +144,10 @@ serait plus propre le jour où ce projet-là bougera.
 
 ### Visuels
 
-Produits et rangés dans `C:\Dev\RESSOURCES\monflux` (hors dépôt : les captures brutes
-montrent des abonnements personnels) :
+Rangés dans `docs/play-store/` (captures App Store dans `docs/app-store/`), générés par
+`tools/generateur-captures.py`. Les captures brutes, qui montrent des abonnements
+personnels, sont dans `docs/app-store/sources/`, exclu du dépôt. Les AAB archivés sont
+dans `builds/`, exclu aussi :
 
 | Fichier | Format | Usage |
 | --- | --- | --- |
@@ -221,3 +222,9 @@ eas submit --platform android --latest
 `eas submit` demande un compte de service Google Play la première fois : Play Console
 → Configuration → Accès à l'API → créer un compte de service, puis lui donner les
 droits de publication.
+
+## Soumission du 21/12/2026
+
+Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
+175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
+non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
