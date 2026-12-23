@@ -221,7 +221,8 @@ Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sa
 CE QUE FAIT L'APPLICATION
 
 • Récupère vos abonnements YouTube après connexion à votre compte Google, facultative
-• Suit une chaîne Dailymotion, Vimeo, PeerTube ou un flux RSS vidéo : collez son lien
+• Récupère aussi vos abonnements Dailymotion, Vimeo et PeerTube, avec votre identifiant
+• Suit n'importe quelle chaîne ou flux RSS vidéo par son lien
 • Garde une vidéo TikTok pour plus tard, et ouvre le profil des comptes que vous aimez
 • Classe les nouvelles vidéos par date de publication, sans algorithme de recommandation
 • Indique la plateforme de chaque vidéo
@@ -248,7 +249,7 @@ Mon Flux n'est affilié à aucune des plateformes citées.
 Nouveautés :
 
 ```
-Suivez aussi Dailymotion, Vimeo, PeerTube et les flux RSS vidéo : bouton +, collez le lien.
+Retrouvez aussi vos abonnements Dailymotion, Vimeo et PeerTube, et les flux RSS vidéo : bouton +.
 Gardez une vidéo TikTok pour plus tard.
 Le compte Google devient facultatif.
 À la fin d'une vidéo, retour automatique à la liste.
@@ -257,8 +258,9 @@ Le compte Google devient facultatif.
 À ajouter aux notes d'examen :
 
 ```
-Le compte Google est facultatif : « Continuer sans YouTube », puis + et, par exemple,
-https://vimeo.com/staff ou https://framatube.org/c/joinpeertube.
+Le compte Google est facultatif : « Continuer sans YouTube », puis +, Vimeo et le nom
+d'utilisateur « staff », ou « Lien ou flux RSS » et https://framatube.org/c/joinpeertube.
+Pour Dailymotion et Vimeo, le nom d'utilisateur suffit : ces abonnements sont publics.
 Chaque vidéo est lue dans le lecteur officiel de sa plateforme.
 ```
 

@@ -16,6 +16,8 @@ export type Chaine = {
   adresse: string | null;
   /** 0 : auteur d'une vidéo ajoutée par lien, sans que sa chaîne soit suivie. */
   suivie: number;
+  /** Compte lié d'où vient la chaîne (comptes.ts), sinon null. */
+  compte: string | null;
 };
 
 /** Vidéo du flux. Les champs YouTube sont du cache, les états de lecture sont à nous. */

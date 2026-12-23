@@ -28,5 +28,5 @@ export default function FluxChaine() {
   if (chaine?.plateforme === 'tiktok' && chaine.adresse) {
     return <ProfilTiktok compte={chaine.adresse} />;
   }
-  return <ListeVideos chaineId={id} messageVide="Aucune vidéo récente pour cette chaîne." />;
+  return <ListeVideos chaineId={id} messageVide="Aucune vidéo récente" />;
 }

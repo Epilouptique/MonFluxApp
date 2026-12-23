@@ -35,6 +35,8 @@ const COLONNES: [table: string, colonne: string, definition: string][] = [
   ['chaines', 'plateforme', "TEXT NOT NULL DEFAULT 'youtube'"],
   ['chaines', 'adresse', 'TEXT'],
   ['chaines', 'suivie', 'INTEGER NOT NULL DEFAULT 1'],
+  // Compte lié d'où vient la chaîne ; vide si elle a été ajoutée à la main ou vient de Google.
+  ['chaines', 'compte', 'TEXT'],
   ['videos', 'plateforme', "TEXT NOT NULL DEFAULT 'youtube'"],
   ['videos', 'url', 'TEXT'],
   ['videos', 'lecture', 'TEXT'],
@@ -129,7 +131,7 @@ export async function enregistrerChaines(
 export async function listerChaines(): Promise<Chaine[]> {
   const db = await ouvrir();
   return db.getAllAsync<Chaine>(
-    `SELECT id, titre, avatar, recupere_le AS recupereLe, masquee, plateforme, adresse, suivie
+    `SELECT id, titre, avatar, recupere_le AS recupereLe, masquee, plateforme, adresse, suivie, compte
      FROM chaines WHERE suivie = 1 ORDER BY titre COLLATE NOCASE`,
   );
 }
@@ -140,15 +142,63 @@ export async function listerChaines(): Promise<Chaine[]> {
  */
 export async function retirerChaine(chaineId: string): Promise<void> {
   const db = await ouvrir();
+  await enTransaction(() => retirer(db, chaineId));
+}
+
+async function retirer(db: SQLite.SQLiteDatabase, chaineId: string): Promise<void> {
+  await db.runAsync(
+    `DELETE FROM videos WHERE chaine_id = ?
+       AND id NOT IN (SELECT video_id FROM etats WHERE enregistree_le IS NOT NULL)`,
+    [chaineId],
+  );
+  await db.runAsync('UPDATE chaines SET suivie = 0, masquee = 0, compte = NULL WHERE id = ?', [
+    chaineId,
+  ]);
+  await db.runAsync(SUPPRIMER_AUTEURS_ORPHELINS);
+}
+
+/**
+ * Aligne les chaînes d'un compte lié sur ses abonnements. Une chaîne déjà suivie à la main
+ * n'est pas reprise par le compte : le délier ne la fera donc pas disparaître. `complete` :
+ * la liste est exhaustive, ce qui n'y figure plus n'est plus suivi.
+ */
+export async function synchroniserCompte(
+  compte: string,
+  chaines: Pick<Chaine, 'id' | 'titre' | 'avatar' | 'plateforme' | 'adresse'>[],
+  complete: boolean,
+): Promise<void> {
+  const db = await ouvrir();
+  const t = Date.now();
   await enTransaction(async () => {
-    await db.runAsync(
-      `DELETE FROM videos WHERE chaine_id = ?
-         AND id NOT IN (SELECT video_id FROM etats WHERE enregistree_le IS NOT NULL)`,
-      [chaineId],
+    for (const c of chaines) {
+      await db.runAsync(
+        `INSERT INTO chaines (id, titre, avatar, recupere_le, plateforme, adresse, suivie, compte)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           titre = excluded.titre, avatar = COALESCE(excluded.avatar, chaines.avatar),
+           recupere_le = excluded.recupere_le, adresse = excluded.adresse,
+           compte = CASE WHEN chaines.suivie = 1 THEN chaines.compte ELSE excluded.compte END,
+           suivie = 1`,
+        [c.id, c.titre, c.avatar, t, c.plateforme, c.adresse, compte],
+      );
+    }
+    if (!complete) return;
+    const gardees = new Set(chaines.map((c) => c.id));
+    const presentes = await db.getAllAsync<{ id: string }>(
+      'SELECT id FROM chaines WHERE compte = ?',
+      [compte],
     );
-    await db.runAsync('UPDATE chaines SET suivie = 0, masquee = 0 WHERE id = ?', [chaineId]);
-    await db.runAsync(SUPPRIMER_AUTEURS_ORPHELINS);
+    for (const { id } of presentes) if (!gardees.has(id)) await retirer(db, id);
   });
+}
+
+/** Retire les chaînes d'un compte dont plus aucune vidéo n'est en mémoire. */
+export async function retirerChainesVides(compte: string): Promise<void> {
+  const db = await ouvrir();
+  await db.runAsync(
+    'DELETE FROM chaines WHERE compte = ? AND id NOT IN (SELECT chaine_id FROM videos)',
+    [compte],
+  );
 }
 
 const SUPPRIMER_AUTEURS_ORPHELINS =
@@ -335,6 +385,11 @@ export async function ecrireReglage(cle: string, valeur: string): Promise<void> 
      ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur`,
     [cle, valeur],
   );
+}
+
+export async function effacerReglage(cle: string): Promise<void> {
+  const db = await ouvrir();
+  await db.runAsync('DELETE FROM reglages WHERE cle = ?', [cle]);
 }
 
 /* -------------------------------------------------------------------- purge */

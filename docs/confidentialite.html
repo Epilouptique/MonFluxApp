@@ -56,7 +56,7 @@
 <p>
   Mon Flux affiche, dans l'ordre chronologique, les nouvelles vidéos des chaînes que
   vous suivez : vos abonnements YouTube si vous liez un compte Google, et les chaînes
-  d'autres plateformes que vous ajoutez par leur lien (Dailymotion, Vimeo, instances
+  d'autres plateformes que vous ajoutez par votre identifiant ou par leur lien (Dailymotion, Vimeo, instances
   PeerTube, TikTok, sites publiant un flux RSS vidéo). Les vidéos sont lues dans le
   lecteur officiel de chaque plateforme.
 </p>
@@ -79,6 +79,16 @@
 <p>
   Les nouvelles vidéos elles-mêmes sont récupérées par les flux RSS publics de
   YouTube, qui ne demandent aucune autorisation.
+</p>
+
+<h2>Vos comptes sur les autres plateformes</h2>
+<p>
+  Pour Dailymotion et Vimeo, l'application demande seulement votre nom d'utilisateur, et lit
+  vos abonnements, que ces sites rendent publics. Pour PeerTube, vous saisissez l'adresse de
+  votre instance, votre identifiant et votre mot de passe : ils sont envoyés en HTTPS à cette
+  instance, et à elle seule. Le mot de passe n'est pas conservé ; seul le jeton rendu par
+  l'instance l'est, dans le stockage chiffré du système. Retirer un compte efface ce jeton et
+  les chaînes importées.
 </p>
 
 <h2>Où vont vos données</h2>
@@ -115,7 +125,7 @@
   identifiant de vidéo et une date.
 </p>
 <p>
-  Se déconnecter de Google depuis les réglages révoque l'accès côté Google et supprime
+  Retirer YouTube depuis l'écran « Ajouter » révoque l'accès côté Google et supprime
   de l'appareil l'intégralité des données YouTube, historique compris. « Tout effacer »
   supprime en plus celles des autres plateformes. Désinstaller l'application efface
   également tout.
@@ -125,7 +135,7 @@
 <ul>
   <li>Aucune publicité, aucun traceur, aucune mesure d'audience.</li>
   <li>Aucune donnée vendue, cédée ou partagée : il n'y en a aucune à partager.</li>
-  <li>Aucun compte Mon Flux, aucun mot de passe à nous confier.</li>
+  <li>Aucun compte Mon Flux, aucun mot de passe conservé.</li>
   <li>Aucune notification, aucune activité en arrière-plan.</li>
 </ul>
 
@@ -230,8 +240,8 @@
   puis supprimées automatiquement ou rafraîchies si elles sont encore utilisées.
 </p>
 <p>
-  L'utilisateur peut tout supprimer à tout moment, de trois façons : la déconnexion
-  depuis les réglages de l'application, qui révoque le jeton auprès de Google et
+  L'utilisateur peut tout supprimer à tout moment, de trois façons : le retrait
+  de YouTube depuis l'écran « Ajouter » de l'application, qui révoque le jeton auprès de Google et
   efface l'intégralité des données YouTube locales ; la désinstallation de l'application ;
   ou le retrait de l'autorisation depuis la page
   <a href="https://myaccount.google.com/permissions">Autorisations de son compte
@@ -302,7 +312,7 @@
   Vous restez seul responsable de la sécurité de votre compte Google. L'autorisation
   accordée à Mon Flux est révocable à tout moment depuis la page
   <a href="https://myaccount.google.com/permissions">Autorisations de votre compte
-  Google</a> ou depuis les réglages de l'application.
+  Google</a> ou depuis l'écran « Ajouter » de l'application.
 </p>
 
 <h2>Ce que l'application ne garantit pas</h2>

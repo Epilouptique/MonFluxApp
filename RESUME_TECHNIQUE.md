@@ -47,8 +47,7 @@ sans compte, sans lire le contenu de ses pages. Vérifié service par service le
   l'utilisateur. Possible plus tard, par la même voie que YouTube.
 - **TikTok dans le flux** : la Display API ne rend que les vidéos du compte connecté.
   L'intégration « Creator Profile » montre les dernières vidéos d'un compte, mais ne les
-  donne pas ; lire son contenu serait de l'extraction. D'où l'écran de profil séparé, et
-  l'interface qui dit partout qu'un compte TikTok n'alimente pas le flux.
+  donne pas ; lire son contenu serait de l'extraction. D'où l'écran de profil séparé.
 
 Fragilités à connaître :
 
@@ -85,6 +84,29 @@ chaîne soit suivie. `suivie = 0` la cantonne à « À regarder ».
 
 **Transactions en file** (`enTransaction`) : ajouter une chaîne pendant l'actualisation de
 démarrage ouvrait une transaction dans une autre, ce que SQLite refuse.
+
+## Comptes liés (1.1, 23/12/2026)
+
+Coller une adresse a été jugé trop compliqué aux essais : on donne désormais un identifiant,
+et l'application importe les abonnements (`comptes.ts`, un compte par plateforme).
+
+| Plateforme | Ce qui est demandé | Source |
+| --- | --- | --- |
+| Dailymotion | nom d'utilisateur | `api.dailymotion.com/user/<nom>/following`, public |
+| Vimeo | nom d'utilisateur | `vimeo.com/api/v2/<nom>/subscriptions.json`, public |
+| PeerTube | instance, identifiant, mot de passe | API de l'instance, jeton OAuth |
+| TikTok | rien ne le permet | Login Kit ne donne pas les abonnements |
+
+- **Pourquoi pas OAuth pour Dailymotion et Vimeo** : Dailymotion exige un code secret,
+  impossible à protéger dans une application. Vimeo a un mode sans secret, mais son jeton
+  expire au bout d'une heure. Le nom public donne la même liste, sans mot de passe.
+- **Vimeo** ne rend que les 20 dernières vidéos des comptes suivis, pas la liste de ces
+  comptes : les auteurs s'ajoutent au fil des actualisations, et partent avec leurs vidéos.
+  Cette ancienne API est elle aussi dite abandonnée, à surveiller comme les flux RSS.
+- **PeerTube** : le mot de passe sert une fois et n'est pas conservé ; les jetons vont dans
+  le Trousseau. Session refusée : les chaînes restent, la ligne demande de se reconnecter.
+- **Colonne `compte`** : une chaîne importée suit son compte, une chaîne ajoutée à la main
+  reste quand on le délie. Une chaîne importée se masque, elle ne se retire pas.
 
 ## Fin de vidéo : retour à la liste (1.1)
 
@@ -465,6 +487,10 @@ de démonstration), TikTok, Vimeo, PeerTube et RSS, profil TikTok, retrait d'une
 réglages, « Tout effacer ». Pour les vidéos longues, la fin a été atteinte en avançant la lecture.
 
 Pas encore essayé : iOS (premier essai par TestFlight), et la connexion Google sur ce build.
+
+Comptes Dailymotion et Vimeo liés sur émulateur avec des comptes publics réels. PeerTube :
+mauvais mot de passe refusé par une vraie instance ; la connexion réussie n'est couverte que
+par des tests, faute de compte.
 
 Trois pièges trouvés à ces essais :
 

@@ -5,7 +5,8 @@ Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sa
 <b>Ce que fait l'application</b>
 
 • Récupère vos abonnements YouTube après connexion à votre compte Google, facultative
-• Suit une chaîne Dailymotion, Vimeo, PeerTube ou un flux RSS vidéo : collez son lien
+• Récupère aussi vos abonnements Dailymotion, Vimeo et PeerTube, avec votre identifiant
+• Suit n'importe quelle chaîne ou flux RSS vidéo par son lien
 • Garde une vidéo TikTok pour plus tard, et ouvre le profil des comptes que vous aimez
 • Classe les nouvelles vidéos par date de publication, sans algorithme de recommandation
 • Indique la plateforme de chaque vidéo

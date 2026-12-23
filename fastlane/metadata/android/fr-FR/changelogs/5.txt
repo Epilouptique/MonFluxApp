@@ -1,4 +1,4 @@
-Suivez aussi Dailymotion, Vimeo, PeerTube et les flux RSS vidéo : bouton +, collez le lien.
+Retrouvez aussi vos abonnements Dailymotion, Vimeo et PeerTube, et les flux RSS vidéo : bouton +.
 Gardez une vidéo TikTok pour plus tard.
 Le compte Google devient facultatif.
 À la fin d'une vidéo, retour automatique à la liste.

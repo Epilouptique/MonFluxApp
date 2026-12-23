@@ -32,7 +32,7 @@ function BoutonAjouter() {
       onPress={() => router.push('/ajouter')}
       hitSlop={12}
       style={s.reglages}
-      accessibilityLabel="Ajouter une chaîne ou une vidéo"
+      accessibilityLabel="Ajouter un compte"
       accessibilityRole="button"
     >
       <Ionicons name="add-circle" size={28} color={T.accent} />

@@ -3,6 +3,7 @@
 // → durées des seules vidéos inconnues (API). Coût typique d'une ouverture : 1 à 3 unités
 // de quota, l'essentiel du trafic passant par les flux RSS gratuits.
 
+import { actualiserComptes } from './comptes';
 import * as db from './db';
 import { recupererFlux } from './rss';
 import { releverChaine } from './sources';
@@ -15,11 +16,6 @@ const CLE_DERNIERE_SYNCHRO_CHAINES = 'derniere_synchro_chaines';
 const CLE_DERNIERE_SYNCHRO = 'derniere_synchro';
 
 export type Avancee = { etape: string; faits?: number; total?: number };
-
-export async function derniereSynchro(): Promise<number | null> {
-  const v = await db.lireReglage(CLE_DERNIERE_SYNCHRO);
-  return v ? Number(v) : null;
-}
 
 /**
  * Actualise toutes les sources. YouTube et les autres plateformes sont indépendants : une
@@ -51,6 +47,8 @@ export async function actualiser(
     }
   }
 
+  await actualiserComptes();
+
   const chaines = await db.listerChaines();
   if (chaines.length === 0) {
     if (erreurYoutube) throw erreurYoutube;
@@ -62,7 +60,10 @@ export async function actualiser(
   const youtube = avecYoutube && !erreurYoutube
     ? chaines.filter((c) => c.plateforme === 'youtube')
     : [];
-  const autres = chaines.filter((c) => c.plateforme !== 'youtube' && c.plateforme !== 'tiktok');
+  // Un compte Vimeo lié a déjà livré les vidéos de ses auteurs, en une seule requête.
+  const autres = chaines.filter(
+    (c) => c.plateforme !== 'youtube' && c.plateforme !== 'tiktok' && c.compte !== 'vimeo',
+  );
   let videos = 0;
   if (youtube.length > 0) {
     surAvancee?.({ etape: 'Nouvelles vidéos', faits: 0, total: youtube.length });

@@ -15,15 +15,8 @@ export default function Connexion() {
     <SafeAreaView style={s.page}>
       <View style={s.bloc}>
         <Text style={s.titre}>Mon Flux</Text>
-        <Text style={s.sous}>
-          Les nouvelles vidéos des chaînes que tu suis, dans l’ordre chronologique :
-          YouTube, Dailymotion, Vimeo, PeerTube et flux RSS vidéo. Pas de recommandations, pas de page d’accueil, pas de fil sans fin.
-        </Text>
-        <Text style={s.detail}>
-          La connexion Google sert uniquement à lire la liste de tes abonnements.
-          L’historique de lecture reste sur cet appareil et n’est jamais envoyé à
-          YouTube.
-        </Text>
+        <Text style={s.sous}>Les vidéos de tes abonnements, sans recommandations.</Text>
+        <Text style={s.detail}>Google sert uniquement à lire tes abonnements YouTube.</Text>
         {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
         <Pressable
           style={s.bouton}

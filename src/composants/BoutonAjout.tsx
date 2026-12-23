@@ -3,7 +3,7 @@
 // n'y disait que les autres plateformes passaient par là (retour d'essai du 23/12/2026).
 
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { T } from '../theme';
@@ -13,10 +13,7 @@ export default function BoutonAjout() {
   return (
     <Pressable style={s.bouton} onPress={() => router.push('/ajouter')} accessibilityRole="button">
       <Ionicons name="add-circle" size={26} color={T.accent} />
-      <View style={s.textes}>
-        <Text style={s.titre}>Ajouter une chaîne ou une vidéo</Text>
-        <Text style={s.sites}>Dailymotion, TikTok, Vimeo, PeerTube, flux RSS</Text>
-      </View>
+      <Text style={s.titre}>Ajouter un compte</Text>
       <Ionicons name="chevron-forward" size={18} color={T.texteFaible} />
     </Pressable>
   );
@@ -32,7 +29,5 @@ const s = StyleSheet.create({
     borderRadius: T.rayon,
     backgroundColor: T.fondCarte,
   },
-  textes: { flex: 1, gap: 2 },
-  titre: { color: T.texte, fontSize: 15, fontWeight: '600' },
-  sites: { color: T.texteFaible, fontSize: 12 },
+  titre: { flex: 1, color: T.texte, fontSize: 15, fontWeight: '600' },
 });

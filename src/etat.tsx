@@ -5,6 +5,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as auth from './auth';
+import * as comptes from './comptes';
 import * as db from './db';
 import { actualiser as lancerActualisation, type Avancee } from './sync';
 
@@ -170,6 +171,7 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
     },
     toutEffacer: async () => {
       if (connecte) await auth.deconnecter();
+      await comptes.oublierTout();
       await db.toutEffacer();
       setErreur(null);
       setConnecte(false);

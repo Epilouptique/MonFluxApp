@@ -10,7 +10,7 @@ export default function Shorts() {
     <ListeVideos
       shortsSeuls
       afficherVues
-      messageVide="Aucun Short dans les vidéos récupérées."
+      messageVide="Aucun Short"
     />
   );
 }

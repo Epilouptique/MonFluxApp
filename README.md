@@ -31,7 +31,7 @@ pas pour ce projet** : Google refuse son URL de retour OAuth côté iOS, et il n
 pas le SDK natif exigé côté Android. Il faut un build de développement.
 
 ```bat
-npm run verifier      :: tsc --noEmit + eslint + jest (118 tests)
+npm run verifier      :: tsc --noEmit + eslint + jest (125 tests)
 npm run lint          :: eslint seul
 npm run doctor        :: expo-doctor
 node tools/icones.mjs :: régénère les icônes
@@ -71,8 +71,10 @@ et affiche le coût réel en quota.
 
 ## Sources prises en charge
 
-Le bouton « + », repris en toutes lettres dans Mes abonnements et les réglages, accepte le lien d'une chaîne, qui est alors suivie, ou d'une vidéo, qui va
-dans « À regarder ».
+Le bouton « + » lie un compte par plateforme et importe ses abonnements : Google pour
+YouTube, nom d'utilisateur pour Dailymotion et Vimeo (abonnements publics), identifiant et
+mot de passe de l'instance pour PeerTube. « Lien ou flux RSS » accepte aussi le lien d'une
+chaîne, qui est alors suivie, ou d'une vidéo, qui va dans « À regarder ».
 
 | Source | Chaîne suivie dans le flux | Vidéo seule |
 | --- | --- | --- |

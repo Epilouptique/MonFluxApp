@@ -233,7 +233,9 @@ Une liste qui mêle YouTube, Dailymotion et Vimeo rend cette exigence concrète.
 - **chaque vignette porte le nom de sa plateforme**, sauf celles de YouTube : les réglages
   précisent que « sans nom » veut dire YouTube, et l'écran de lecture le nomme toujours ;
 - aucune donnée n'est croisée, comparée ni calculée entre plateformes ;
-- les réglages énoncent la provenance de chacune ;
+- les réglages énoncent la provenance en une phrase (allégée le 23/12/2026 à la demande du
+  propriétaire ; le détail et les 30 jours de conservation restent dans la politique de
+  confidentialité) ;
 - se déconnecter de Google efface toutes les données YouTube, et elles seules.
 
 Une lecture stricte pourrait encore viser la liste commune elle-même. À l'inverse, réunir

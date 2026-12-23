@@ -10,9 +10,7 @@ export default function ARegarder() {
       enregistreesSeules
       afficherShorts
       afficherVues
-      messageVide={
-        'Aucune vidéo enregistrée. Glisse une vignette vers la droite pour la garder ici.'
-      }
+      messageVide="Aucune vidéo enregistrée"
     />
   );
 }

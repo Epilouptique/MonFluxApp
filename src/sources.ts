@@ -10,7 +10,7 @@
 //   TikTok      : oEmbed seulement        → vidéos une par une ; le profil d'un compte
 //                 s'affiche par l'intégration officielle, il n'alimente pas le flux.
 
-import { analyserFluxVideo, fluxAnnonce, PAR_CHAINE, type FluxVideo } from './fluxvideo';
+import { analyserFluxVideo, decoder, fluxAnnonce, PAR_CHAINE, type FluxVideo } from './fluxvideo';
 import { classerShort } from './format';
 import { analyserLien, type Lien } from './liens';
 import { empreinte } from './plateformes';
@@ -31,11 +31,11 @@ export type Trouvaille = {
   video: VideoRelevee | null;
 };
 
-async function charger(url: string): Promise<Response> {
+export async function charger(url: string, options: RequestInit = {}): Promise<Response> {
   const abandon = new AbortController();
   const minuterie = setTimeout(() => abandon.abort(), DELAI_MS);
   try {
-    return await fetch(url, { signal: abandon.signal });
+    return await fetch(url, { ...options, signal: abandon.signal });
   } catch {
     throw new ErreurSource('Site injoignable. Vérifie le lien et la connexion.');
   } finally {
@@ -113,6 +113,31 @@ async function chaineDm(nom: string): Promise<ChaineRelevee> {
   };
 }
 
+/** Chaînes suivies par un compte. Dailymotion les publie : son nom suffit. */
+export async function abonnementsDailymotion(nom: string): Promise<ChaineRelevee[]> {
+  const chaines: ChaineRelevee[] = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const r = await json<{
+      list?: { id: string; screenname?: string; avatar_120_url?: string }[];
+      has_more?: boolean;
+    }>(
+      `${API_DM}/user/${encodeURIComponent(nom)}/following?fields=id,screenname,avatar_120_url&limit=100&page=${page}`,
+      'Compte Dailymotion introuvable.',
+    );
+    for (const u of r.list ?? []) {
+      chaines.push({
+        id: `dm:${u.id}`,
+        titre: u.screenname || u.id,
+        avatar: u.avatar_120_url ?? null,
+        plateforme: 'dailymotion',
+        adresse: u.id,
+      });
+    }
+    if (!r.has_more) break;
+  }
+  return chaines;
+}
+
 async function videoSeuleDm(id: string): Promise<Trouvaille> {
   const v = await json<VideoDm & Record<string, string>>(
     `${API_DM}/video/${encodeURIComponent(id)}?fields=${CHAMPS_DM},owner.id,owner.screenname,owner.avatar_120_url`,
@@ -159,6 +184,63 @@ async function chaineVimeo(chemin: string): Promise<Trouvaille> {
     videos: rattacher(flux, id),
     video: null,
   };
+}
+
+type AbonnementVimeo = {
+  id: number;
+  title?: string;
+  url?: string;
+  upload_date?: string;
+  thumbnail_large?: string;
+  duration?: number;
+  width?: number;
+  height?: number;
+  user_name?: string;
+  user_url?: string;
+  user_portrait_large?: string;
+  embed_privacy?: string;
+};
+
+/** Dernières vidéos des comptes que suit un membre, et leurs auteurs. */
+export async function abonnementsVimeo(
+  nom: string,
+): Promise<{ chaines: ChaineRelevee[]; videos: VideoRelevee[] }> {
+  const liste = await json<AbonnementVimeo[]>(
+    `https://vimeo.com/api/v2/${encodeURIComponent(nom)}/subscriptions.json`,
+    'Compte Vimeo introuvable.',
+  );
+  const chaines = new Map<string, ChaineRelevee>();
+  const videos: VideoRelevee[] = [];
+  for (const v of Array.isArray(liste) ? liste : []) {
+    const auteur = /vimeo\.com\/([^/?#]+)/.exec(v.user_url ?? '')?.[1];
+    if (!auteur) continue;
+    const chaineId = `vm:${auteur.toLowerCase()}`;
+    chaines.set(chaineId, {
+      id: chaineId,
+      titre: decoder(v.user_name ?? '') || auteur,
+      avatar: v.user_portrait_large ?? null,
+      plateforme: 'vimeo',
+      adresse: auteur,
+    });
+    const dureeS = v.duration || null;
+    const rapport = v.width && v.height ? v.width / v.height : null;
+    const publie = Date.parse(`${(v.upload_date ?? '').replace(' ', 'T')}Z`);
+    videos.push({
+      id: `vm:${v.id}`,
+      chaineId,
+      titre: decoder(v.title ?? '').trim() || 'Sans titre',
+      publieLe: Number.isNaN(publie) ? Date.now() : publie,
+      miniature: v.thumbnail_large ?? null,
+      dureeS,
+      rapport,
+      estShort: classerShort(dureeS, rapport),
+      plateforme: 'vimeo',
+      url: v.url ?? `https://vimeo.com/${v.id}`,
+      // Intégration interdite par l'auteur : la vidéo s'ouvrira sur vimeo.com.
+      lecture: v.embed_privacy === 'nowhere' ? null : `https://player.vimeo.com/video/${v.id}`,
+    });
+  }
+  return { chaines: [...chaines.values()], videos };
 }
 
 async function videoSeuleVimeo(id: string, url: string): Promise<Trouvaille> {
@@ -233,7 +315,7 @@ async function page(url: string): Promise<Trouvaille> {
 
 /* ----------------------------------------------------------------- PeerTube */
 
-type ActeurPt = {
+export type ActeurPt = {
   name: string;
   displayName?: string;
   host?: string;
@@ -302,22 +384,25 @@ async function listerPt(chaine: ChaineRelevee): Promise<VideoRelevee[]> {
   return (r.data ?? []).map((v) => videoPt(v, hote, chaine.id));
 }
 
+/** Chaîne telle que la nomme l'instance `hote` : « nom@ailleurs » si elle vit sur une autre. */
+export function chaineDepuisActeurPt(hote: string, a: ActeurPt): ChaineRelevee {
+  const nom = a.host && a.host !== hote ? `${a.name}@${a.host}` : a.name;
+  return {
+    id: `pt:${hote}:c:${nom.toLowerCase()}`,
+    titre: a.displayName || a.name,
+    avatar: avatarPt(hote, a),
+    plateforme: 'peertube',
+    adresse: `https://${hote}/api/v1/video-channels/${encodeURIComponent(nom)}`,
+  };
+}
+
 async function videoSeulePt(hote: string, ref: string): Promise<Trouvaille> {
   const v = await json<VideoPt>(
     `https://${hote}/api/v1/videos/${encodeURIComponent(ref)}`,
     'Vidéo PeerTube introuvable ou privée.',
   );
   if (!v.uuid || !v.channel?.name) throw new ErreurSource('Vidéo PeerTube introuvable ou privée.');
-  // Vidéo fédérée : la chaîne vit sur une autre instance, d'où « nom@hôte ».
-  const nom =
-    v.channel.host && v.channel.host !== hote ? `${v.channel.name}@${v.channel.host}` : v.channel.name;
-  const chaine: ChaineRelevee = {
-    id: `pt:${hote}:c:${nom.toLowerCase()}`,
-    titre: v.channel.displayName || v.channel.name,
-    avatar: avatarPt(hote, v.channel),
-    plateforme: 'peertube',
-    adresse: `https://${hote}/api/v1/video-channels/${encodeURIComponent(nom)}`,
-  };
+  const chaine = chaineDepuisActeurPt(hote, v.channel);
   return { chaine, videos: [], video: videoPt(v, hote, chaine.id) };
 }
 

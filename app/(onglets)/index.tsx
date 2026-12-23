@@ -8,9 +8,7 @@ import ListeVideos from '../../src/composants/ListeVideos';
 export default function Flux() {
   return (
     <ListeVideos
-      messageVide={
-        'Tout est à jour. Les nouvelles vidéos apparaîtront ici ; tire la liste vers le bas pour vérifier.'
-      }
+      messageVide="Tout est à jour"
     />
   );
 }

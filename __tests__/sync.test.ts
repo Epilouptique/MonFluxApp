@@ -8,6 +8,7 @@ jest.mock('../src/db');
 jest.mock('../src/rss');
 jest.mock('../src/youtube');
 jest.mock('../src/sources');
+jest.mock('../src/comptes');
 
 import * as db from '../src/db';
 import { recupererFlux } from '../src/rss';

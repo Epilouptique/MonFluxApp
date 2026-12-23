@@ -1,8 +1,8 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 // Liste des chaînes suivies, avec recherche : à 161 abonnements, faire défiler n'est
 // plus une option. Appui : le flux filtré sur cette chaîne. Œil : masquer la chaîne du
-// flux (filtre local, l'abonnement YouTube n'est pas touché). Corbeille ou appui
-// long, sur une chaîne ajoutée par lien : ne plus la suivre.
+// flux (filtre local, l'abonnement n'est pas touché). Corbeille ou appui long, sur une
+// chaîne ajoutée à la main : ne plus la suivre.
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -21,7 +21,7 @@ import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
 import BoutonAjout from '../../src/composants/BoutonAjout';
 import { T } from '../../src/theme';
-import { ICONES, nomPlateforme } from '../../src/plateformes';
+import { ICONES } from '../../src/plateformes';
 import type { Chaine } from '../../src/types';
 
 /** Compare sans tenir compte des accents ni de la casse. */
@@ -31,6 +31,9 @@ function normaliser(s: string): string {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 }
+
+/** Une chaîne venue d'un compte lié se retire sur sa plateforme, ou se masque ici. */
+const retirable = (c: Chaine) => c.plateforme !== 'youtube' && !c.compte;
 
 export default function Chaines() {
   const { revision, signalerChangement } = useEtat();
@@ -58,7 +61,7 @@ export default function Chaines() {
 
   const retirer = useCallback(
     (c: Chaine) => {
-      Alert.alert(c.titre, 'Ne plus suivre cette chaîne ? « À regarder » est conservé.', [
+      Alert.alert(c.titre, 'Ne plus suivre cette chaîne ?', [
         { text: 'Annuler', style: 'cancel' },
         {
           text: 'Ne plus suivre',
@@ -100,14 +103,14 @@ export default function Chaines() {
         ListEmptyComponent={
           <Text style={s.vide}>
             {chaines.length === 0
-              ? 'Aucune chaîne pour l’instant. Pour YouTube, lie ton compte Google dans les réglages.'
-              : 'Aucune chaîne ne correspond.'}
+              ? 'Aucune chaîne'
+              : 'Aucun résultat'}
           </Text>
         }
         renderItem={({ item }) => (
           <Pressable style={s.ligne} 
             onPress={() => router.push({ pathname: '/chaine/[id]', params: { id: item.id } })}
-            onLongPress={item.plateforme === 'youtube' ? undefined : () => retirer(item)}
+            onLongPress={retirable(item) ? () => retirer(item) : undefined}
           >
             {item.avatar ? (
               <Image source={{ uri: item.avatar }} style={s.avatar} />
@@ -116,18 +119,10 @@ export default function Chaines() {
                 <Ionicons name={ICONES[item.plateforme]} size={18} color={T.texteFaible} />
               </View>
             )}
-            <View style={s.textes}>
-              <Text style={[s.titre, item.masquee === 1 && s.titreMasque]} numberOfLines={1}>
-                {item.titre}
-              </Text>
-              {item.plateforme !== 'youtube' ? (
-                <Text style={s.site}>
-                  {nomPlateforme(item.plateforme)}
-                  {item.plateforme === 'tiktok' ? ' · hors du flux, appuie pour voir le profil' : ''}
-                </Text>
-              ) : null}
-            </View>
-            {item.plateforme !== 'youtube' ? (
+            <Text style={[s.titre, item.masquee === 1 && s.titreMasque]} numberOfLines={1}>
+              {item.titre}
+            </Text>
+            {retirable(item) ? (
               <Pressable
                 onPress={() => retirer(item)}
                 hitSlop={10}
@@ -179,9 +174,7 @@ const s = StyleSheet.create({
   },
   avatar: { width: 36, height: 36, borderRadius: 18 },
   avatarVide: { backgroundColor: T.trait, alignItems: 'center', justifyContent: 'center' },
-  textes: { flex: 1, gap: 2 },
-  titre: { color: T.texte, fontSize: 15 },
-  site: { color: T.texteFaible, fontSize: 12 },
+  titre: { flex: 1, color: T.texte, fontSize: 15 },
   titreMasque: { color: T.texteFaible },
   bouton: { padding: 4 },
   vide: { color: T.texteFaible, textAlign: 'center', padding: 32 },

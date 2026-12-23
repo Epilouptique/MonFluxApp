@@ -1,124 +1,245 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Ajout d'une source par son lien. Un seul champ : c'est l'adresse qui dit de quelle
-// plateforme il s'agit, l'utilisateur n'a pas à le préciser. Une chaîne est suivie, une
-// vidéo seule va dans « À regarder ».
+// Comptes liés et ajouts. Une ligne par plateforme : on la touche, on donne son identifiant.
+// Aucune explication à l'écran : une ligne cochée est liée, la toucher propose de la délier.
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type TextInputProps,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import * as comptes from '../src/comptes';
 import * as db from '../src/db';
 import { useEtat } from '../src/etat';
+import { ICONES, NOMS, type Plateforme } from '../src/plateformes';
 import { chercher } from '../src/sources';
 import { T } from '../src/theme';
 
-const AIDE: [string, string][] = [
-  ['Dailymotion', 'chaîne ou vidéo'],
-  ['Vimeo', 'compte, chaîne, groupe ou vidéo'],
-  ['PeerTube', 'chaîne, compte ou vidéo, sur n’importe quelle instance'],
-  ['Odysee, podcasts vidéo, sites', 'tout flux RSS qui contient des vidéos'],
-  [
-    'TikTok',
-    'vidéo, ou compte. TikTok ne publie pas la liste des nouvelles vidéos : un compte s’ouvre depuis « Mes abonnements », il n’alimente pas le flux',
-  ],
-  ['YouTube', 'par ton compte Google, dans les réglages'],
-];
+const LIGNES: Plateforme[] = ['youtube', 'dailymotion', 'vimeo', 'peertube', 'tiktok', 'rss'];
+
+type Cle = 'instance' | 'nom' | 'secret' | 'code';
+const VIDES: Record<Cle, string> = { instance: '', nom: '', secret: '', code: '' };
 
 export default function Ajouter() {
-  const { signalerChangement } = useEtat();
-  const [lien, setLien] = useState('');
+  const {
+    connecte,
+    connecter,
+    deconnecter,
+    actualiser,
+    erreur: erreurGoogle,
+    revision,
+    signalerChangement,
+  } = useEtat();
+  const router = useRouter();
+  const [lies, setLies] = useState<comptes.Compte[]>([]);
+  const [ouverte, setOuverte] = useState<Plateforme | null>(null);
+  const [champs, setChamps] = useState(VIDES);
+  const [codeDemande, setCodeDemande] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [succes, setSucces] = useState<string | null>(null);
 
-  const ajouter = async () => {
-    if (enCours || !lien.trim()) return;
+  useEffect(() => {
+    void comptes.lister().then(setLies);
+  }, [revision]);
+
+  const compte = (p: Plateforme) => lies.find((c) => c.plateforme === p);
+
+  const executer = async (tache: () => Promise<void>) => {
+    if (enCours) return;
     setEnCours(true);
     setErreur(null);
-    setSucces(null);
     try {
-      const { chaine, videos, video } = await chercher(lien);
-      await db.enregistrerChaines([{ ...chaine, suivie: video ? 0 : 1 }]);
-      if (video) {
-        await db.enregistrerVideos([video]);
-        await db.enregistrerPourPlusTard(video.id);
-        setSucces(`« ${video.titre} » est dans À regarder.`);
-      } else {
-        await db.enregistrerVideos(videos);
-        setSucces(
-          chaine.plateforme === 'tiktok'
-            ? `${chaine.titre} est dans Mes abonnements.`
-            : `${chaine.titre} est suivi : ${videos.length} vidéo${videos.length > 1 ? 's' : ''}.`,
-        );
-      }
-      setLien('');
-      signalerChangement();
+      await tache();
     } catch (e) {
+      if (e instanceof comptes.CodeRequis) setCodeDemande(true);
       setErreur(e instanceof Error ? e.message : String(e));
     } finally {
       setEnCours(false);
     }
   };
 
+  const ouvrir = (p: Plateforme) => {
+    setErreur(null);
+    setChamps(VIDES);
+    setCodeDemande(false);
+    setOuverte(ouverte === p ? null : p);
+  };
+
+  const delier = (p: Plateforme, nom: string | undefined, action: () => Promise<void>) =>
+    Alert.alert(nom ?? NOMS[p], 'Retirer ce compte et ses chaînes ?', [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Retirer',
+        style: 'destructive',
+        onPress: () =>
+          void executer(async () => {
+            await action();
+            signalerChangement();
+          }),
+      },
+    ]);
+
+  const toucher = (p: Plateforme) => {
+    if (enCours) return;
+    if (p === 'youtube') {
+      setOuverte(null);
+      if (connecte) delier(p, undefined, deconnecter);
+      else void executer(connecter);
+      return;
+    }
+    const c = compte(p);
+    if (c && !c.expire) delier(p, c.nom, () => comptes.oublier(c.plateforme));
+    else ouvrir(p);
+  };
+
+  /** Lien ou compte TikTok : une chaîne est suivie, une vidéo seule va dans « À regarder ». */
+  const ajouterLien = async (lien: string) => {
+    const { chaine, videos, video } = await chercher(lien);
+    await db.enregistrerChaines([{ ...chaine, suivie: video ? 0 : 1 }]);
+    await db.enregistrerVideos(video ? [video] : videos);
+    if (video) await db.enregistrerPourPlusTard(video.id);
+    router.dismissTo(video ? '/aregarder' : '/chaines');
+  };
+
+  const valider = () =>
+    void executer(async () => {
+      const nom = champs.nom.trim();
+      const estLien = /^https?:\/\//i.test(nom);
+      if (ouverte === 'peertube') {
+        await comptes.lierPeertube(champs.instance, nom, champs.secret, champs.code);
+        void actualiser();
+      } else if (ouverte === 'rss' || estLien) {
+        await ajouterLien(nom);
+      } else if (ouverte === 'tiktok') {
+        await ajouterLien(`https://www.tiktok.com/@${nom.replace(/^@/, '')}`);
+      } else if (ouverte === 'dailymotion' || ouverte === 'vimeo') {
+        await comptes.lier(ouverte, nom);
+        // La liaison ne rapporte que les chaînes : leurs vidéos arrivent ensuite.
+        void actualiser();
+      }
+      setOuverte(null);
+      setChamps(VIDES);
+      signalerChangement();
+    });
+
+  const complet =
+    champs.nom.trim() !== '' &&
+    (ouverte !== 'peertube' || (champs.instance.trim() !== '' && champs.secret !== ''));
+
+  const champ = (cle: Cle, libelle: string, options: TextInputProps = {}) => (
+    <TextInput
+      value={champs[cle]}
+      onChangeText={(v) => setChamps((c) => ({ ...c, [cle]: v }))}
+      placeholder={libelle}
+      accessibilityLabel={libelle}
+      placeholderTextColor={T.texteFaible}
+      style={s.champ}
+      autoCapitalize="none"
+      autoCorrect={false}
+      returnKeyType="done"
+      onSubmitEditing={() => complet && valider()}
+      {...options}
+    />
+  );
+
   return (
     <ScrollView
       style={{ backgroundColor: T.fond }}
       contentContainerStyle={s.page}
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
     >
-      <Text style={s.titre}>Colle le lien d’une chaîne ou d’une vidéo</Text>
-      <TextInput
-        value={lien}
-        onChangeText={setLien}
-        placeholder="https://www.dailymotion.com/…"
-        placeholderTextColor={T.texteFaible}
-        style={s.champ}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="url"
-        returnKeyType="done"
-        clearButtonMode="while-editing"
-        onSubmitEditing={() => void ajouter()}
-        accessibilityLabel="Lien à ajouter"
-      />
-      <Pressable
-        style={[s.bouton, (!lien.trim() || enCours) && s.boutonInactif]}
-        disabled={!lien.trim() || enCours}
-        onPress={() => void ajouter()}
-        accessibilityRole="button"
-      >
-        {enCours ? <ActivityIndicator color="#FFF" /> : <Text style={s.boutonTexte}>Ajouter</Text>}
-      </Pressable>
-      {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
-      {succes ? <Text style={s.succes}>{succes}</Text> : null}
-
-      <View style={s.aide}>
-        {AIDE.map(([site, detail]) => (
-          <Text key={site} style={s.ligne}>
-            <Text style={s.site}>{site}</Text> : {detail}.
-          </Text>
-        ))}
-      </View>
+      {LIGNES.map((p) => {
+        const c = compte(p);
+        const lie = p === 'youtube' ? connecte : c != null && !c.expire;
+        return (
+          <View key={p} style={s.carte}>
+            <Pressable
+              style={s.ligne}
+              onPress={() => toucher(p)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: lie, expanded: ouverte === p }}
+            >
+              <Ionicons name={ICONES[p]} size={22} color={T.texte} />
+              <Text style={s.nom}>{p === 'rss' ? 'Lien ou flux RSS' : NOMS[p]}</Text>
+              {c ? (
+                <Text style={s.compte} numberOfLines={1}>
+                  {c.nom}
+                </Text>
+              ) : null}
+              <Ionicons
+                name={lie ? 'checkmark-circle' : c?.expire ? 'alert-circle' : 'add'}
+                size={22}
+                color={lie || c?.expire ? T.accent : T.texteFaible}
+              />
+            </Pressable>
+            {ouverte === p ? (
+              <View style={s.formulaire}>
+                {p === 'peertube'
+                  ? champ('instance', 'Instance (ex. framatube.org)', { keyboardType: 'url' })
+                  : null}
+                {champ(
+                  'nom',
+                  p === 'rss' ? 'https://' : 'Nom d’utilisateur',
+                  p === 'rss' ? { keyboardType: 'url' } : { textContentType: 'username' },
+                )}
+                {p === 'peertube'
+                  ? champ('secret', 'Mot de passe', {
+                      secureTextEntry: true,
+                      textContentType: 'password',
+                    })
+                  : null}
+                {p === 'peertube' && codeDemande
+                  ? champ('code', 'Code à 6 chiffres', {
+                      keyboardType: 'number-pad',
+                      textContentType: 'oneTimeCode',
+                    })
+                  : null}
+                <Pressable
+                  style={[s.bouton, (!complet || enCours) && s.inactif]}
+                  disabled={!complet || enCours}
+                  onPress={valider}
+                  accessibilityRole="button"
+                >
+                  {enCours ? (
+                    <ActivityIndicator color="#FFF" />
+                  ) : (
+                    <Text style={s.boutonTexte}>
+                      {p === 'tiktok' || p === 'rss' ? 'Ajouter' : 'Se connecter'}
+                    </Text>
+                  )}
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+      {(erreur ?? erreurGoogle) ? <Text style={s.erreur}>{erreur ?? erreurGoogle}</Text> : null}
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  page: { padding: T.espace, gap: 14, paddingBottom: 40 },
-  titre: { color: T.texte, fontSize: 16 },
+  page: { padding: T.espace, gap: 10, paddingBottom: 40 },
+  carte: { backgroundColor: T.fondCarte, borderRadius: T.rayon },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: T.espace, padding: 15 },
+  nom: { flex: 1, color: T.texte, fontSize: 16 },
+  compte: { flexShrink: 1, color: T.texteFaible, fontSize: 14 },
+  formulaire: { gap: 10, paddingHorizontal: T.espace, paddingBottom: T.espace },
   champ: {
     color: T.texte,
     fontSize: 15,
-    backgroundColor: T.fondCarte,
+    backgroundColor: T.fond,
     borderRadius: T.rayon,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    padding: 12,
   },
   bouton: {
     backgroundColor: T.accent,
@@ -126,11 +247,7 @@ const s = StyleSheet.create({
     borderRadius: T.rayon,
     alignItems: 'center',
   },
-  boutonInactif: { opacity: 0.45 },
+  inactif: { opacity: 0.45 },
   boutonTexte: { color: '#FFF', fontSize: 15, fontWeight: '600' },
-  erreur: { color: T.accent, fontSize: 14, lineHeight: 20 },
-  succes: { color: '#7FD6A2', fontSize: 14, lineHeight: 20 },
-  aide: { gap: 9, borderTopWidth: 1, borderTopColor: T.trait, paddingTop: 16 },
-  ligne: { color: T.texteFaible, fontSize: 13, lineHeight: 19 },
-  site: { color: T.texte, fontWeight: '600' },
+  erreur: { color: T.accent, fontSize: 14, lineHeight: 20, textAlign: 'center' },
 });

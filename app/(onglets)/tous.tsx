@@ -10,7 +10,7 @@ export default function Tous() {
     <ListeVideos
       afficherShorts
       afficherVues
-      messageVide="Aucune vidéo pour l’instant. Tire la liste vers le bas pour actualiser."
+      messageVide="Aucune vidéo"
     />
   );
 }
