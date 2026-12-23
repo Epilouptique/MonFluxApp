@@ -212,3 +212,110 @@ describe('effacement complet', () => {
     expect(await db.lireReglage('derniere_synchro')).toBeNull();
   });
 });
+
+describe('plateformes autres que YouTube', () => {
+  const tout = { afficherShorts: true, afficherVues: true };
+  const dm = { id: 'dm:A', titre: 'Dailymotion A', avatar: null, plateforme: 'dailymotion', adresse: 'xA' } as const;
+  const video = (id: string, chaineId = 'dm:A') => ({
+    id,
+    chaineId,
+    titre: id,
+    publieLe: 5000,
+    miniature: null,
+    plateforme: 'dailymotion' as const,
+    url: `https://exemple.fr/${id}`,
+  });
+
+  it('ne demande jamais leurs durées à l’API YouTube', async () => {
+    await db.enregistrerChaines([dm]);
+    await db.enregistrerVideos([video('dm:1')]);
+    expect(await db.videosSansDuree()).toEqual([]);
+  });
+
+  it('une vidéo ajoutée seule n’apparaît que dans « À regarder », sans suivre sa chaîne', async () => {
+    await db.enregistrerChaines([{ ...dm, suivie: 0 }]);
+    await db.enregistrerVideos([video('dm:1')]);
+    await db.enregistrerPourPlusTard('dm:1');
+    expect(await db.listerChaines()).toEqual([]);
+    expect(ids(await db.listerFlux({ ...tout, enregistreesSeules: true }))).toEqual(['dm:1']);
+    await db.basculerEnregistrement('dm:1');
+    expect(await db.listerFlux(tout)).toEqual([]);
+    // Toujours lisible depuis l'écran déjà ouvert.
+    expect((await db.lireVideo('dm:1'))?.chaineTitre).toBe('Dailymotion A');
+  });
+
+  it('ajouter une vidéo seule d’une chaîne suivie ne fait pas cesser le suivi', async () => {
+    await db.enregistrerChaines([dm]);
+    await db.enregistrerChaines([{ ...dm, suivie: 0 }]);
+    expect((await db.listerChaines()).map((c) => c.id)).toEqual(['dm:A']);
+  });
+
+  it('ne plus suivre une chaîne garde ce qui est dans « À regarder »', async () => {
+    await db.enregistrerChaines([dm]);
+    await db.enregistrerVideos([video('dm:1'), video('dm:2')]);
+    await db.enregistrerPourPlusTard('dm:1');
+    await db.retirerChaine('dm:A');
+    expect(await db.listerChaines()).toEqual([]);
+    expect(ids(await db.listerFlux(tout))).toEqual(['dm:1']);
+    expect(await db.lireVideo('dm:2')).toBeNull();
+  });
+
+  it('se déconnecter de Google n’efface que YouTube, états orphelins compris', async () => {
+    await garnir();
+    await db.marquerVue('purgee-depuis', true);
+    await db.marquerVue('longue', true);
+    await db.enregistrerChaines([dm]);
+    await db.enregistrerVideos([video('dm:1')]);
+    await db.marquerVue('dm:1', true);
+    await db.effacerYoutube();
+    expect((await db.listerChaines()).map((c) => c.id)).toEqual(['dm:A']);
+    const [restante, ...autres] = await db.listerFlux(tout);
+    expect(autres).toEqual([]);
+    expect(restante.vueLe).not.toBeNull();
+    // Rebranché, YouTube repart de zéro : l'ancien historique a bien disparu.
+    await garnir();
+    expect(ids(await db.listerFlux({ ...tout, afficherVues: false }))).toContain('longue');
+  });
+
+  it('accepte deux écritures simultanées', async () => {
+    await Promise.all([
+      db.enregistrerChaines([dm]),
+      db.enregistrerChaines([{ ...dm, id: 'dm:B' }]),
+      db.enregistrerVideos([video('dm:1')]),
+    ]);
+    expect(await db.listerChaines()).toHaveLength(2);
+  });
+});
+
+describe('mise à jour depuis la 1.0', () => {
+  it('garde chaînes, masquage, historique et « À regarder »', async () => {
+    // Base créée exactement comme le faisait la 1.0, puis ouverte par la version courante.
+    const sqlite = require('expo-sqlite');
+    const ancienne = await sqlite.openDatabaseAsync('monflux.db');
+    await ancienne.execAsync(`
+      CREATE TABLE chaines (id TEXT PRIMARY KEY NOT NULL, titre TEXT NOT NULL, avatar TEXT,
+        recupere_le INTEGER NOT NULL, masquee INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE videos (id TEXT PRIMARY KEY NOT NULL, chaine_id TEXT NOT NULL,
+        titre TEXT NOT NULL, publie_le INTEGER NOT NULL, miniature TEXT, duree_s INTEGER,
+        est_short INTEGER, recupere_le INTEGER NOT NULL);
+      CREATE TABLE etats (video_id TEXT PRIMARY KEY NOT NULL, vue_le INTEGER, enregistree_le INTEGER);
+      CREATE TABLE reglages (cle TEXT PRIMARY KEY NOT NULL, valeur TEXT NOT NULL);
+      INSERT INTO chaines VALUES ('UC_A', 'A', NULL, 1, 0), ('UC_M', 'Masquée', NULL, 1, 1);
+      INSERT INTO videos VALUES ('v1', 'UC_A', 'Une', 10, NULL, 600, 0, 1), ('v2', 'UC_A', 'Deux', 20, NULL, 600, 0, 1);
+      INSERT INTO etats VALUES ('v1', 123, NULL), ('v2', NULL, 456);
+    `);
+    const espion = jest.spyOn(sqlite, 'openDatabaseAsync').mockResolvedValue(ancienne);
+
+    const chaines = await db.listerChaines();
+    expect(chaines.map((c) => [c.id, c.masquee, c.plateforme, c.suivie])).toEqual([
+      ['UC_A', 0, 'youtube', 1],
+      ['UC_M', 1, 'youtube', 1],
+    ]);
+    const flux = await db.listerFlux({ afficherShorts: true, afficherVues: true });
+    expect(flux.map((v) => [v.id, v.vueLe, v.enregistreeLe, v.plateforme])).toEqual([
+      ['v2', null, 456, 'youtube'],
+      ['v1', 123, null, 'youtube'],
+    ]);
+    espion.mockRestore();
+  });
+});

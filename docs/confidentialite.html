@@ -26,7 +26,7 @@
 <body>
 
 <h1>Mon Flux — Confidentialité et conditions d'utilisation</h1>
-<p class="date">Dernière mise à jour : 19 novembre 2026</p>
+<p class="date">Dernière mise à jour : 23 décembre 2026</p>
 
 <p>
   Ce document tient lieu de politique de confidentialité
@@ -54,15 +54,17 @@
 
 <h2>Ce que fait l'application</h2>
 <p>
-  Mon Flux affiche les nouvelles vidéos des chaînes YouTube auxquelles vous êtes
-  abonné, dans l'ordre chronologique. Les vidéos sont lues dans le lecteur YouTube
-  officiel intégré.
+  Mon Flux affiche, dans l'ordre chronologique, les nouvelles vidéos des chaînes que
+  vous suivez : vos abonnements YouTube si vous liez un compte Google, et les chaînes
+  d'autres plateformes que vous ajoutez par leur lien (Dailymotion, Vimeo, instances
+  PeerTube, TikTok, sites publiant un flux RSS vidéo). Les vidéos sont lues dans le
+  lecteur officiel de chaque plateforme.
 </p>
 
 <h2>Accès à votre compte Google</h2>
 <p>
-  Pour connaître vos abonnements, l'application vous demande de vous connecter à
-  votre compte Google. Elle réclame une seule autorisation,
+  Lier un compte Google est facultatif. Pour connaître vos abonnements YouTube,
+  l'application vous demande de vous y connecter. Elle réclame une seule autorisation,
   <code>https://www.googleapis.com/auth/youtube.readonly</code>, qui permet
   <strong>uniquement de lire</strong> des données YouTube. L'application ne peut ni
   publier, ni commenter, ni s'abonner, ni modifier quoi que ce soit sur votre compte.
@@ -81,8 +83,8 @@
 
 <h2>Où vont vos données</h2>
 <p>
-  Nulle part. Il n'existe aucun serveur Mon Flux. Votre appareil dialogue directement
-  avec Google et YouTube ; aucune donnée ne transite par Dahu-Concept, qui n'en reçoit
+  Nulle part chez nous. Il n'existe aucun serveur Mon Flux. Votre appareil dialogue
+  directement avec Google, YouTube et les plateformes que vous avez ajoutées ; aucune donnée ne transite par Dahu-Concept, qui n'en reçoit
   aucune et n'en conserve aucune.
 </p>
 <p>Sur votre appareil sont enregistrés :</p>
@@ -101,7 +103,8 @@
 </ul>
 <p>
   Votre historique de lecture dans Mon Flux est <strong>local</strong> : il n'est pas
-  envoyé à YouTube et n'apparaît pas dans votre historique YouTube.
+  envoyé à YouTube et n'apparaît pas dans votre historique YouTube. Nous ne l'envoyons
+  à aucune autre plateforme.
 </p>
 
 <h2>Durée de conservation</h2>
@@ -112,9 +115,10 @@
   identifiant de vidéo et une date.
 </p>
 <p>
-  Se déconnecter depuis les réglages révoque l'accès côté Google et supprime
-  l'intégralité de ces données de l'appareil. Désinstaller l'application a le même
-  effet.
+  Se déconnecter de Google depuis les réglages révoque l'accès côté Google et supprime
+  de l'appareil l'intégralité des données YouTube, historique compris. « Tout effacer »
+  supprime en plus celles des autres plateformes. Désinstaller l'application efface
+  également tout.
 </p>
 
 <h2>Ce que l'application ne fait pas</h2>
@@ -136,6 +140,19 @@
   page
   <a href="https://myaccount.google.com/permissions">Autorisations de votre compte
   Google</a>.
+</p>
+
+<p>
+  Lorsque vous ajoutez une chaîne d'une autre plateforme ou en lisez une vidéo, votre
+  appareil contacte directement cette plateforme, qui reçoit alors, comme lors d'une
+  visite de son site, votre adresse IP et des informations techniques. Son lecteur peut
+  afficher des publicités, demander votre accord pour des cookies et appliquer sa propre
+  politique :
+  <a href="https://legal.dailymotion.com/en/privacy-policy/">Dailymotion</a>,
+  <a href="https://vimeo.com/privacy">Vimeo</a>,
+  <a href="https://www.tiktok.com/legal/privacy-policy-eea">TikTok</a>, ou celle de
+  l'instance PeerTube ou du site concerné. Mon Flux ne leur transmet rien d'autre, et
+  n'en contacte aucune que vous n'ayez ajoutée.
 </p>
 
 <h2>Vos droits</h2>
@@ -215,7 +232,7 @@
 <p>
   L'utilisateur peut tout supprimer à tout moment, de trois façons : la déconnexion
   depuis les réglages de l'application, qui révoque le jeton auprès de Google et
-  efface l'intégralité des données locales ; la désinstallation de l'application ;
+  efface l'intégralité des données YouTube locales ; la désinstallation de l'application ;
   ou le retrait de l'autorisation depuis la page
   <a href="https://myaccount.google.com/permissions">Autorisations de son compte
   Google</a>.
@@ -254,7 +271,7 @@
 <p>
   <strong>Retention and deletion.</strong> YouTube API data is cached locally for at
   most 30 days, per the YouTube API Services Terms, then automatically deleted or
-  refreshed if still in use. The user can erase everything at any time by signing out
+  refreshed if still in use. The user can erase all YouTube data at any time by signing out
   in the app — which also revokes the token with Google — by deleting the app, or by
   removing access from their
   <a href="https://myaccount.google.com/permissions">Google account permissions</a>
@@ -266,7 +283,8 @@
 <h2>Objet</h2>
 <p>
   Mon Flux est une application mobile qui affiche, dans l'ordre chronologique, les
-  nouvelles vidéos des chaînes YouTube auxquelles vous êtes abonné. Son utilisation
+  nouvelles vidéos des chaînes que vous suivez sur YouTube et d'autres plateformes. Son
+  utilisation
   est gratuite et n'implique aucun abonnement, aucun achat et aucune création de
   compte auprès de Dahu-Concept.
 </p>
@@ -276,7 +294,8 @@
   L'application s'appuie sur les services de YouTube. En l'utilisant, vous acceptez
   les <a href="https://www.youtube.com/t/terms">conditions d'utilisation de
   YouTube</a>, qui s'appliquent à votre consultation des vidéos comme si vous passiez
-  par YouTube directement. Vous vous engagez à utiliser l'application dans le respect
+  par YouTube directement. Il en va de même des conditions de chaque autre plateforme
+  dont vous ajoutez une chaîne ou une vidéo. Vous vous engagez à utiliser l'application dans le respect
   de ces conditions et de la loi.
 </p>
 <p>
@@ -289,7 +308,8 @@
 <h2>Ce que l'application ne garantit pas</h2>
 <p>
   Mon Flux est fournie en l'état. Elle dépend de services tiers — l'API YouTube, les
-  flux publics de YouTube, les serveurs d'authentification de Google — sur lesquels
+  flux publics de YouTube, les serveurs d'authentification de Google, les autres
+  plateformes vidéo — sur lesquels
   Dahu-Concept n'a aucune prise. Une interruption, une modification ou une
   suppression de ces services peut rendre tout ou partie de l'application
   inopérante, sans que cela ouvre droit à une quelconque compensation.
@@ -300,7 +320,7 @@
 </p>
 <p>
   Les données affichées — titres, miniatures, durées, dates — proviennent de YouTube
-  et appartiennent à leurs auteurs respectifs. Dahu-Concept n'en est ni l'éditeur ni
+  ou de la plateforme indiquée sur chaque vidéo, et appartiennent à leurs auteurs respectifs. Dahu-Concept n'en est ni l'éditeur ni
   le responsable, et n'exerce aucune modération sur les contenus consultés.
 </p>
 
@@ -328,7 +348,7 @@
 </p>
 
 <footer>
-  Mon Flux n'est pas affilié à YouTube ni à Google LLC. YouTube est une marque de
+  Mon Flux n'est affilié à aucune des plateformes citées, dont YouTube et Google LLC. YouTube est une marque de
   Google LLC.<br>
   © 2026 Hugo Vial-Jaime — Dahu-Concept.
 </footer>

@@ -90,7 +90,7 @@ export default function ListeVideos({
           >
             <VignetteVideo
               video={item}
-              onOuvrir={() => router.push(`/video/${item.id}`)}
+              onOuvrir={() => router.push({ pathname: '/video/[id]', params: { id: item.id } })}
               onEnregistrer={() => void basculerEnregistrement(item.id)}
             />
           </VignetteGlissante>

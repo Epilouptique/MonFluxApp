@@ -1,15 +1,15 @@
 # Mon Flux
 
-Lecteur de flux pour les abonnements YouTube, sur iPhone et Android. Les nouvelles
-vidéos des chaînes suivies, dans l'ordre chronologique : pas de recommandations, pas
-de page d'accueil, pas de Shorts sauf si on les demande.
+Lecteur de flux vidéo, sur iPhone et Android : YouTube, Dailymotion, Vimeo, PeerTube et
+flux RSS vidéo. Les nouvelles vidéos des chaînes suivies, dans l'ordre chronologique :
+pas de recommandations, pas de page d'accueil, pas de Shorts sauf si on les demande.
 
 Expo SDK 58 · React Native · TypeScript · expo-router · SQLite local · aucun serveur.
 
 **[Télécharger l'APK](https://github.com/Epilouptique/MonFluxApp/releases/latest)** ·
 **[Confidentialité et conditions d'utilisation](https://dahu-concept.fr/references/mon-flux/confidentialite/)**
 
-Mon Flux n'est pas affilié à YouTube ni à Google LLC. YouTube est une marque de
+Mon Flux n'est affilié à aucune des plateformes citées. YouTube est une marque de
 Google LLC. L'application utilise les services API YouTube ; en l'utilisant, vous
 acceptez les [conditions d'utilisation de YouTube](https://www.youtube.com/t/terms)
 et votre usage est soumis à la
@@ -31,7 +31,7 @@ pas pour ce projet** : Google refuse son URL de retour OAuth côté iOS, et il n
 pas le SDK natif exigé côté Android. Il faut un build de développement.
 
 ```bat
-npm run verifier      :: tsc --noEmit + eslint + jest (56 tests)
+npm run verifier      :: tsc --noEmit + eslint + jest (118 tests)
 npm run lint          :: eslint seul
 npm run doctor        :: expo-doctor
 node tools/icones.mjs :: régénère les icônes
@@ -69,6 +69,28 @@ npm run sonde
 La sonde parcourt toute la chaîne — connexion Google, abonnements, flux RSS, durées —
 et affiche le coût réel en quota.
 
+## Sources prises en charge
+
+Le bouton « + » accepte le lien d'une chaîne, qui est alors suivie, ou d'une vidéo, qui va
+dans « À regarder ».
+
+| Source | Chaîne suivie dans le flux | Vidéo seule |
+| --- | --- | --- |
+| YouTube | oui, par les abonnements du compte Google | — |
+| Dailymotion | oui | oui |
+| Vimeo | compte, chaîne ou groupe | oui |
+| PeerTube | chaîne ou compte, toute instance | oui |
+| Flux RSS avec fichiers vidéo (Odysee, podcasts) | oui | — |
+| TikTok | non, TikTok ne publie pas de liste : le profil s'ouvre à la demande | oui |
+
+Le compte Google est facultatif. Pour lire les vidéos Dailymotion dans l'application, il
+faut un identifiant de lecteur, gratuit, créé dans
+[Dailymotion Studio](https://www.dailymotion.com/partner/embed/players) :
+
+```powershell
+$env:EXPO_PUBLIC_DAILYMOTION_PLAYER_ID="..."
+```
+
 ## Écrans
 
 | Onglet | Contenu |
@@ -77,27 +99,31 @@ et affiche le coût réel en quota.
 | À regarder | Vidéos enregistrées pour plus tard. |
 | Flux | Au centre, sous l'icône : ce qui reste à voir. Ni vues, ni Shorts. |
 | Les Shorts | Les Shorts, isolés du flux. |
-| Mes abonnements | Chaînes suivies, avec recherche, flux par chaîne, masquage. |
+| Mes abonnements | Chaînes suivies, avec recherche, flux par chaîne, masquage, retrait. |
 
 Les réglages sont derrière le bouton « ⋯ » de l'en-tête. Glisser une vignette vers la
-droite l'enregistre, vers la gauche la marque comme vue.
+droite l'enregistre, vers la gauche la marque comme vue. À la fin d'une vidéo, le lecteur
+se ferme et la liste revient.
 
 ## Ce que fait l'application, et ce qu'elle ne fait pas
 
 Lecture seule des abonnements. Historique de lecture gardé sur l'appareil, jamais
-envoyé à YouTube. Les vidéos sont lues dans le lecteur officiel YouTube, intact. Pas de
+envoyé aux plateformes. Les vidéos sont lues dans le lecteur officiel de chacune, intact. Pas de
 notifications, pas de téléchargement, pas de lecture en arrière-plan, pas de
 synchronisation entre appareils.
 
 ## D'où viennent les données
 
-Deux sources, et l'application le dit à l'utilisateur dans ses réglages :
+L'application le dit à l'utilisateur dans ses réglages, et chaque vidéo porte le nom de sa
+plateforme :
 
 | Donnée | Source | Conservation |
 | --- | --- | --- |
 | Liste des abonnements | API YouTube Data | 30 jours |
 | Durée et format des vidéos | API YouTube Data | 30 jours |
-| Nouvelles vidéos des chaînes | flux RSS publics des chaînes | 30 jours |
+| Nouvelles vidéos des chaînes YouTube | flux RSS publics des chaînes | 30 jours |
+| Dailymotion, PeerTube | API publique, sans clé | 30 jours |
+| Vimeo, autres sites | flux RSS publics | 30 jours |
 | Historique de lecture, « À regarder » | l'utilisateur lui-même | sans limite, local |
 
 Les flux RSS portent l'essentiel du trafic, ce qui maintient la consommation à 1 à

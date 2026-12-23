@@ -228,3 +228,11 @@ droits de publication.
 Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
+
+## Version 1.1 — prête, non envoyée
+
+Textes à jour dans `fastlane/metadata/android/fr-FR/` : description courte, description
+complète, nouveautés (`changelogs/5.txt`, à renommer si le code de version diffère).
+Les réponses « Sécurité des données » et « Classification du contenu » restent valables :
+toujours aucun serveur, toujours du contenu de tiers non modéré. Les deux préalables
+(identifiant Dailymotion, page de confidentialité) sont dans `docs/app-store.md`.

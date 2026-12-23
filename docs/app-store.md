@@ -199,3 +199,71 @@ Avant l'envoi : prix gratuit et disponibilité fixés (172 pays, hors Chine cont
 Biélorussie et Russie), localisation anglaise vide supprimée (le français reste seule
 langue), droits relatifs au contenu déclarés (accès à des contenus tiers, YouTube).
 Validation Google : branding et accès aux données `youtube.readonly` validés.
+
+## Version 1.1 — textes prêts, non envoyés
+
+Publiée le 23/12/2026 : la 1.0. La 1.1 ajoute les autres plateformes ; la description plus
+haut est celle de la 1.0, à remplacer par celle-ci en même temps que l'envoi du build.
+
+Mots-clés :
+
+```
+abonnements,chronologique,flux,rss,lecteur,sans algorithme,dailymotion,vimeo,peertube,veille,vidéo
+```
+
+Description :
+
+```
+Mon Flux affiche les nouvelles vidéos des chaînes que vous suivez, dans l'ordre où elles ont été publiées. YouTube, Dailymotion, Vimeo, PeerTube et flux RSS vidéo, dans une seule liste. Rien d'autre.
+
+Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sans fin. Vous voyez ce que vous avez choisi de suivre, du plus récent au plus ancien, et la liste se vide à mesure que vous la consultez.
+
+CE QUE FAIT L'APPLICATION
+
+• Récupère vos abonnements YouTube après connexion à votre compte Google, facultative
+• Suit une chaîne Dailymotion, Vimeo, PeerTube ou un flux RSS vidéo : collez son lien
+• Garde une vidéo TikTok pour plus tard, et ouvre le profil des comptes que vous aimez
+• Classe les nouvelles vidéos par date de publication, sans algorithme de recommandation
+• Indique la plateforme de chaque vidéo
+• Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
+• Garde la trace de ce que vous avez déjà regardé
+• Permet de mettre une vidéo de côté pour plus tard
+• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste
+
+GESTES
+
+Glissez une vignette vers la droite pour la garder, vers la gauche pour la marquer comme vue. Touchez-la pour lancer la lecture en plein écran.
+
+VOS DONNÉES RESTENT CHEZ VOUS
+
+L'historique de lecture et la liste « à regarder » sont stockés sur votre appareil et ne sont jamais envoyés à personne. L'application n'a aucun serveur, aucun compte à créer et aucun traceur. Elle n'affiche aucune publicité de son côté ; seules les annonces des lecteurs officiels peuvent apparaître, comme sur leurs sites. La connexion Google sert uniquement à lire la liste de vos abonnements, en lecture seule.
+
+CE QU'ELLE NE FAIT PAS
+
+TikTok ne publie pas la liste des nouvelles vidéos d'un compte : elles n'arrivent donc pas dans le flux. Pas de notifications, pas de téléchargement, pas de lecture en arrière-plan, pas de synchronisation entre appareils, pas de commentaires.
+
+Mon Flux n'est affilié à aucune des plateformes citées.
+```
+
+Nouveautés :
+
+```
+Suivez aussi Dailymotion, Vimeo, PeerTube et les flux RSS vidéo : bouton +, collez le lien.
+Gardez une vidéo TikTok pour plus tard.
+Le compte Google devient facultatif.
+À la fin d'une vidéo, retour automatique à la liste.
+```
+
+À ajouter aux notes d'examen :
+
+```
+Le compte Google est facultatif : « Continuer sans YouTube », puis + et, par exemple,
+https://vimeo.com/staff ou https://framatube.org/c/joinpeertube.
+Chaque vidéo est lue dans le lecteur officiel de sa plateforme.
+```
+
+Avant l'envoi :
+
+1. poser `EXPO_PUBLIC_DAILYMOTION_PLAYER_ID` dans l'environnement EAS `production` ;
+2. mettre en ligne la nouvelle version de `docs/confidentialite.html` sur le site ;
+3. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.

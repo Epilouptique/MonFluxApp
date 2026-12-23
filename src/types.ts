@@ -1,5 +1,7 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 
+import type { Plateforme } from './plateformes';
+
 /** Chaîne à laquelle l'utilisateur est abonné. */
 export type Chaine = {
   id: string;
@@ -9,6 +11,11 @@ export type Chaine = {
   recupereLe: number;
   /** Chaîne masquée du flux par l'utilisateur (0/1). */
   masquee: number;
+  plateforme: Plateforme;
+  /** Ce qu'il faut pour relever la chaîne hors YouTube : adresse d'API ou de flux. */
+  adresse: string | null;
+  /** 0 : auteur d'une vidéo ajoutée par lien, sans que sa chaîne soit suivie. */
+  suivie: number;
 };
 
 /** Vidéo du flux. Les champs YouTube sont du cache, les états de lecture sont à nous. */
@@ -23,7 +30,17 @@ export type Video = {
   /** 1 = Short, 0 = vidéo classique, null = indéterminé. */
   estShort: number | null;
   recupereLe: number;
+  plateforme: Plateforme;
+  /** Page de la vidéo sur son site. null pour YouTube, où elle se déduit de l'id. */
+  url: string | null;
+  /** Adresse du lecteur intégré ou du fichier, quand l'id ne suffit pas. */
+  lecture: string | null;
+  /** Largeur / hauteur, quand la plateforme la donne. */
+  rapport: number | null;
 };
+
+/** Vidéo telle que la rend une source hors YouTube, avant enregistrement. */
+export type VideoRelevee = Omit<Video, 'recupereLe'>;
 
 /** États de lecture : nos données, jamais envoyées à YouTube, jamais purgées. */
 export type EtatVideo = {
@@ -39,5 +56,3 @@ export type VideoAffichee = Video & {
   vueLe: number | null;
   enregistreeLe: number | null;
 };
-
-

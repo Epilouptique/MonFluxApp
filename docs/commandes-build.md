@@ -58,9 +58,11 @@ npx expo start --dev-client
 ## Build de test interne (TestFlight)
 
 ```bat
-eas build --platform ios --profile preview
+eas build --platform ios --profile production
 eas submit --platform ios --latest
 ```
+
+Le profil `preview` ne convient pas : sa distribution interne est refusée par TestFlight.
 
 ## Build de production
 

@@ -223,3 +223,23 @@ Le détail, le texte à envoyer et ce qui reste à préparer : `docs/demande-aud
 Je ne suis pas juriste, et deux des trois points relèvent de l'appréciation d'un
 examinateur, pas d'une règle mécanique. Ce dossier sert à décider en sachant ce qui est
 certain, ce qui est interprétable, et ce qui est corrigeable.
+
+## Ajout des autres plateformes (1.1, 23/12/2026)
+
+Mise à jour du premier point d'exposition. Le guide demande de ne pas fusionner les
+données de l'API avec d'autres et, si elles sont côte à côte, que la différence soit claire.
+Une liste qui mêle YouTube, Dailymotion et Vimeo rend cette exigence concrète. Réponse :
+
+- **chaque vignette porte le nom de sa plateforme**, YouTube compris ;
+- aucune donnée n'est croisée, comparée ni calculée entre plateformes ;
+- les réglages énoncent la provenance de chacune ;
+- se déconnecter de Google efface toutes les données YouTube, et elles seules.
+
+Une lecture stricte pourrait encore viser la liste commune elle-même. À l'inverse, réunir
+plusieurs plateformes est une fonction que YouTube n'offre pas : cela renforce la « valeur
+indépendante », jusqu'ici le point faible du dossier.
+
+Fin de vidéo : l'écran du lecteur se ferme à l'état « terminé ». Le lecteur n'est ni modifié
+ni recouvert, mais ses recommandations de fin ne sont plus visibles. Si un examinateur le
+relevait, il suffirait de retirer l'appel à `terminer()` pour YouTube dans
+`app/video/[id].tsx`.

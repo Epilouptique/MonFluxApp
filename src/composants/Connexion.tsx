@@ -1,5 +1,5 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Premier écran : liaison du compte Google. Rien d'autre n'est demandé que la lecture
+// Premier écran : liaison du compte Google, facultative depuis la 1.1. Rien d'autre n'est demandé que la lecture
 // des abonnements, et c'est dit ici plutôt que dans des conditions d'utilisation.
 
 import React, { useState } from 'react';
@@ -9,15 +9,15 @@ import { useEtat } from '../etat';
 import { T } from '../theme';
 
 export default function Connexion() {
-  const { connecter, erreur } = useEtat();
+  const { connecter, continuerSansGoogle, erreur } = useEtat();
   const [enCours, setEnCours] = useState(false);
   return (
     <SafeAreaView style={s.page}>
       <View style={s.bloc}>
         <Text style={s.titre}>Mon Flux</Text>
         <Text style={s.sous}>
-          Les nouvelles vidéos de tes abonnements YouTube, dans l’ordre chronologique.
-          Pas de recommandations, pas de page d’accueil, pas de fil sans fin.
+          Les nouvelles vidéos des chaînes que tu suis, dans l’ordre chronologique :
+          YouTube, Dailymotion, Vimeo, PeerTube et flux RSS vidéo. Pas de recommandations, pas de page d’accueil, pas de fil sans fin.
         </Text>
         <Text style={s.detail}>
           La connexion Google sert uniquement à lire la liste de tes abonnements.
@@ -43,6 +43,14 @@ export default function Connexion() {
             <Text style={s.boutonTexte}>Se connecter avec Google</Text>
           )}
         </Pressable>
+        <Pressable
+          style={s.second}
+          disabled={enCours}
+          onPress={() => void continuerSansGoogle()}
+          accessibilityRole="button"
+        >
+          <Text style={s.secondTexte}>Continuer sans YouTube</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -62,5 +70,7 @@ const s = StyleSheet.create({
     borderRadius: T.rayon,
     alignItems: 'center',
   },
+  second: { paddingVertical: 10, alignItems: 'center' },
+  secondTexte: { color: T.texteFaible, fontSize: 15 },
   boutonTexte: { color: '#FFF', fontSize: 16, fontWeight: '600' },
 });

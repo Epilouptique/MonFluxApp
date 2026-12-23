@@ -26,6 +26,74 @@ Limite assumée du RSS : **15 vidéos par chaîne**. Une chaîne qui publie 16 v
 entre deux ouvertures perd les plus anciennes. Sans conséquence pour un usage
 quotidien ; à surveiller après une longue absence.
 
+## Autres plateformes (1.1, 23/12/2026)
+
+Règle retenue : **n'utiliser que ce que chaque plateforme publie elle-même**, sans clé,
+sans compte, sans lire le contenu de ses pages. Vérifié service par service le 23/12/2026.
+
+| Plateforme | Suivre une chaîne | Vidéo seule | Lecteur | Fin de lecture |
+| --- | --- | --- | --- | --- |
+| Dailymotion | API publique `api.dailymotion.com`, sans clé | oui | Player Library, **identifiant obligatoire** | `PLAYER_END` |
+| Vimeo | flux RSS `vimeo.com/<compte>/videos/rss` | oEmbed | `player.js` officiel | `ended` |
+| PeerTube | API REST de l'instance | oui | intégration de l'instance | `playbackStatusChange` |
+| RSS (Odysee, podcasts vidéo) | tout flux avec des fichiers `video/*` | — | balise `<video>` | `ended` |
+| TikTok | **non** : profil officiel affiché à la demande | oEmbed | Embed Player v1 | `onStateChange` 0 |
+
+Écartées :
+
+- **Instagram, Facebook, X, Rumble** : ni flux ni API publique pour les vidéos d'autrui.
+  Il faudrait extraire leurs pages, ce que leurs conditions interdisent.
+- **Twitch** : son API exige une application enregistrée et une connexion de
+  l'utilisateur. Possible plus tard, par la même voie que YouTube.
+- **TikTok dans le flux** : la Display API ne rend que les vidéos du compte connecté.
+  L'intégration « Creator Profile » montre les dernières vidéos d'un compte, mais ne les
+  donne pas ; lire son contenu serait de l'extraction. D'où l'écran de profil séparé, et
+  l'interface qui dit partout qu'un compte TikTok n'alimente pas le flux.
+
+Fragilités à connaître :
+
+- **Dailymotion** : les lectures sans clé passent par l'API historique. La v2 n'accepte
+  pour l'instant que des clés privées, donc un serveur. Aucune date de fin n'est annoncée
+  pour l'ancienne ; à surveiller.
+- **Identifiant de lecteur Dailymotion** : sans lui, leur serveur répond 403 depuis
+  février 2026. Il se crée dans Dailymotion Studio et se pose dans
+  `EXPO_PUBLIC_DAILYMOTION_PLAYER_ID` (`.env.local` et les trois environnements EAS).
+  Tant qu'il manque, l'application affiche « Regarder sur Dailymotion ». Sa
+  configuration doit laisser désactivée la lecture automatique de la vidéo suivante.
+- **Vimeo** : l'aide en ligne dit les flux RSS abandonnés, alors qu'ils répondent. S'ils
+  s'arrêtent, seul l'ajout de vidéos seules survivra.
+
+Organisation : `liens.ts` (reconnaître une adresse, pur), `fluxvideo.ts` (analyser un flux,
+pur), `sources.ts` (réseau), `lecteurs.ts` (une page HTML par lecteur, toutes ramenées aux
+mêmes messages), `plateformes.ts` (noms, icônes, préfixes).
+
+**Identifiants** : ceux de YouTube restent nus, les autres sont préfixés (`dm:`, `vm:`,
+`pt:`, `tt:`, `rss:`). Le deux-points est impossible chez YouTube : pas de collision, et
+aucun état de lecture à convertir. C'est aussi ce qui permet d'effacer l'historique
+YouTube seul à la déconnexion.
+
+**Migration depuis la 1.0** : uniquement des `ALTER TABLE ADD COLUMN` dont la valeur par
+défaut décrit l'ancien contenu, comparés aux colonnes présentes plutôt qu'à un numéro de
+version. Testée sur une base au schéma 1.0 exact (`db.test.ts`).
+
+**Compte Google facultatif** : l'application s'ouvre sans lui. Se déconnecter n'efface plus
+que YouTube ; « Tout effacer » remet à zéro. Une panne YouTube (session, quota)
+n'interrompt pas les autres sources, l'erreur est levée une fois tout enregistré.
+
+**Colonne `suivie`** : une vidéo ajoutée par lien a besoin d'un auteur en base sans que sa
+chaîne soit suivie. `suivie = 0` la cantonne à « À regarder ».
+
+**Transactions en file** (`enTransaction`) : ajouter une chaîne pendant l'actualisation de
+démarrage ouvrait une transaction dans une autre, ce que SQLite refuse.
+
+## Fin de vidéo : retour à la liste (1.1)
+
+À l'état « terminé », l'écran se ferme, que le lancement direct soit actif ou non. Le
+signal n'est pris en compte que si la lecture a réellement commencé, et une seule fois.
+Sur Dailymotion, on attend `PLAYER_END` et non `VIDEO_END`, pour laisser passer une
+publicité finale. Conséquence sur YouTube : l'écran de recommandations de fin n'apparaît
+plus ; le lecteur lui-même n'est pas modifié, c'est l'écran qui se ferme.
+
 ## Détection des Shorts — mesurée, pas devinée
 
 L'API ne donne **aucun indicateur** distinguant un Short d'une vidéo courte. La
@@ -86,6 +154,8 @@ pour les données issues de YouTube. D'où la séparation stricte, dans SQLite :
 - `chaines`, `videos` → **cache YouTube**, purgé au-delà de 30 jours (`purgerCache`) ;
 - `etats` (vue / enregistrée) → **nos données**, conservées sans limite.
 
+Depuis la 1.1, la même règle s'applique aux autres plateformes, pour n'en avoir qu'une.
+
 Une vidéo enregistrée dans « À regarder » échappe à la purge tant qu'elle y est, et
 ses métadonnées sont rafraîchies à chaque synchronisation. L'historique, lui, survit
 même quand le cache de la vidéo disparaît : il ne contient qu'un identifiant et une
@@ -113,7 +183,7 @@ Pièges rencontrés :
 
 ## Lecteur
 
-IFrame Player API dans une `WebView` (WKWebView sur iOS), page HTML locale. Le lecteur
+Pour YouTube : IFrame Player API dans une `WebView` (WKWebView sur iOS), page HTML locale. Le lecteur
 officiel est conservé : commandes, publicités et recommandations de fin restent en
 place. On écoute `onStateChange` pour marquer la vidéo comme vue dès la lecture.
 
@@ -292,7 +362,7 @@ inutilisée par un build de release.
 
 ## Tests
 
-`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 56 tests répartis sur
+`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 118 tests répartis sur
 les endroits où une erreur serait silencieuse et coûteuse :
 
 - `__tests__/rss.test.ts` — analyse du flux Atom, y compris le piège du `entry` unique
@@ -306,7 +376,11 @@ les endroits où une erreur serait silencieuse et coûteuse :
 - `__tests__/sync.test.ts` — l'économie de quota : abonnements redemandés une fois par
   jour seulement, et surtout **une réponse vide n'écrase jamais les chaînes connues**,
   ce qui protège les abonnements d'un incident réseau ;
-- `__tests__/db.test.ts` — les combinaisons de filtres du flux et la purge à 30 jours.
+- `__tests__/liens.test.ts`, `sources.test.ts` — reconnaissance des adresses, analyse des
+  réponses réelles de chaque service, messages d'échec ;
+- `__tests__/lecteurs.test.ts` — syntaxe des scripts servis à la WebView, où une faute
+  serait muette sur l'appareil ;
+- `__tests__/db.test.ts` — la migration depuis la 1.0, les combinaisons de filtres du flux et la purge à 30 jours.
 
 ### SQLite est testé sur le vrai moteur
 
@@ -382,3 +456,24 @@ Reste deux points, dont un seul est technique :
    compilation depuis les sources. Décision du propriétaire, pas une question
    technique. Recommandation documentée dans `docs/f-droid.md` : ne pas viser le dépôt
    officiel, et envisager IzzyOnDroid ou un APK auto-hébergé.
+
+## État des essais de la 1.1 (23/12/2026)
+
+Validé sur émulateur Android 17, build release : migration de la base 1.0, ajout de chaque
+source, lecture avec le son puis retour à la liste pour YouTube, Dailymotion (identifiant
+de démonstration), TikTok, Vimeo, PeerTube et RSS, profil TikTok, retrait d'une chaîne,
+réglages, « Tout effacer ». Pour les vidéos longues, la fin a été atteinte en avançant la lecture.
+
+Pas encore essayé : iOS (premier essai par TestFlight), et la connexion Google sur ce build.
+
+Trois pièges trouvés à ces essais :
+
+- **Vimeo, image noire à 00:00** : certaines vidéos sont chiffrées (Widevine). Android
+  exige `allowsProtectedMedia` sur la WebView, sinon le lecteur attend sans rien signaler.
+- **PeerTube muet** : `setVolume` ne rend pas le son à une vidéo démarrée en sourdine. Ce
+  lecteur démarre donc avec le son ; là où le système le refuse, il faut toucher lecture.
+- **Profil TikTok inerte** : sa version mobile tente d'ouvrir l'application TikTok. La
+  WebView se présente en navigateur de bureau, où chaque vidéo est un vrai lien.
+
+`android/` est ignoré par Git et date de la 1.0 : relancer `npx expo prebuild -p android`
+avant de produire l'AAB de la 1.1, sinon il portera le numéro 1.0.0.

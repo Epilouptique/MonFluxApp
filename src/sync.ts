@@ -5,6 +5,8 @@
 
 import * as db from './db';
 import { recupererFlux } from './rss';
+import { releverChaine } from './sources';
+import type { Chaine } from './types';
 import { recupererAbonnements, recupererDetails } from './youtube';
 
 /** Les abonnements changent rarement : on ne les redemande qu'une fois par jour. */
@@ -19,44 +21,99 @@ export async function derniereSynchro(): Promise<number | null> {
   return v ? Number(v) : null;
 }
 
+/**
+ * Actualise toutes les sources. YouTube et les autres plateformes sont indépendants : une
+ * session Google expirée ou un quota atteint ne doit pas empêcher Dailymotion d'arriver.
+ * L'erreur YouTube est donc retenue, puis levée une fois le reste enregistré.
+ */
 export async function actualiser(
   surAvancee?: (a: Avancee) => void,
   forcerChaines = false,
+  avecYoutube = true,
 ): Promise<{ chaines: number; videos: number; purgees: number }> {
+  let erreurYoutube: unknown = null;
+
   // 1. Abonnements
-  const derniere = Number((await db.lireReglage(CLE_DERNIERE_SYNCHRO_CHAINES)) ?? 0);
-  const chainesPerimees = Date.now() - derniere > FRAICHEUR_ABONNEMENTS_MS;
-  if (forcerChaines || chainesPerimees) {
-    surAvancee?.({ etape: 'Abonnements' });
-    const chaines = await recupererAbonnements();
-    if (chaines.length > 0) {
-      await db.enregistrerChaines(chaines);
-      await db.ecrireReglage(CLE_DERNIERE_SYNCHRO_CHAINES, String(Date.now()));
+  if (avecYoutube) {
+    try {
+      const derniere = Number((await db.lireReglage(CLE_DERNIERE_SYNCHRO_CHAINES)) ?? 0);
+      const chainesPerimees = Date.now() - derniere > FRAICHEUR_ABONNEMENTS_MS;
+      if (forcerChaines || chainesPerimees) {
+        surAvancee?.({ etape: 'Abonnements' });
+        const abonnements = await recupererAbonnements();
+        if (abonnements.length > 0) {
+          await db.enregistrerChaines(abonnements);
+          await db.ecrireReglage(CLE_DERNIERE_SYNCHRO_CHAINES, String(Date.now()));
+        }
+      }
+    } catch (e) {
+      erreurYoutube = e;
     }
   }
 
   const chaines = await db.listerChaines();
-  if (chaines.length === 0) return { chaines: 0, videos: 0, purgees: 0 };
+  if (chaines.length === 0) {
+    if (erreurYoutube) throw erreurYoutube;
+    return { chaines: 0, videos: 0, purgees: 0 };
+  }
 
-  // 2. Nouvelles vidéos par RSS. Les chaînes masquées sont tout de même relevées : le
-  // masquage est un filtre d'affichage, l'utilisateur peut le retirer à tout moment.
-  surAvancee?.({ etape: 'Nouvelles vidéos', faits: 0, total: chaines.length });
-  const entrees = await recupererFlux(
-    chaines.map((c) => c.id),
-    6,
-    (faits, total) => surAvancee?.({ etape: 'Nouvelles vidéos', faits, total }),
-  );
-  await db.enregistrerVideos(entrees);
+  // 2. Nouvelles vidéos. Les chaînes masquées sont tout de même relevées : le masquage est
+  // un filtre d'affichage, l'utilisateur peut le retirer à tout moment.
+  const youtube = avecYoutube && !erreurYoutube
+    ? chaines.filter((c) => c.plateforme === 'youtube')
+    : [];
+  const autres = chaines.filter((c) => c.plateforme !== 'youtube' && c.plateforme !== 'tiktok');
+  let videos = 0;
+  if (youtube.length > 0) {
+    surAvancee?.({ etape: 'Nouvelles vidéos', faits: 0, total: youtube.length });
+    const entrees = await recupererFlux(
+      youtube.map((c) => c.id),
+      6,
+      (faits, total) => surAvancee?.({ etape: 'Nouvelles vidéos', faits, total }),
+    );
+    await db.enregistrerVideos(entrees);
+    videos += entrees.length;
+  }
+  if (autres.length > 0) {
+    surAvancee?.({ etape: 'Autres plateformes', faits: 0, total: autres.length });
+    videos += await releverAutres(autres);
+  }
 
-  // 3. Durées manquantes (sert aussi au filtre Shorts)
-  const sansDuree = await db.videosSansDuree(300);
-  if (sansDuree.length > 0) {
-    surAvancee?.({ etape: 'Durées', faits: 0, total: sansDuree.length });
-    await db.enregistrerDurees(await recupererDetails(sansDuree));
+  // 3. Durées YouTube manquantes (sert aussi au filtre Shorts)
+  if (youtube.length > 0) {
+    try {
+      const sansDuree = await db.videosSansDuree(300);
+      if (sansDuree.length > 0) {
+        surAvancee?.({ etape: 'Durées', faits: 0, total: sansDuree.length });
+        await db.enregistrerDurees(await recupererDetails(sansDuree));
+      }
+    } catch (e) {
+      erreurYoutube = e;
+    }
   }
 
   // 4. Respect des 30 jours de conservation imposés par les règles de l'API
   const purgees = await db.purgerCache();
+  if (erreurYoutube) throw erreurYoutube;
   await db.ecrireReglage(CLE_DERNIERE_SYNCHRO, String(Date.now()));
-  return { chaines: chaines.length, videos: entrees.length, purgees };
+  return { chaines: chaines.length, videos, purgees };
+}
+
+/** Quatre chaînes à la fois ; une source en panne n'arrête pas les suivantes. */
+async function releverAutres(chaines: Chaine[]): Promise<number> {
+  const file = [...chaines];
+  const relevees: Awaited<ReturnType<typeof releverChaine>> = [];
+  await Promise.all(
+    Array.from({ length: Math.min(4, file.length) }, async () => {
+      for (let c = file.shift(); c; c = file.shift()) {
+        try {
+          relevees.push(...(await releverChaine(c)));
+        } catch {
+          // Source injoignable : ses vidéos déjà relevées restent affichées.
+        }
+      }
+    }),
+  );
+  await db.enregistrerVideos(relevees);
+  return relevees.length;
 }

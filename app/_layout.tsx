@@ -10,7 +10,7 @@ import { T } from '../src/theme';
 import Connexion from '../src/composants/Connexion';
 
 function Racine() {
-  const { pret, connecte } = useEtat();
+  const { pret, entre } = useEtat();
   if (!pret) {
     return (
       <View style={{ flex: 1, backgroundColor: T.fond, justifyContent: 'center' }}>
@@ -18,9 +18,9 @@ function Racine() {
       </View>
     );
   }
-  // Pas de route de connexion : tant qu'aucun compte Google n'est lié, l'application
-  // n'a rien à afficher d'autre.
-  if (!connecte) return <Connexion />;
+  // Pas de route de connexion : c'est l'écran d'accueil, tant qu'on n'a pas choisi entre
+  // lier un compte Google et s'en passer.
+  if (!entre) return <Connexion />;
   return (
     <Stack
       screenOptions={{
@@ -40,6 +40,10 @@ function Racine() {
       <Stack.Screen
         name="chaine/[id]"
         options={{ title: 'Chaîne', headerBackTitle: 'Retour' }}
+      />
+      <Stack.Screen
+        name="ajouter"
+        options={{ title: 'Ajouter', presentation: 'modal' }}
       />
       <Stack.Screen
         name="reglages"

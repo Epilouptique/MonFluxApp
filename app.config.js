@@ -25,6 +25,11 @@ const CLIENT_ID_WEB =
   process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
   '631781454408-fah3od880i20i34191gb7il4mub22nq5.apps.googleusercontent.com';
 
+// Lecteur Dailymotion, créé gratuitement dans Dailymotion Studio. Obligatoire pour lire
+// les vidéos dans l'application : sans lui, Dailymotion rejette l'intégration et elles
+// s'ouvrent sur son site. Visible dans toute page qui l'utilise, donc sans secret.
+const LECTEUR_DAILYMOTION = process.env.EXPO_PUBLIC_DAILYMOTION_PLAYER_ID || '';
+
 // Identifiant applicatif commun aux deux plateformes. DÉFINITIF après publication :
 // le changer revient à publier une nouvelle application.
 const IDENTIFIANT = 'fr.dahuconcept.monflux';
@@ -45,7 +50,7 @@ module.exports = {
     scheme: ['monflux', IDENTIFIANT],
     // Version affichée. Le buildNumber est géré par EAS (appVersionSource « remote » dans
     // eas.json) : app.config.js est dynamique, EAS ne peut pas l'y réécrire.
-    version: '1.0.0',
+    version: '1.1.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     // L'interface est sombre en dur (src/theme.ts) : annoncer « automatic » laisserait
@@ -135,6 +140,7 @@ module.exports = {
       googleAndroidClientId: CLIENT_ID_ANDROID,
       googleWebClientId: CLIENT_ID_WEB,
       identifiantApplicatif: IDENTIFIANT,
+      dailymotionPlayerId: LECTEUR_DAILYMOTION,
       // Projet EAS @dahuconcept/monflux. L'identifiant n'est pas un secret (il figure
       // dans les builds) ; il est écrit ici parce qu'une configuration dynamique ne
       // peut pas être renseignée automatiquement par « eas init ».

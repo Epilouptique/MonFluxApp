@@ -1,21 +1,48 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 // Base locale SQLite. Deux natures de données strictement séparées :
-//   - cache YouTube (chaines, videos) : purgeable, soumis aux 30 jours des règles YouTube ;
+//   - cache des plateformes (chaines, videos) : purgeable, tenu aux 30 jours des règles
+//     YouTube, appliqués à toutes les sources pour n'avoir qu'une seule règle ;
 //   - états de lecture (etats) : nos données, conservées sans limite de durée.
 // La purge ne touche jamais la table etats, c'est tout l'intérêt de cette séparation.
 
 import * as SQLite from 'expo-sqlite';
-import type { Chaine, VideoAffichee } from './types';
+import type { Chaine, VideoAffichee, VideoRelevee } from './types';
 
 const NOM = 'monflux.db';
 /** Durée de conservation du cache YouTube (règles API : 30 jours). */
 export const CONSERVATION_MS = 30 * 24 * 3600 * 1000;
 
-let bdd: SQLite.SQLiteDatabase | null = null;
+let ouverture: Promise<SQLite.SQLiteDatabase> | null = null;
 
-export async function ouvrir(): Promise<SQLite.SQLiteDatabase> {
-  if (bdd) return bdd;
-  bdd = await SQLite.openDatabaseAsync(NOM);
+/**
+ * La promesse est partagée, pas seulement la connexion : plusieurs écrans ouvrent la base
+ * au démarrage, et un second appel ne doit ni rejouer la migration ni lire à mi-chemin.
+ */
+export function ouvrir(): Promise<SQLite.SQLiteDatabase> {
+  ouverture ??= preparer().catch((e) => {
+    ouverture = null;
+    throw e;
+  });
+  return ouverture;
+}
+
+/**
+ * Colonnes ajoutées en 1.1 pour les plateformes autres que YouTube. Uniquement des ajouts,
+ * avec une valeur par défaut qui décrit ce que contenait la 1.0 : les bases déjà
+ * installées gardent leurs chaînes, leur historique et « À regarder » sans conversion.
+ */
+const COLONNES: [table: string, colonne: string, definition: string][] = [
+  ['chaines', 'plateforme', "TEXT NOT NULL DEFAULT 'youtube'"],
+  ['chaines', 'adresse', 'TEXT'],
+  ['chaines', 'suivie', 'INTEGER NOT NULL DEFAULT 1'],
+  ['videos', 'plateforme', "TEXT NOT NULL DEFAULT 'youtube'"],
+  ['videos', 'url', 'TEXT'],
+  ['videos', 'lecture', 'TEXT'],
+  ['videos', 'rapport', 'REAL'],
+];
+
+async function preparer(): Promise<SQLite.SQLiteDatabase> {
+  const bdd = await SQLite.openDatabaseAsync(NOM);
   await bdd.execAsync(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS chaines (
@@ -46,24 +73,54 @@ export async function ouvrir(): Promise<SQLite.SQLiteDatabase> {
       valeur TEXT NOT NULL
     );
   `);
+  // Comparaison à l'existant plutôt qu'à un numéro de version : une migration interrompue
+  // reprend là où elle s'était arrêtée.
+  for (const table of ['chaines', 'videos']) {
+    const presentes = new Set(
+      (await bdd.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name),
+    );
+    for (const [t, colonne, definition] of COLONNES) {
+      if (t === table && !presentes.has(colonne)) {
+        await bdd.execAsync(`ALTER TABLE ${table} ADD COLUMN ${colonne} ${definition}`);
+      }
+    }
+  }
   return bdd;
+}
+
+/**
+ * Transactions l'une après l'autre. Toutes passent par la même connexion : ajouter une
+ * chaîne pendant une actualisation en ouvrirait une seconde dans la première, ce que
+ * SQLite refuse.
+ */
+let derniere: Promise<unknown> = Promise.resolve();
+function enTransaction(tache: () => Promise<void>): Promise<void> {
+  const suite = derniere.then(async () => (await ouvrir()).withTransactionAsync(tache));
+  derniere = suite.catch(() => undefined);
+  return suite;
 }
 
 /* ------------------------------------------------------------------ chaînes */
 
 export async function enregistrerChaines(
-  chaines: { id: string; titre: string; avatar: string | null }[],
+  chaines: (Pick<Chaine, 'id' | 'titre' | 'avatar'> &
+    Partial<Pick<Chaine, 'plateforme' | 'adresse' | 'suivie'>>)[],
 ): Promise<void> {
   const db = await ouvrir();
   const t = Date.now();
-  await db.withTransactionAsync(async () => {
+  await enTransaction(async () => {
     for (const c of chaines) {
       await db.runAsync(
-        `INSERT INTO chaines (id, titre, avatar, recupere_le, masquee)
-         VALUES (?, ?, ?, ?, COALESCE((SELECT masquee FROM chaines WHERE id = ?), 0))
-         ON CONFLICT(id) DO UPDATE SET titre = excluded.titre,
-           avatar = excluded.avatar, recupere_le = excluded.recupere_le`,
-        [c.id, c.titre, c.avatar, t, c.id],
+        // Ajouter une vidéo seule d'une chaîne déjà suivie ne doit pas faire cesser le
+        // suivi (MAX), ni effacer le nom ou l'avatar, que cette voie-là connaît moins bien.
+        `INSERT INTO chaines (id, titre, avatar, recupere_le, plateforme, adresse, suivie)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           titre = CASE excluded.suivie WHEN 1 THEN excluded.titre ELSE chaines.titre END,
+           avatar = COALESCE(excluded.avatar, chaines.avatar),
+           recupere_le = excluded.recupere_le,
+           adresse = excluded.adresse, suivie = MAX(chaines.suivie, excluded.suivie)`,
+        [c.id, c.titre, c.avatar, t, c.plateforme ?? 'youtube', c.adresse ?? null, c.suivie ?? 1],
       );
     }
   });
@@ -72,10 +129,30 @@ export async function enregistrerChaines(
 export async function listerChaines(): Promise<Chaine[]> {
   const db = await ouvrir();
   return db.getAllAsync<Chaine>(
-    `SELECT id, titre, avatar, recupere_le AS recupereLe, masquee
-     FROM chaines ORDER BY titre COLLATE NOCASE`,
+    `SELECT id, titre, avatar, recupere_le AS recupereLe, masquee, plateforme, adresse, suivie
+     FROM chaines WHERE suivie = 1 ORDER BY titre COLLATE NOCASE`,
   );
 }
+
+/**
+ * Cesse de suivre une chaîne ajoutée par lien. Ce que l'utilisateur a rangé dans « À
+ * regarder » reste : la chaîne n'est alors gardée que pour porter le nom de l'auteur.
+ */
+export async function retirerChaine(chaineId: string): Promise<void> {
+  const db = await ouvrir();
+  await enTransaction(async () => {
+    await db.runAsync(
+      `DELETE FROM videos WHERE chaine_id = ?
+         AND id NOT IN (SELECT video_id FROM etats WHERE enregistree_le IS NOT NULL)`,
+      [chaineId],
+    );
+    await db.runAsync('UPDATE chaines SET suivie = 0, masquee = 0 WHERE id = ?', [chaineId]);
+    await db.runAsync(SUPPRIMER_AUTEURS_ORPHELINS);
+  });
+}
+
+const SUPPRIMER_AUTEURS_ORPHELINS =
+  'DELETE FROM chaines WHERE suivie = 0 AND id NOT IN (SELECT chaine_id FROM videos)';
 
 export async function basculerMasquage(chaineId: string): Promise<void> {
   const db = await ouvrir();
@@ -88,36 +165,54 @@ export async function basculerMasquage(chaineId: string): Promise<void> {
 /* ------------------------------------------------------------------- vidéos */
 
 export async function enregistrerVideos(
-  videos: {
-    id: string;
-    chaineId: string;
-    titre: string;
-    publieLe: number;
-    miniature: string | null;
-  }[],
+  videos: (Pick<VideoRelevee, 'id' | 'chaineId' | 'titre' | 'publieLe' | 'miniature'> &
+    Partial<VideoRelevee>)[],
 ): Promise<void> {
   const db = await ouvrir();
   const t = Date.now();
-  await db.withTransactionAsync(async () => {
+  await enTransaction(async () => {
     for (const v of videos) {
       // Le titre et la miniature peuvent changer : on rafraîchit. La durée et l'indicateur
-      // Short viennent d'un second appel, on ne les écrase pas ici.
+      // Short viennent, pour YouTube, d'un second appel : on ne les écrase que si la
+      // source vient de les donner. Une vidéo Vimeo peut arriver par son auteur et par une
+      // chaîne thématique : elle reste à la première, sauf si celle-ci n'est pas suivie.
       await db.runAsync(
-        `INSERT INTO videos (id, chaine_id, titre, publie_le, miniature, recupere_le)
-         VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET titre = excluded.titre,
-           miniature = excluded.miniature, recupere_le = excluded.recupere_le`,
-        [v.id, v.chaineId, v.titre, v.publieLe, v.miniature, t],
+        `INSERT INTO videos (id, chaine_id, titre, publie_le, miniature, recupere_le,
+                             duree_s, est_short, plateforme, url, lecture, rapport)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           chaine_id = CASE (SELECT suivie FROM chaines WHERE id = videos.chaine_id)
+             WHEN 1 THEN videos.chaine_id ELSE excluded.chaine_id END,
+           titre = excluded.titre, miniature = excluded.miniature, recupere_le = excluded.recupere_le,
+           duree_s = COALESCE(excluded.duree_s, videos.duree_s),
+           est_short = COALESCE(excluded.est_short, videos.est_short),
+           url = excluded.url, lecture = excluded.lecture, rapport = excluded.rapport`,
+        [
+          v.id,
+          v.chaineId,
+          v.titre,
+          v.publieLe,
+          v.miniature,
+          t,
+          v.dureeS ?? null,
+          v.estShort ?? null,
+          v.plateforme ?? 'youtube',
+          v.url ?? null,
+          v.lecture ?? null,
+          v.rapport ?? null,
+        ],
       );
     }
   });
 }
 
-/** Identifiants de vidéos dont on ne connaît pas encore la durée. */
+/** Vidéos YouTube dont on ne connaît pas encore la durée. Les autres plateformes la
+ *  donnent d'emblée ou pas du tout : les demander à l'API YouTube n'aurait aucun sens. */
 export async function videosSansDuree(limite = 200): Promise<string[]> {
   const db = await ouvrir();
   const lignes = await db.getAllAsync<{ id: string }>(
-    'SELECT id FROM videos WHERE duree_s IS NULL ORDER BY publie_le DESC LIMIT ?',
+    `SELECT id FROM videos WHERE duree_s IS NULL AND plateforme = 'youtube'
+     ORDER BY publie_le DESC LIMIT ?`,
     [limite],
   );
   return lignes.map((l) => l.id);
@@ -127,7 +222,7 @@ export async function enregistrerDurees(
   details: { id: string; dureeS: number | null; estShort: number | null }[],
 ): Promise<void> {
   const db = await ouvrir();
-  await db.withTransactionAsync(async () => {
+  await enTransaction(async () => {
     for (const d of details) {
       await db.runAsync('UPDATE videos SET duree_s = ?, est_short = ? WHERE id = ?', [
         d.dureeS,
@@ -149,9 +244,28 @@ type OptionsFlux = {
   limite?: number;
 };
 
+const COLONNES_VIDEO = `v.id, v.chaine_id AS chaineId, v.titre, v.publie_le AS publieLe,
+            v.miniature, v.duree_s AS dureeS, v.est_short AS estShort,
+            v.recupere_le AS recupereLe, v.plateforme, v.url, v.lecture, v.rapport,
+            c.titre AS chaineTitre, c.avatar AS chaineAvatar,
+            e.vue_le AS vueLe, e.enregistree_le AS enregistreeLe
+     FROM videos v
+     JOIN chaines c ON c.id = v.chaine_id
+     LEFT JOIN etats e ON e.video_id = v.id`;
+
+/** Une vidéo précise, quels que soient les filtres et l'état de sa chaîne. */
+export async function lireVideo(id: string): Promise<VideoAffichee | null> {
+  const db = await ouvrir();
+  return db.getFirstAsync<VideoAffichee>(`SELECT ${COLONNES_VIDEO} WHERE v.id = ?`, [id]);
+}
+
 export async function listerFlux(o: OptionsFlux): Promise<VideoAffichee[]> {
   const db = await ouvrir();
-  const conditions: string[] = ['c.masquee = 0'];
+  // Une vidéo ajoutée par lien, sans sa chaîne, n'existe que dans « À regarder ».
+  const conditions: string[] = [
+    'c.masquee = 0',
+    '(c.suivie = 1 OR e.enregistree_le IS NOT NULL)',
+  ];
   const params: (string | number)[] = [];
   if (o.shortsSeuls) conditions.push('v.est_short = 1');
   else if (!o.afficherShorts) conditions.push('(v.est_short IS NULL OR v.est_short = 0)');
@@ -163,14 +277,7 @@ export async function listerFlux(o: OptionsFlux): Promise<VideoAffichee[]> {
   if (o.enregistreesSeules) conditions.push('e.enregistree_le IS NOT NULL');
   params.push(o.limite ?? 300);
   return db.getAllAsync<VideoAffichee>(
-    `SELECT v.id, v.chaine_id AS chaineId, v.titre, v.publie_le AS publieLe,
-            v.miniature, v.duree_s AS dureeS, v.est_short AS estShort,
-            v.recupere_le AS recupereLe,
-            c.titre AS chaineTitre, c.avatar AS chaineAvatar,
-            e.vue_le AS vueLe, e.enregistree_le AS enregistreeLe
-     FROM videos v
-     JOIN chaines c ON c.id = v.chaine_id
-     LEFT JOIN etats e ON e.video_id = v.id
+    `SELECT ${COLONNES_VIDEO}
      WHERE ${conditions.join(' AND ')}
      ORDER BY ${o.enregistreesSeules ? 'e.enregistree_le DESC' : 'v.publie_le DESC'}
      LIMIT ?`,
@@ -196,6 +303,17 @@ export async function basculerEnregistrement(videoId: string): Promise<void> {
      ON CONFLICT(video_id) DO UPDATE SET
        enregistree_le = CASE WHEN etats.enregistree_le IS NULL THEN ? ELSE NULL END`,
     [videoId, Date.now(), Date.now()],
+  );
+}
+
+/** Range une vidéo dans « À regarder », sans l'en sortir si elle y est déjà. */
+export async function enregistrerPourPlusTard(videoId: string): Promise<void> {
+  const db = await ouvrir();
+  await db.runAsync(
+    `INSERT INTO etats (video_id, enregistree_le) VALUES (?, ?)
+     ON CONFLICT(video_id) DO UPDATE SET
+       enregistree_le = COALESCE(etats.enregistree_le, excluded.enregistree_le)`,
+    [videoId, Date.now()],
   );
 }
 
@@ -234,10 +352,27 @@ export async function purgerCache(maintenant = Date.now()): Promise<number> {
        AND id NOT IN (SELECT video_id FROM etats WHERE enregistree_le IS NOT NULL)`,
     [limite],
   );
+  await db.runAsync(SUPPRIMER_AUTEURS_ORPHELINS);
   return r.changes ?? 0;
 }
 
-/** Déconnexion : tout le local disparaît, y compris nos états. */
+/**
+ * Déconnexion de Google : tout ce qui touche à YouTube disparaît, états compris. Les
+ * sources ajoutées par lien ne doivent rien à ce compte, elles restent.
+ */
+export async function effacerYoutube(): Promise<void> {
+  const db = await ouvrir();
+  // Un état peut avoir survécu à la purge de sa vidéo : on reconnaît alors YouTube à son
+  // identifiant, le seul à ne pas porter de préfixe (voir plateformes.ts).
+  await db.execAsync(`
+    DELETE FROM videos WHERE plateforme = 'youtube';
+    DELETE FROM chaines WHERE plateforme = 'youtube';
+    DELETE FROM etats WHERE video_id NOT LIKE '%:%';
+    DELETE FROM reglages WHERE cle LIKE 'derniere_synchro%';
+  `);
+}
+
+/** Remise à zéro : tout le local disparaît, toutes plateformes confondues. */
 export async function toutEffacer(): Promise<void> {
   const db = await ouvrir();
   await db.execAsync(

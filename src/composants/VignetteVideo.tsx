@@ -1,5 +1,5 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Vignette du flux : miniature YouTube d'origine, titre, chaîne, date, durée,
+// Vignette du flux : miniature d'origine, plateforme, titre, chaîne, date, durée,
 // indicateur vu/non vu et bouton d'enregistrement.
 
 import React from 'react';
@@ -7,6 +7,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { T } from '../theme';
 import { dateRelative, dureeLisible } from '../format';
+import { ICONES, nomPlateforme } from '../plateformes';
 import type { VideoAffichee } from '../types';
 
 type Props = {
@@ -22,7 +23,7 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer }: Props)
       onPress={onOuvrir}
       style={[s.carte, vue && s.carteVue]}
       accessibilityRole="button"
-      accessibilityLabel={`${video.titre}, ${video.chaineTitre}${vue ? ', déjà vue' : ''}`}
+      accessibilityLabel={`${video.titre}, ${video.chaineTitre}, ${nomPlateforme(video.plateforme)}${vue ? ', déjà vue' : ''}`}
     >
       <View style={s.zoneImage}>
         {video.miniature ? (
@@ -32,8 +33,13 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer }: Props)
             resizeMode="cover"
           />
         ) : (
-          <View style={[s.image, s.imageVide]} />
+          <View style={[s.image, s.imageVide]}>
+            <Ionicons name={ICONES[video.plateforme]} size={26} color={T.texteFaible} />
+          </View>
         )}
+        {/* Toujours affichée, YouTube compris : la provenance de chaque vidéo doit être
+            claire dès lors que plusieurs plateformes partagent la même liste. */}
+        <Text style={s.plateforme}>{nomPlateforme(video.plateforme)}</Text>
         {video.dureeS ? (
           <Text style={s.duree}>{dureeLisible(video.dureeS)}</Text>
         ) : null}
@@ -83,7 +89,19 @@ const s = StyleSheet.create({
   imageVue: { opacity: 0.5 },
   zoneImage: { width: 128, aspectRatio: 16 / 9, borderRadius: 6, overflow: 'hidden' },
   image: { width: '100%', height: '100%', backgroundColor: '#000' },
-  imageVide: { backgroundColor: T.trait },
+  imageVide: { backgroundColor: T.trait, alignItems: 'center', justifyContent: 'center' },
+  plateforme: {
+    position: 'absolute',
+    left: 4,
+    bottom: 4,
+    color: '#FFF',
+    fontSize: 9,
+    lineHeight: 14,
+    backgroundColor: 'rgba(0,0,0,0.78)',
+    paddingHorizontal: 4,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
   duree: {
     position: 'absolute',
     right: 4,

@@ -7,10 +7,12 @@
 jest.mock('../src/db');
 jest.mock('../src/rss');
 jest.mock('../src/youtube');
+jest.mock('../src/sources');
 
 import * as db from '../src/db';
 import { recupererFlux } from '../src/rss';
 import { recupererAbonnements, recupererDetails } from '../src/youtube';
+import { releverChaine } from '../src/sources';
 import { actualiser } from '../src/sync';
 
 const simule = <T extends (...a: never[]) => unknown>(f: T) => f as jest.MockedFunction<T>;
@@ -26,7 +28,7 @@ beforeEach(() => {
     reglages.set(c, v);
   });
   simule(db.listerChaines).mockResolvedValue([
-    { id: 'UC_A', titre: 'A', avatar: null, masquee: 0 },
+    { id: 'UC_A', titre: 'A', avatar: null, masquee: 0, plateforme: 'youtube' },
   ] as never);
   simule(db.enregistrerChaines).mockResolvedValue(undefined as never);
   simule(db.enregistrerVideos).mockResolvedValue(undefined as never);
@@ -106,5 +108,45 @@ describe('déroulé d’une actualisation', () => {
     expect(etapes).toContain('Abonnements');
     expect(etapes).toContain('Nouvelles vidéos');
     expect(etapes).toContain('Durées');
+  });
+});
+
+describe('autres plateformes', () => {
+  const chaine = (id: string, plateforme: string) => ({ id, titre: id, plateforme, masquee: 0 });
+
+  beforeEach(() => {
+    simule(db.listerChaines).mockResolvedValue([
+      chaine('UC_A', 'youtube'),
+      chaine('dm:panne', 'dailymotion'),
+      chaine('dm:ok', 'dailymotion'),
+      chaine('tt:compte', 'tiktok'),
+    ] as never);
+    simule(releverChaine).mockImplementation((async (c: { id: string }) => {
+      if (c.id === 'dm:panne') throw new Error('injoignable');
+      return [{ id: 'dm:v1' }];
+    }) as never);
+  });
+
+  it('une source en panne n’arrête pas les autres, et TikTok n’est pas relevé', async () => {
+    await actualiser();
+    expect(simule(releverChaine).mock.calls.map(([c]) => c.id)).toEqual(['dm:panne', 'dm:ok']);
+    expect(db.enregistrerVideos).toHaveBeenCalledWith([{ id: 'dm:v1' }]);
+    // Seule la chaîne YouTube part vers les flux RSS de YouTube.
+    expect(simule(recupererFlux).mock.calls[0][0]).toEqual(['UC_A']);
+  });
+
+  it('une session Google expirée n’empêche pas les autres d’arriver, puis est signalée', async () => {
+    simule(recupererAbonnements).mockRejectedValue(new Error('NON_CONNECTE') as never);
+    await expect(actualiser()).rejects.toThrow('NON_CONNECTE');
+    expect(db.enregistrerVideos).toHaveBeenCalledWith([{ id: 'dm:v1' }]);
+    expect(db.purgerCache).toHaveBeenCalled();
+  });
+
+  it('sans compte Google, aucun appel à YouTube', async () => {
+    await actualiser(undefined, false, false);
+    expect(recupererAbonnements).not.toHaveBeenCalled();
+    expect(recupererFlux).not.toHaveBeenCalled();
+    expect(db.videosSansDuree).not.toHaveBeenCalled();
+    expect(db.enregistrerVideos).toHaveBeenCalledWith([{ id: 'dm:v1' }]);
   });
 });

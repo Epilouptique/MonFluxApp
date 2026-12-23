@@ -25,6 +25,21 @@ function BoutonReglages() {
   );
 }
 
+function BoutonAjouter() {
+  const router = useRouter();
+  return (
+    <Pressable
+      onPress={() => router.push('/ajouter')}
+      hitSlop={12}
+      style={s.reglages}
+      accessibilityLabel="Ajouter une chaîne ou une vidéo"
+      accessibilityRole="button"
+    >
+      <Ionicons name="add" size={26} color={T.texte} />
+    </Pressable>
+  );
+}
+
 export default function Onglets() {
   // Android dessine désormais sous la barre de navigation système : sans cette marge,
   // les icônes se retrouvent derrière la barre de gestes. Sur iPhone, l'encoche du bas
@@ -36,6 +51,7 @@ export default function Onglets() {
         headerStyle: { backgroundColor: T.fond },
         headerTintColor: T.texte,
         headerShadowVisible: false,
+        headerLeft: () => <BoutonAjouter />,
         headerRight: () => <BoutonReglages />,
         tabBarShowLabel: false,
         tabBarStyle: {
@@ -46,7 +62,7 @@ export default function Onglets() {
           paddingBottom: marges.bottom,
         },
         tabBarIconStyle: { marginTop: 2 },
-        tabBarActiveTintColor: T.texte,
+        tabBarActiveTintColor: T.accent,
         tabBarInactiveTintColor: T.texteFaible,
         sceneStyle: { backgroundColor: T.fond },
       }}

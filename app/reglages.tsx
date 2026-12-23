@@ -22,7 +22,10 @@ import { dateRelative } from '../src/format';
 
 export default function Reglages() {
   const {
+    connecte,
+    connecter,
     deconnecter,
+    toutEffacer,
     actualiser,
     enCours,
     revision,
@@ -57,19 +60,46 @@ export default function Reglages() {
         {synchro ? `Actualisé ${dateRelative(synchro)}` : 'Jamais actualisé'}
       </Text>
 
+      {connecte ? (
+        <Pressable
+          style={[s.bouton, s.boutonDanger]}
+          onPress={() =>
+            Alert.alert(
+              'Se déconnecter de Google',
+              'Les abonnements YouTube, leur historique et leurs vidéos « À regarder » seront supprimés de cet appareil. Les autres plateformes ne sont pas touchées.',
+              [
+                { text: 'Annuler', style: 'cancel' },
+                {
+                  text: 'Se déconnecter',
+                  style: 'destructive',
+                  onPress: () => {
+                    void deconnecter();
+                    router.back();
+                  },
+                },
+              ],
+            )
+          }
+        >
+          <Text style={s.boutonTexte}>Se déconnecter de Google</Text>
+        </Pressable>
+      ) : (
+        <Pressable style={s.bouton} disabled={enCours} onPress={() => void connecter()}>
+          <Text style={s.boutonTexte}>Ajouter mes abonnements YouTube</Text>
+        </Pressable>
+      )}
       <Pressable
-        style={[s.bouton, s.boutonDanger]}
         onPress={() =>
           Alert.alert(
-            'Se déconnecter',
-            'Les abonnements, l’historique et la liste « À regarder » seront supprimés de cet appareil.',
+            'Tout effacer',
+            'Toutes les chaînes, l’historique et la liste « À regarder » seront supprimés de cet appareil.',
             [
               { text: 'Annuler', style: 'cancel' },
               {
-                text: 'Se déconnecter',
+                text: 'Tout effacer',
                 style: 'destructive',
                 onPress: () => {
-                  void deconnecter();
+                  void toutEffacer();
                   router.back();
                 },
               },
@@ -77,7 +107,7 @@ export default function Reglages() {
           )
         }
       >
-        <Text style={s.boutonTexte}>Se déconnecter</Text>
+        <Text style={s.lien}>Tout effacer</Text>
       </Pressable>
 
       {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
@@ -91,12 +121,18 @@ export default function Reglages() {
       <View style={s.section}>
         <Text style={s.titre}>Provenance des données</Text>
         <Text style={s.explication}>
-          La liste de vos abonnements et la durée des vidéos viennent de l’API YouTube
-          Data. Les vidéos elles-mêmes sont relevées sur les flux RSS publics des
-          chaînes, sans passer par l’API.
+          Chaque vidéo porte le nom de sa plateforme. Pour YouTube, la liste de vos
+          abonnements et la durée des vidéos viennent de l’API YouTube Data ; les vidéos
+          elles-mêmes sont relevées sur les flux RSS publics des chaînes, sans passer par
+          l’API.
         </Text>
         <Text style={s.explication}>
-          Les données YouTube sont effacées de l’appareil au bout de 30 jours. Votre
+          Les autres viennent de ce que chaque site publie : API publique de Dailymotion et
+          des instances PeerTube, flux RSS de Vimeo et des autres sites, service
+          d’intégration de TikTok. Elles ne sont ni croisées ni comparées avec YouTube.
+        </Text>
+        <Text style={s.explication}>
+          Les données des plateformes sont effacées de l’appareil au bout de 30 jours. Votre
           historique de lecture et votre liste « À regarder » sont les vôtres : ils
           restent sur l’appareil et ne sont jamais envoyés ailleurs.
         </Text>
@@ -123,6 +159,7 @@ const s = StyleSheet.create({
   },
   boutonDanger: { backgroundColor: T.accentFaible },
   boutonTexte: { color: T.texte, fontSize: 15, fontWeight: '600' },
+  lien: { color: T.texteFaible, fontSize: 13, textAlign: 'center' },
   discret: { color: T.texteFaible, fontSize: 12, textAlign: 'center', marginTop: -10 },
   erreur: { color: T.accent, fontSize: 12, textAlign: 'center' },
   section: { gap: 7, borderTopWidth: 1, borderTopColor: T.trait, paddingTop: 16 },
