@@ -35,7 +35,7 @@ function BoutonAjouter() {
       accessibilityLabel="Ajouter une chaîne ou une vidéo"
       accessibilityRole="button"
     >
-      <Ionicons name="add" size={26} color={T.texte} />
+      <Ionicons name="add-circle" size={28} color={T.accent} />
     </Pressable>
   );
 }

@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
+import BoutonAjout from '../../src/composants/BoutonAjout';
 import { T } from '../../src/theme';
 import { ICONES, nomPlateforme } from '../../src/plateformes';
 import type { Chaine } from '../../src/types';
@@ -76,6 +77,9 @@ export default function Chaines() {
 
   return (
     <View style={s.page}>
+      <View style={s.ajout}>
+        <BoutonAjout />
+      </View>
       <View style={s.barre}>
         <Ionicons name="search" size={16} color={T.texteFaible} />
         <TextInput
@@ -96,7 +100,7 @@ export default function Chaines() {
         ListEmptyComponent={
           <Text style={s.vide}>
             {chaines.length === 0
-              ? 'Aucune chaîne. Appuie sur + pour en ajouter une, ou lie ton compte Google dans les réglages.'
+              ? 'Aucune chaîne pour l’instant. Pour YouTube, lie ton compte Google dans les réglages.'
               : 'Aucune chaîne ne correspond.'}
           </Text>
         }
@@ -153,6 +157,7 @@ export default function Chaines() {
 
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: T.fond },
+  ajout: { marginHorizontal: T.espace, marginTop: T.espace },
   barre: {
     flexDirection: 'row',
     alignItems: 'center',

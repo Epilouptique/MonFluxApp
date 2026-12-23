@@ -230,7 +230,8 @@ Mise à jour du premier point d'exposition. Le guide demande de ne pas fusionner
 données de l'API avec d'autres et, si elles sont côte à côte, que la différence soit claire.
 Une liste qui mêle YouTube, Dailymotion et Vimeo rend cette exigence concrète. Réponse :
 
-- **chaque vignette porte le nom de sa plateforme**, YouTube compris ;
+- **chaque vignette porte le nom de sa plateforme**, sauf celles de YouTube : les réglages
+  précisent que « sans nom » veut dire YouTube, et l'écran de lecture le nomme toujours ;
 - aucune donnée n'est croisée, comparée ni calculée entre plateformes ;
 - les réglages énoncent la provenance de chacune ;
 - se déconnecter de Google efface toutes les données YouTube, et elles seules.

@@ -71,7 +71,7 @@ et affiche le coût réel en quota.
 
 ## Sources prises en charge
 
-Le bouton « + » accepte le lien d'une chaîne, qui est alors suivie, ou d'une vidéo, qui va
+Le bouton « + », repris en toutes lettres dans Mes abonnements et les réglages, accepte le lien d'une chaîne, qui est alors suivie, ou d'une vidéo, qui va
 dans « À regarder ».
 
 | Source | Chaîne suivie dans le flux | Vidéo seule |
@@ -115,7 +115,7 @@ synchronisation entre appareils.
 ## D'où viennent les données
 
 L'application le dit à l'utilisateur dans ses réglages, et chaque vidéo porte le nom de sa
-plateforme :
+plateforme, sauf celles de YouTube :
 
 | Donnée | Source | Conservation |
 | --- | --- | --- |

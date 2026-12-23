@@ -10,6 +10,7 @@ import * as db from '../db';
 import { useEtat } from '../etat';
 import { T } from '../theme';
 import type { VideoAffichee } from '../types';
+import BoutonAjout from './BoutonAjout';
 import VignetteVideo from './VignetteVideo';
 import VignetteGlissante from './VignetteGlissante';
 
@@ -103,7 +104,14 @@ export default function ListeVideos({
           />
         }
         ListEmptyComponent={
-          charge && !enCours ? <Text style={s.vide}>{messageVide}</Text> : <></>
+          charge && !enCours ? (
+            <View style={s.zoneVide}>
+              <Text style={s.vide}>{messageVide}</Text>
+              {chaineId || shortsSeuls ? null : <BoutonAjout />}
+            </View>
+          ) : (
+            <></>
+          )
         }
         initialNumToRender={10}
         windowSize={7}
@@ -114,6 +122,7 @@ export default function ListeVideos({
 
 const s = StyleSheet.create({
   conteneur: { flex: 1, backgroundColor: T.fond },
+  zoneVide: { paddingHorizontal: T.espace },
   vide: { color: T.texteFaible, textAlign: 'center', padding: 32, lineHeight: 21 },
   erreur: {
     color: T.texte,

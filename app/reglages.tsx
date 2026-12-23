@@ -17,6 +17,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEtat } from '../src/etat';
 import { derniereSynchro } from '../src/sync';
+import BoutonAjout from '../src/composants/BoutonAjout';
 import { T } from '../src/theme';
 import { dateRelative } from '../src/format';
 
@@ -60,6 +61,7 @@ export default function Reglages() {
         {synchro ? `Actualisé ${dateRelative(synchro)}` : 'Jamais actualisé'}
       </Text>
 
+      <BoutonAjout />
       {connecte ? (
         <Pressable
           style={[s.bouton, s.boutonDanger]}
@@ -121,7 +123,8 @@ export default function Reglages() {
       <View style={s.section}>
         <Text style={s.titre}>Provenance des données</Text>
         <Text style={s.explication}>
-          Chaque vidéo porte le nom de sa plateforme. Pour YouTube, la liste de vos
+          Chaque vidéo porte le nom de sa plateforme ; sans nom, elle vient de YouTube. Pour
+          YouTube, la liste de vos
           abonnements et la durée des vidéos viennent de l’API YouTube Data ; les vidéos
           elles-mêmes sont relevées sur les flux RSS publics des chaînes, sans passer par
           l’API.

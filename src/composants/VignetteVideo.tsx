@@ -37,9 +37,11 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer }: Props)
             <Ionicons name={ICONES[video.plateforme]} size={26} color={T.texteFaible} />
           </View>
         )}
-        {/* Toujours affichée, YouTube compris : la provenance de chaque vidéo doit être
-            claire dès lors que plusieurs plateformes partagent la même liste. */}
-        <Text style={s.plateforme}>{nomPlateforme(video.plateforme)}</Text>
+        {/* YouTube, source d'origine et majoritaire, reste sans mention : l'écrire partout
+            encombrait la liste. Les réglages précisent que « sans nom » veut dire YouTube. */}
+        {video.plateforme !== 'youtube' ? (
+          <Text style={s.plateforme}>{nomPlateforme(video.plateforme)}</Text>
+        ) : null}
         {video.dureeS ? (
           <Text style={s.duree}>{dureeLisible(video.dureeS)}</Text>
         ) : null}
