@@ -92,12 +92,18 @@ export default function Onglets() {
         options={{
           title: 'Mon Flux',
           tabBarAccessibilityLabel: 'Mon Flux',
-          tabBarIcon: ({ focused }) => (
-            <Image
-              source={require('../../assets/icon.png')}
-              style={[s.icone, !focused && s.iconeInactive]}
-            />
-          ),
+          // Les couleurs de l'application seulement une fois l'onglet choisi ; sinon la
+          // silhouette, du même gris que les pictogrammes voisins.
+          tabBarIcon: ({ focused, color }) =>
+            focused ? (
+              <Image source={require('../../assets/icon.png')} style={s.icone} />
+            ) : (
+              <Image
+                source={require('../../assets/android-icon-monochrome.png')}
+                style={s.iconeInactive}
+                tintColor={color}
+              />
+            ),
         }}
       />
       <Tabs.Screen
@@ -129,5 +135,7 @@ const s = StyleSheet.create({
   // Plus grande que les pictogrammes voisins : c'est l'écran principal, et une image
   // pleine paraît plus petite qu'un trait à dimensions égales.
   icone: { width: 38, height: 38, borderRadius: 9 },
-  iconeInactive: { opacity: 0.45 },
+  // Le dessin y occupe moins de place que dans icon.png : 48 points le rendent à la même
+  // taille, et la marge négative garde l'encombrement de 38.
+  iconeInactive: { width: 48, height: 48, margin: -5 },
 });
