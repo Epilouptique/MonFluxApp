@@ -234,6 +234,8 @@ non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
 ## Version 1.1 — prête, non envoyée
 
+Marche à suivre complète : `docs/sortie-1.1.md`.
+
 Textes à jour dans `fastlane/metadata/android/fr-FR/` : description courte, description
 complète, nouveautés (`changelogs/5.txt`, à renommer si le code de version diffère).
 Les réponses « Sécurité des données » et « Classification du contenu » restent valables :

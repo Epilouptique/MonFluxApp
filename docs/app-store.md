@@ -260,16 +260,21 @@ Le compte Google devient facultatif.
 À la fin d'une vidéo, retour automatique à la liste.
 ```
 
-À ajouter aux notes d'examen :
+Notes d'examen, à mettre **à la place** de celles de la 1.0 (la vérification Google est
+obtenue, l'écran d'avertissement n'existe plus) :
 
 ```
-Le compte Google est facultatif : « Continuer sans YouTube », puis +, Vimeo et le nom
-d'utilisateur « staff », ou « Lien ou flux RSS » et https://framatube.org/c/joinpeertube.
+Le compte Google est facultatif. Pour essayer sans compte : « Continuer sans YouTube »,
+puis +, Vimeo et le nom d'utilisateur « staff », ou « Lien ou flux RSS » et
+https://framatube.org/c/joinpeertube.
+Pour essayer avec YouTube, utilisez le compte de démonstration fourni.
+
 Pour Dailymotion et Vimeo, le nom d'utilisateur suffit : ces abonnements sont publics.
 Mastodon, Bluesky et Internet Archive : API publiques, le nom du compte ou de la collection
 suffit (exemple : Internet Archive, « prelinger »).
-Chaque vidéo est lue dans le lecteur de sa plateforme ; pour Dailymotion, l'application
-affiche la page publique de la vidéo, sans la modifier.
+Chaque vidéo est lue dans le lecteur de sa plateforme, sans en retirer les commandes, les
+liens ni les publicités ; pour Dailymotion, l'application affiche la page publique de la
+vidéo, sans la modifier.
 ```
 
 Avant l'envoi :
