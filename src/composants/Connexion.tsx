@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEtat } from '../etat';
+import { Erreur } from '../accessibilite';
 import { T } from '../theme';
 
 export default function Connexion() {
@@ -14,13 +15,16 @@ export default function Connexion() {
   return (
     <SafeAreaView style={s.page}>
       <View style={s.bloc}>
-        <Text style={s.titre}>Mon Flux</Text>
+        <Text style={s.titre} accessibilityRole="header">Mon Flux</Text>
         <Text style={s.sous}>Les vidéos de tes abonnements, sans recommandations.</Text>
         <Text style={s.detail}>Google sert uniquement à lire tes abonnements YouTube.</Text>
-        {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
+        {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
         <Pressable
           style={s.bouton}
           disabled={enCours}
+          accessibilityRole="button"
+          accessibilityLabel="Se connecter avec Google"
+          accessibilityState={{ disabled: enCours, busy: enCours }}
           onPress={async () => {
             setEnCours(true);
             try {

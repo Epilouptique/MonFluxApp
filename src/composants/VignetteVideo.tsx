@@ -6,7 +6,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { T } from '../theme';
-import { dateRelative, dureeLisible } from '../format';
+import { dateParlee, dateRelative, dureeLisible, dureeParlee } from '../format';
 import { ICONES, nomPlateforme } from '../plateformes';
 import type { VideoAffichee } from '../types';
 
@@ -14,47 +14,69 @@ type Props = {
   video: VideoAffichee;
   onOuvrir: () => void;
   onEnregistrer: () => void;
+  onMarquerVue: () => void;
 };
 
-export default function VignetteVideo({ video, onOuvrir, onEnregistrer }: Props) {
+export default function VignetteVideo({ video, onOuvrir, onEnregistrer, onMarquerVue }: Props) {
   const vue = video.vueLe != null;
+  const description = [
+    video.titre,
+    video.chaineTitre,
+    nomPlateforme(video.plateforme),
+    video.dureeS ? dureeParlee(video.dureeS) : '',
+    dateParlee(video.publieLe),
+    vue ? 'déjà vue' : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  // Le marque-page est le voisin de la zone d'ouverture, pas son enfant : VoiceOver
+  // n'atteint pas un bouton placé dans un autre.
   return (
-    <Pressable
-      onPress={onOuvrir}
-      style={[s.carte, vue && s.carteVue]}
-      accessibilityRole="button"
-      accessibilityLabel={`${video.titre}, ${video.chaineTitre}, ${nomPlateforme(video.plateforme)}${vue ? ', déjà vue' : ''}`}
-    >
-      <View style={s.zoneImage}>
-        {video.miniature ? (
-          <Image
-            source={{ uri: video.miniature }}
-            style={[s.image, vue && s.imageVue]}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={[s.image, s.imageVide]}>
-            <Ionicons name={ICONES[video.plateforme]} size={26} color={T.texteFaible} />
-          </View>
-        )}
-        {/* YouTube, source d'origine et majoritaire, reste sans mention : l'écrire partout
-            encombrait la liste. Les réglages précisent que « sans nom » veut dire YouTube. */}
-        {video.plateforme !== 'youtube' ? (
-          <Text style={s.plateforme}>{nomPlateforme(video.plateforme)}</Text>
-        ) : null}
-        {video.dureeS ? (
-          <Text style={s.duree}>{dureeLisible(video.dureeS)}</Text>
-        ) : null}
-        {!vue ? <View style={s.pastilleNeuf} /> : null}
-      </View>
-      <View style={s.texte}>
-        <Text numberOfLines={2} style={[s.titre, vue && s.titreVu]}>
-          {video.titre}
-        </Text>
-        <Text numberOfLines={1} style={s.meta}>
-          {video.chaineTitre} · {dateRelative(video.publieLe)}
-        </Text>
-      </View>
+    <View style={[s.carte, vue && s.carteVue]}>
+      <Pressable
+        onPress={onOuvrir}
+        style={s.ouvrir}
+        accessibilityRole="button"
+        accessibilityLabel={description}
+        // Équivalent du glissement vers la gauche, impossible avec un lecteur d'écran.
+        accessibilityActions={[
+          { name: 'vue', label: vue ? 'Marquer comme non vue' : 'Marquer comme vue' },
+        ]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'vue') onMarquerVue();
+        }}
+      >
+        <View style={s.zoneImage}>
+          {video.miniature ? (
+            <Image
+              source={{ uri: video.miniature }}
+              style={[s.image, vue && s.imageVue]}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={[s.image, s.imageVide]}>
+              <Ionicons name={ICONES[video.plateforme]} size={26} color={T.texteFaible} />
+            </View>
+          )}
+          {/* YouTube, source d'origine et majoritaire, reste sans mention : l'écrire partout
+              encombrait la liste. Les réglages précisent que « sans nom » veut dire YouTube. */}
+          {video.plateforme !== 'youtube' ? (
+            <Text style={s.plateforme}>{nomPlateforme(video.plateforme)}</Text>
+          ) : null}
+          {video.dureeS ? (
+            <Text style={s.duree}>{dureeLisible(video.dureeS)}</Text>
+          ) : null}
+          {!vue ? <View style={s.pastilleNeuf} /> : null}
+        </View>
+        <View style={s.texte}>
+          <Text numberOfLines={2} style={[s.titre, vue && s.titreVu]}>
+            {video.titre}
+          </Text>
+          <Text numberOfLines={1} style={s.meta}>
+            {video.chaineTitre} · {dateRelative(video.publieLe)}
+          </Text>
+        </View>
+      </Pressable>
       <Pressable
         onPress={onEnregistrer}
         hitSlop={10}
@@ -70,19 +92,25 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer }: Props)
           color={video.enregistreeLe ? T.accent : T.texteFaible}
         />
       </Pressable>
-    </Pressable>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
   carte: {
     flexDirection: 'row',
-    gap: T.espace,
-    padding: T.espace,
+    paddingRight: T.espace,
     backgroundColor: T.fondCarte,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: T.trait,
     alignItems: 'center',
+  },
+  ouvrir: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: T.espace,
+    padding: T.espace,
   },
   // Une vidéo vue doit se lire comme un second plan : fond plus sombre, miniature
   // atténuée, texte en gris. C'est surtout vrai dans « La totale », où les deux

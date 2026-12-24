@@ -2,7 +2,9 @@
 
 import {
   classerShort,
+  dateParlee,
   dateRelative,
+  dureeParlee,
   dureeIsoEnSecondes,
   dureeLisible,
   rapportEmbed,
@@ -89,5 +91,18 @@ describe('dates relatives', () => {
 
   it('passe à la date absolue au-delà d’un mois', () => {
     expect(dateRelative(t - 60 * 86400_000, t)).toMatch(/\d{2}\/\d{2}\/\d{4}/);
+  });
+});
+
+describe('textes lus par VoiceOver et TalkBack', () => {
+  it('écrit les durées et les dates en toutes lettres', () => {
+    expect(dureeParlee(42)).toBe('42 secondes');
+    expect(dureeParlee(725)).toBe('12 minutes 5 secondes');
+    expect(dureeParlee(3661)).toBe('1 heure 1 minute');
+    const t = Date.UTC(2026, 11, 24);
+    expect(dateParlee(t - 3600_000, t)).toBe('il y a 1 heure');
+    expect(dateParlee(t - 5 * 60_000, t)).toBe('il y a 5 minutes');
+    expect(dateParlee(t - 2 * 86400_000, t)).toBe('il y a 2 jours');
+    expect(dateParlee(t, t)).toBe("à l'instant");
   });
 });

@@ -4,9 +4,10 @@
 // Appuyer sur l'une d'elles l'ouvre dans le lecteur de l'application.
 
 import React, { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
+import { Erreur } from '../accessibilite';
 import * as db from '../db';
 import { ORIGINE } from '../lecteurs';
 import { analyserLien } from '../liens';
@@ -16,7 +17,7 @@ import { T } from '../theme';
 const page = (compte: string) => `<!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;height:100%;background:${T.fond}}iframe{width:100%;height:100%;border:0;display:block}</style>
-</head><body><iframe src="https://www.tiktok.com/embed/@${encodeURIComponent(compte)}"></iframe></body></html>`;
+</head><body><iframe title="Profil TikTok" src="https://www.tiktok.com/embed/@${encodeURIComponent(compte)}"></iframe></body></html>`;
 
 // En version mobile, toucher une vidéo cherche à ouvrir l'application TikTok et ne produit
 // rien dans une WebView. La version de bureau pose de vrais liens, que l'on intercepte.
@@ -46,7 +47,7 @@ export default function ProfilTiktok({ compte }: { compte: string }) {
 
   return (
     <View style={s.page}>
-      {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
+      {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
       <WebView
         source={{ html: page(compte), baseUrl: ORIGINE }}
         originWhitelist={['https://*']}

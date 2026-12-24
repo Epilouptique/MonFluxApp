@@ -7,6 +7,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   BackHandler,
   Linking,
   Platform,
@@ -21,10 +22,11 @@ import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { annoncer, Erreur } from '../../src/accessibilite';
 import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
 import { T } from '../../src/theme';
-import { dateRelative } from '../../src/format';
+import { dateParlee, dateRelative } from '../../src/format';
 import { adressePublique, estVerticale, ORIGINE, pageLecteur } from '../../src/lecteurs';
 import { nomPlateforme } from '../../src/plateformes';
 import type { VideoAffichee } from '../../src/types';
@@ -142,6 +144,7 @@ export default function Lecteur() {
   const terminer = useCallback(() => {
     if (!aJoue.current) return;
     aJoue.current = false;
+    annoncer('Vidéo terminée');
     if (router.canGoBack()) router.back();
     else router.replace('/');
   }, [router]);
@@ -217,7 +220,10 @@ export default function Lecteur() {
                     // La lecture démarre : toute erreur précédente était transitoire,
                     // et c'est le moment de passer en grand.
                     setMessage(null);
-                    setPleinEcran(true);
+                    // Sauf avec un lecteur d'écran, à qui il cacherait titre et actions.
+                    void AccessibilityInfo.isScreenReaderEnabled().then(
+                      (actif) => !actif && setPleinEcran(true),
+                    );
                   }
                 }
                 if (m.type === 'erreur') setMessage(messageErreur(m.code ?? 0));
@@ -227,7 +233,13 @@ export default function Lecteur() {
             }}
           />
         ) : charge ? (
-          <Pressable style={s.ailleurs} onPress={ouvrirAilleurs} disabled={!video}>
+          <Pressable
+            style={s.ailleurs}
+            onPress={ouvrirAilleurs}
+            disabled={!video}
+            accessibilityRole={video ? 'link' : 'text'}
+            accessibilityLabel={video ? `Regarder sur ${site}` : 'Cette vidéo n’est plus disponible.'}
+          >
             <Ionicons name={video ? 'open-outline' : 'alert-circle-outline'} size={26} color="#FFF" />
             <Text style={s.ailleursTexte}>
               {video ? `Regarder sur ${site}` : 'Cette vidéo n’est plus disponible.'}
@@ -260,28 +272,40 @@ export default function Lecteur() {
         ) : null}
       </View>
       {!pleinEcran && html ? (
-        <Pressable style={s.agrandir} onPress={() => setPleinEcran(true)}>
+        <Pressable
+          style={s.agrandir}
+          onPress={() => setPleinEcran(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Plein écran"
+        >
           <Ionicons name="expand-outline" size={16} color={T.texteFaible} />
           <Text style={s.agrandirTexte}>Plein écran</Text>
         </Pressable>
       ) : null}
       {message && !pleinEcran ? (
         <View style={s.blocErreur}>
-          <Text style={s.erreur}>{message}</Text>
-          <Pressable onPress={ouvrirAilleurs}>
+          <Erreur style={s.erreur}>{message}</Erreur>
+          <Pressable onPress={ouvrirAilleurs} accessibilityRole="link">
             <Text style={s.lien}>Ouvrir dans {site}</Text>
           </Pressable>
         </View>
       ) : null}
       {video && !pleinEcran ? (
         <View style={s.infos}>
-          <Text style={s.titre}>{video.titre}</Text>
-          <Text style={s.meta}>
+          <Text style={s.titre} accessibilityRole="header">
+            {video.titre}
+          </Text>
+          <Text
+            style={s.meta}
+            accessibilityLabel={`${site}, ${video.chaineTitre}, ${dateParlee(video.publieLe)}`}
+          >
             {site} · {video.chaineTitre} · {dateRelative(video.publieLe)}
           </Text>
           <View style={s.actions}>
             <Pressable
               style={s.action}
+              accessibilityRole="button"
+              accessibilityLabel={video.enregistreeLe ? 'Retirer de À regarder' : 'Enregistrer pour plus tard'}
               onPress={async () => {
                 await db.basculerEnregistrement(video.id);
                 signalerChangement();
@@ -298,6 +322,8 @@ export default function Lecteur() {
             </Pressable>
             <Pressable
               style={s.action}
+              accessibilityRole="button"
+              accessibilityLabel={video.vueLe ? 'Marquer comme non vue' : 'Marquer comme vue'}
               onPress={async () => {
                 await db.marquerVue(video.id, video.vueLe == null);
                 dejaMarquee.current = video.vueLe == null;
@@ -315,6 +341,8 @@ export default function Lecteur() {
             </Pressable>
             <Pressable
               style={s.action}
+              accessibilityRole="button"
+              accessibilityLabel="Partager"
               onPress={() =>
                 void Share.share({
                   message: `${video.titre}\n${adressePublique(video)}`,

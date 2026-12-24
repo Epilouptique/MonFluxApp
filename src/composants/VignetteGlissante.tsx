@@ -9,6 +9,7 @@
 import React, { useMemo } from 'react';
 import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DECORATIF } from '../accessibilite';
 import { T } from '../theme';
 
 /** Déplacement au-delà duquel l'action est déclenchée au relâchement. */
@@ -106,6 +107,7 @@ export default function VignetteGlissante({
   return (
     <View style={s.cadre}>
       <Animated.View
+        {...DECORATIF}
         style={[s.fond, { backgroundColor: actions.droite.fond, opacity: opaciteDroite }]}
       >
         <View style={s.marqueur}>
@@ -116,6 +118,7 @@ export default function VignetteGlissante({
         </View>
       </Animated.View>
       <Animated.View
+        {...DECORATIF}
         style={[
           s.fond,
           s.fondGauche,

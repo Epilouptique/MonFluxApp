@@ -39,7 +39,7 @@ ${corps}
 </body></html>`;
 
 const cadre = (src: string): string =>
-  `<iframe id="l" src="${src.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  `<iframe id="l" title="Lecteur vidéo" src="${src.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 
 const avecParametres = (url: string, parametres: string): string =>
   `${url}${url.includes('?') ? '&' : '?'}${parametres}`;

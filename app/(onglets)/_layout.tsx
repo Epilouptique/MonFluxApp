@@ -71,6 +71,7 @@ export default function Onglets() {
         name="tous"
         options={{
           title: 'La totale',
+          tabBarAccessibilityLabel: 'La totale',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="albums-outline" color={color as string} size={size} />
           ),
@@ -80,6 +81,7 @@ export default function Onglets() {
         name="aregarder"
         options={{
           title: 'À regarder',
+          tabBarAccessibilityLabel: 'À regarder',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="bookmark-outline" color={color as string} size={size} />
           ),
@@ -89,6 +91,7 @@ export default function Onglets() {
         name="index"
         options={{
           title: 'Mon Flux',
+          tabBarAccessibilityLabel: 'Mon Flux',
           tabBarIcon: ({ focused }) => (
             <Image
               source={require('../../assets/icon.png')}
@@ -101,6 +104,7 @@ export default function Onglets() {
         name="shorts"
         options={{
           title: 'Les Shorts',
+          tabBarAccessibilityLabel: 'Les Shorts',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="phone-portrait-outline" color={color as string} size={size} />
           ),
@@ -110,6 +114,7 @@ export default function Onglets() {
         name="chaines"
         options={{
           title: 'Mes abonnements',
+          tabBarAccessibilityLabel: 'Mes abonnements',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people-outline" color={color as string} size={size} />
           ),

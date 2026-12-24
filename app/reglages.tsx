@@ -17,6 +17,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEtat } from '../src/etat';
 import BoutonAjout from '../src/composants/BoutonAjout';
+import { DECORATIF, Erreur } from '../src/accessibilite';
 import { T } from '../src/theme';
 
 export default function Reglages() {
@@ -33,15 +34,22 @@ export default function Reglages() {
   return (
     <ScrollView style={{ backgroundColor: T.fond }} contentContainerStyle={s.page}>
       <View style={s.ligne}>
-        <Text style={s.titre}>Lancer directement</Text>
+        <Text style={s.titre} {...DECORATIF}>Lancer directement</Text>
         <Switch
+          accessibilityLabel="Lancer directement"
           value={lancerDirect}
           onValueChange={(v) => void changerLancerDirect(v)}
           trackColor={{ true: T.accent, false: T.trait }}
         />
       </View>
 
-      <Pressable style={s.bouton} disabled={enCours} onPress={() => void actualiser()}>
+      <Pressable
+        style={s.bouton}
+        disabled={enCours}
+        onPress={() => void actualiser()}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: enCours, busy: enCours }}
+      >
         <Text style={s.boutonTexte}>
           {enCours ? 'Actualisation…' : 'Actualiser maintenant'}
         </Text>
@@ -49,6 +57,7 @@ export default function Reglages() {
 
       <BoutonAjout />
       <Pressable
+        accessibilityRole="button"
         onPress={() =>
           Alert.alert(
             'Tout effacer',
@@ -70,7 +79,7 @@ export default function Reglages() {
         <Text style={s.lien}>Tout effacer</Text>
       </Pressable>
 
-      {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
+      {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
 
       {/*
         Les règles développeur YouTube demandent que la différence soit claire pour

@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Erreur } from '../accessibilite';
 import * as db from '../db';
 import { useEtat } from '../etat';
 import { adressePublique, seulementAilleurs } from '../lecteurs';
@@ -97,7 +98,7 @@ export default function ListeVideos({
 
   return (
     <View style={s.conteneur}>
-      {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
+      {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
       <FlatList
         data={videos}
         keyExtractor={(v) => v.id}
@@ -112,6 +113,7 @@ export default function ListeVideos({
               video={item}
               onOuvrir={() => void ouvrir(item)}
               onEnregistrer={() => void basculerEnregistrement(item.id)}
+              onMarquerVue={() => void basculerVue(item)}
             />
           </VignetteGlissante>
         )}

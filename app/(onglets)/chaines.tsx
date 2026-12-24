@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { DECORATIF } from '../../src/accessibilite';
 import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
 import BoutonAjout from '../../src/composants/BoutonAjout';
@@ -84,11 +85,12 @@ export default function Chaines() {
         <BoutonAjout />
       </View>
       <View style={s.barre}>
-        <Ionicons name="search" size={16} color={T.texteFaible} />
+        <Ionicons name="search" size={16} color={T.texteFaible} {...DECORATIF} />
         <TextInput
           value={recherche}
           onChangeText={setRecherche}
           placeholder="Rechercher une chaîne"
+          accessibilityLabel="Rechercher une chaîne"
           placeholderTextColor={T.texteFaible}
           style={s.champ}
           autoCorrect={false}
@@ -108,20 +110,25 @@ export default function Chaines() {
           </Text>
         }
         renderItem={({ item }) => (
-          <Pressable style={s.ligne} 
-            onPress={() => router.push({ pathname: '/chaine/[id]', params: { id: item.id } })}
-            onLongPress={retirable(item) ? () => retirer(item) : undefined}
-          >
-            {item.avatar ? (
-              <Image source={{ uri: item.avatar }} style={s.avatar} />
-            ) : (
-              <View style={[s.avatar, s.avatarVide]}>
-                <Ionicons name={ICONES[item.plateforme]} size={18} color={T.texteFaible} />
-              </View>
-            )}
-            <Text style={[s.titre, item.masquee === 1 && s.titreMasque]} numberOfLines={1}>
-              {item.titre}
-            </Text>
+          <View style={s.ligne}>
+            <Pressable
+              style={s.ouvrir}
+              accessibilityRole="button"
+              accessibilityLabel={item.masquee === 1 ? `${item.titre}, masquée` : item.titre}
+              onPress={() => router.push({ pathname: '/chaine/[id]', params: { id: item.id } })}
+              onLongPress={retirable(item) ? () => retirer(item) : undefined}
+            >
+              {item.avatar ? (
+                <Image source={{ uri: item.avatar }} style={s.avatar} />
+              ) : (
+                <View style={[s.avatar, s.avatarVide]}>
+                  <Ionicons name={ICONES[item.plateforme]} size={18} color={T.texteFaible} />
+                </View>
+              )}
+              <Text style={[s.titre, item.masquee === 1 && s.titreMasque]} numberOfLines={1}>
+                {item.titre}
+              </Text>
+            </Pressable>
             {retirable(item) ? (
               <Pressable
                 onPress={() => retirer(item)}
@@ -135,7 +142,13 @@ export default function Chaines() {
             ) : null}
             {/* Un compte TikTok n'alimente pas le flux : il n'y a rien à y masquer. */}
             {item.plateforme !== 'tiktok' ? (
-              <Pressable onPress={() => void basculer(item.id)} hitSlop={10} style={s.bouton}>
+              <Pressable
+                onPress={() => void basculer(item.id)}
+                hitSlop={10}
+                style={s.bouton}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.masquee === 1 ? 'Afficher' : 'Masquer'} ${item.titre}`}
+              >
                 <Ionicons
                   name={item.masquee === 1 ? 'eye-off' : 'eye-outline'}
                   size={20}
@@ -143,7 +156,7 @@ export default function Chaines() {
                 />
               </Pressable>
             ) : null}
-          </Pressable>
+          </View>
         )}
       />
     </View>
@@ -168,9 +181,17 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: T.espace,
-    padding: T.espace,
+    paddingRight: T.espace,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: T.trait,
+  },
+  ouvrir: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: T.espace,
+    paddingVertical: T.espace,
+    paddingLeft: T.espace,
   },
   avatar: { width: 36, height: 36, borderRadius: 18 },
   avatarVide: { backgroundColor: T.trait, alignItems: 'center', justifyContent: 'center' },

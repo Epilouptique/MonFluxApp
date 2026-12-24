@@ -66,6 +66,30 @@ export function dureeLisible(secondes: number | null): string {
   return h > 0 ? `${h}:${deux(m)}:${deux(s)}` : `${m}:${deux(s)}`;
 }
 
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+/** Durée lue par VoiceOver et TalkBack : « 12:05 » y serait dit comme une heure. */
+export function dureeParlee(secondes: number): string {
+  const h = Math.floor(secondes / 3600);
+  const m = Math.floor((secondes % 3600) / 60);
+  const s = secondes % 60;
+  return [
+    h ? pluriel(h, 'heure') : '',
+    m ? pluriel(m, 'minute') : '',
+    s && !h ? pluriel(s, 'seconde') : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Même date que dateRelative, sans abréviation. */
+export function dateParlee(ms: number, maintenant = Date.now()): string {
+  return dateRelative(ms, maintenant).replace(/^il y a (\d+) (min|h|j)$/, (_, n, u) => {
+    const mot = u === 'min' ? 'minute' : u === 'h' ? 'heure' : 'jour';
+    return `il y a ${pluriel(Number(n), mot)}`;
+  });
+}
+
 /** « il y a 3 h », « il y a 2 j ». Volontairement court : la vignette est étroite. */
 export function dateRelative(ms: number, maintenant = Date.now()): string {
   const d = Math.max(0, Math.floor((maintenant - ms) / 1000));

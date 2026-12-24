@@ -11,7 +11,12 @@ import { T } from '../theme';
 export default function BoutonAjout() {
   const router = useRouter();
   return (
-    <Pressable style={s.bouton} onPress={() => router.push('/ajouter')} accessibilityRole="button">
+    <Pressable
+      style={s.bouton}
+      onPress={() => router.push('/ajouter')}
+      accessibilityRole="button"
+      accessibilityLabel="Ajouter un compte"
+    >
       <Ionicons name="add-circle" size={26} color={T.accent} />
       <Text style={s.titre}>Ajouter un compte</Text>
       <Ionicons name="chevron-forward" size={18} color={T.texteFaible} />

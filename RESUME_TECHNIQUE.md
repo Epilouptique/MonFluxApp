@@ -115,6 +115,23 @@ signal n'est pris en compte que si la lecture a réellement commencé, et une se
 Conséquence sur YouTube : l'écran de recommandations de fin n'apparaît
 plus ; le lecteur lui-même n'est pas modifié, c'est l'écran qui se ferme.
 
+## Accessibilité : VoiceOver et TalkBack (1.1, 24/12/2026)
+
+Outils communs dans `src/accessibilite.tsx`. Règles à tenir pour tout nouvel écran :
+
+- **Jamais un bouton dans un bouton** : VoiceOver n'atteint pas le second. Dans les listes,
+  la zone d'ouverture et les icônes sont voisines.
+- Tout geste a son équivalent : le glissement « vue » est une action d'accessibilité.
+- Tout bouton a un rôle et un libellé ; les icônes seules et les onglets n'en ont aucun par
+  défaut (`tabBarAccessibilityLabel`).
+- Erreurs par le composant `Erreur`, autres changements par `annoncer`.
+- Lecteur d'écran actif : pas de plein écran automatique, il cacherait titre et actions.
+- Fenêtres modales : bouton « Fermer » sur iOS, qui n'en propose aucun.
+
+Essayé avec TalkBack sur émulateur (parcours, actions, liaison d'un compte, lecture Vimeo).
+VoiceOver reste à essayer sur iPhone. À l'intérieur des lecteurs intégrés, l'accessibilité
+dépend de chaque plateforme.
+
 ## Détection des Shorts — mesurée, pas devinée
 
 L'API ne donne **aucun indicateur** distinguant un Short d'une vidéo courte. La

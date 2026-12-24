@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { annoncer, Erreur } from '../src/accessibilite';
 import * as comptes from '../src/comptes';
 import * as db from '../src/db';
 import { useEtat } from '../src/etat';
@@ -125,6 +126,7 @@ export default function Ajouter() {
         // La liaison ne rapporte que les chaînes : leurs vidéos arrivent ensuite.
         void actualiser();
       }
+      if (ouverte) annoncer(estLien || ouverte === 'tiktok' ? 'Ajouté' : `${NOMS[ouverte]} connecté`);
       setOuverte(null);
       setChamps(VIDES);
       signalerChangement();
@@ -160,16 +162,19 @@ export default function Ajouter() {
       {LIGNES.map((p) => {
         const c = compte(p);
         const lie = p === 'youtube' ? connecte : c != null && !c.expire;
+        const nom = p === 'rss' ? 'Lien ou flux RSS' : NOMS[p];
+        const etat = lie ? 'connecté' : c?.expire ? 'à reconnecter' : '';
         return (
           <View key={p} style={s.carte}>
             <Pressable
               style={s.ligne}
               onPress={() => toucher(p)}
               accessibilityRole="button"
-              accessibilityState={{ selected: lie, expanded: ouverte === p }}
+              accessibilityLabel={[nom, c?.nom, etat].filter(Boolean).join(', ')}
+              accessibilityState={lie || p === 'youtube' ? {} : { expanded: ouverte === p }}
             >
               <Ionicons name={ICONES[p]} size={22} color={T.texte} />
-              <Text style={s.nom}>{p === 'rss' ? 'Lien ou flux RSS' : NOMS[p]}</Text>
+              <Text style={s.nom}>{nom}</Text>
               {c ? (
                 <Text style={s.compte} numberOfLines={1}>
                   {c.nom}
@@ -208,6 +213,8 @@ export default function Ajouter() {
                   disabled={!complet || enCours}
                   onPress={valider}
                   accessibilityRole="button"
+                  accessibilityLabel={p === 'tiktok' || p === 'rss' ? 'Ajouter' : 'Se connecter'}
+                  accessibilityState={{ disabled: !complet || enCours, busy: enCours }}
                 >
                   {enCours ? (
                     <ActivityIndicator color="#FFF" />
@@ -222,7 +229,7 @@ export default function Ajouter() {
           </View>
         );
       })}
-      {(erreur ?? erreurGoogle) ? <Text style={s.erreur}>{erreur ?? erreurGoogle}</Text> : null}
+      {(erreur ?? erreurGoogle) ? <Erreur style={s.erreur}>{erreur ?? erreurGoogle ?? ''}</Erreur> : null}
     </ScrollView>
   );
 }

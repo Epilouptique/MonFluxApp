@@ -31,7 +31,7 @@ pas pour ce projet** : Google refuse son URL de retour OAuth côté iOS, et il n
 pas le SDK natif exigé côté Android. Il faut un build de développement.
 
 ```bat
-npm run verifier      :: tsc --noEmit + eslint + jest (125 tests)
+npm run verifier      :: tsc --noEmit + eslint + jest (126 tests)
 npm run lint          :: eslint seul
 npm run doctor        :: expo-doctor
 node tools/icones.mjs :: régénère les icônes
@@ -101,6 +101,8 @@ lecteur intégré est réservé à une offre payante ; les autres se lisent dans
 Les réglages sont derrière le bouton « ⋯ » de l'en-tête. Glisser une vignette vers la
 droite l'enregistre, vers la gauche la marque comme vue. À la fin d'une vidéo, le lecteur
 se ferme et la liste revient.
+
+L'application s'utilise avec VoiceOver et TalkBack.
 
 ## Ce que fait l'application, et ce qu'elle ne fait pas
 
