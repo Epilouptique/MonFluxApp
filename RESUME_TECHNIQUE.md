@@ -49,6 +49,28 @@ sans compte, sans lire le contenu de ses pages. Vérifié service par service le
   L'intégration « Creator Profile » montre les dernières vidéos d'un compte, mais ne les
   donne pas ; lire son contenu serait de l'extraction. D'où l'écran de profil séparé.
 
+### Flux TikTok relayés par un service tiers : essai du 24/12/2026
+
+Des ponts (rss.app, RSSHub, Open RSS) lisent les profils publics et en font un flux RSS.
+Leurs entrées portent un lien, une image et un texte, jamais de fichier vidéo joint :
+l'application publiée les refuse (« aucune vidéo lisible »). Le prototype de cette branche
+reconnaît le lien et ouvre la vidéo dans le lecteur officiel (`analyserFluxVideo`).
+
+Vu sur émulateur Android avec un flux Open RSS : titres, dates (tirées de l'identifiant, celles
+du pont étant fausses), lecture et retour à la liste fonctionnent. Restent :
+
+- **Images périmées** : leurs adresses sont signées et expirent. 7 sur 10 répondaient 403.
+- **Relevés irréguliers** : Open RSS rend 0, 3 ou 10 vidéos selon le compte. L'instance RSSHub
+  essayée a répondu 429 après une quinzaine de requêtes, avec environ 48 minutes d'attente.
+  L'aperçu de rss.app n'a rien trouvé pour 2 comptes sur 3 (@mrbeast, @tiktok).
+- **Page de la chaîne vide** : les vidéos, classées en Shorts, n'apparaissent que dans cet onglet.
+- **Droits** : TikTok interdit l'extraction automatisée non approuvée par écrit ; Open RSS
+  interdit l'usage commercial et la redistribution ; rss.app soumet l'usage commercial à son
+  accord ; la règle 5.2.2 de l'App Store exige l'autorisation du service monétisé.
+
+Avis : faisable mais fragile, à ne pas vendre. Non essayé : iOS, FeedSpot, flux rss.app complet
+(son adresse demande un compte).
+
 Fragilités à connaître :
 
 - **Dailymotion** : les lectures sans clé passent par l'API historique. La v2 n'accepte
