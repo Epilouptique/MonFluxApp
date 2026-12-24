@@ -709,7 +709,7 @@ async function listerIa(chaine: ChaineRelevee): Promise<VideoRelevee[]> {
     `collection:"${chaine.adresse ?? ''}" AND mediatype:movies AND format:"h.264"`,
   );
   const r = await json<{ response?: { docs?: FicheIa[] } }>(
-    `${IA}/advancedsearch.php?q=${requete}&fl[]=identifier&fl[]=title&fl[]=publicdate&sort[]=${encodeURIComponent('publicdate desc')}&rows=${PAR_CHAINE}&output=json`,
+    `${IA}/advancedsearch.php?q=${requete}&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=publicdate&sort%5B%5D=${encodeURIComponent('publicdate desc')}&rows=${PAR_CHAINE}&output=json`,
     'Collection Internet Archive introuvable.',
   );
   return (r.response?.docs ?? []).flatMap((f) =>

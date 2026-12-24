@@ -1,10 +1,11 @@
 """Base de démonstration pour les captures de magasin — Mon Flux.
 
-    python tools/captures/base.py monflux.db
+    python tools/captures/base.py monflux.db [vide]
 
 Remplace la base de l'application (dossier SQLite) sur un émulateur ou un simulateur,
 application fermée. Uniquement des chaînes et des vidéos publiques, relevées le 24/12/2026 :
-les captures ne montrent plus d'abonnements personnels et se refont à l'identique.
+les captures ne montrent plus d'abonnements personnels et se refont à l'identique. Avec
+« vide », la base ne contient aucune chaîne : point de départ des essais de lecture.
 """
 import os
 import sqlite3
@@ -88,6 +89,8 @@ CREATE TABLE etats (video_id TEXT PRIMARY KEY NOT NULL, vue_le INTEGER, enregist
 CREATE TABLE reglages (cle TEXT PRIMARY KEY NOT NULL, valeur TEXT NOT NULL);
 INSERT INTO reglages VALUES ('sans_google', '1');
 """)
+if sys.argv[2:] == ["vide"]:
+    CHAINES, VIDEOS = [], []
 plateformes = {}
 for i, nom, avatar, plateforme, compte in CHAINES:
     plateformes[i] = plateforme

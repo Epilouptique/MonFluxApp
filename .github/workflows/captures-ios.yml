@@ -42,8 +42,17 @@ jobs:
           mkdir -p "$DOSSIER" && python3 tools/captures/base.py "$DOSSIER/monflux.db"
           (cd tools/captures && xcodegen generate)
           xcodebuild test -project tools/captures/Captures.xcodeproj -scheme Captures -destination "id=$U" \
-            -resultBundlePath captures.xcresult CODE_SIGN_IDENTITY=- | tail -n 60 || true
+            -only-testing:Captures/Captures -resultBundlePath captures.xcresult CODE_SIGN_IDENTITY=- | tail -n 60 || true
           xcrun xcresulttool export attachments --path captures.xcresult --output-path sortie
+          echo "U=$U" >> "$GITHUB_ENV"; echo "DOSSIER=$DOSSIER" >> "$GITHUB_ENV"
+      - name: Essayer l'ajout et la lecture des sources
+        run: |
+          xcrun simctl terminate "$U" fr.dahuconcept.monflux || true
+          rm -f "$DOSSIER"/monflux.db*
+          python3 tools/captures/base.py "$DOSSIER/monflux.db" vide
+          xcodebuild test -project tools/captures/Captures.xcodeproj -scheme Captures -destination "id=$U" \
+            -only-testing:Captures/Lectures -resultBundlePath lectures.xcresult CODE_SIGN_IDENTITY=- | tail -n 60 || true
+          xcrun xcresulttool export attachments --path lectures.xcresult --output-path sortie/lectures
       - uses: actions/upload-artifact@v4
         if: always()
         with:

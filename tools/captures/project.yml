@@ -6,7 +6,7 @@ targets:
   Captures:
     type: bundle.ui-testing
     platform: iOS
-    sources: [Captures.swift]
+    sources: [Captures.swift, Lectures.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.dahuconcept.monflux.captures
