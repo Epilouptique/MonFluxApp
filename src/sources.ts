@@ -10,11 +10,13 @@
 //   TikTok      : oEmbed seulement        → vidéos une par une ; le profil d'un compte
 //                 s'affiche par l'intégration officielle, il n'alimente pas le flux.
 
-import { analyserFluxVideo, decoder, fluxAnnonce, PAR_CHAINE, type FluxVideo } from './fluxvideo';
+import { analyserFluxVideo, dateTiktok, decoder, fluxAnnonce, PAR_CHAINE, type FluxVideo } from './fluxvideo';
 import { classerShort } from './format';
 import { analyserLien, type Lien } from './liens';
 import { empreinte } from './plateformes';
 import type { Chaine, VideoRelevee } from './types';
+
+export { dateTiktok };
 
 const DELAI_MS = 15000;
 
@@ -420,12 +422,6 @@ const chaineTiktok = (compte: string, titre?: string): ChaineRelevee => ({
   plateforme: 'tiktok',
   adresse: compte,
 });
-
-/** Les identifiants TikTok portent leur date de création dans leurs 32 bits de tête. */
-export function dateTiktok(id: string, maintenant = Date.now()): number {
-  const ms = Math.floor(Number(id) / 4294967296) * 1000;
-  return ms > Date.UTC(2014, 0, 1) && ms <= maintenant ? ms : maintenant;
-}
 
 export async function videoTiktok(id: string, url: string): Promise<Trouvaille> {
   const compte = (/@([\w.]+)/.exec(url)?.[1] ?? 'tiktok').toLowerCase();

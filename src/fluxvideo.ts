@@ -73,6 +73,12 @@ function dateDe(item: Noeud): number {
   return Number.isNaN(t) ? 0 : t;
 }
 
+/** Les identifiants TikTok portent leur date de création dans leurs 32 bits de tête. */
+export function dateTiktok(id: string, maintenant = Date.now()): number {
+  const ms = Math.floor(Number(id) / 4294967296) * 1000;
+  return ms > Date.UTC(2014, 0, 1) && ms <= maintenant ? ms : maintenant;
+}
+
 /** Rend null si le document n'est pas un flux RSS. */
 export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): FluxVideo | null {
   const doc = analyseur.parse(xml) as { rss?: { channel?: Noeud } };
@@ -108,6 +114,30 @@ export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): Flu
         dureeS,
         rapport,
         estShort: classerShort(dureeS, rapport),
+      });
+      continue;
+    }
+
+    // Pont TikTok (RSSHub, Open RSS, rss.app…) : l'entrée ne porte qu'un lien. On l'ouvre
+    // dans le lecteur officiel, et on tire la date de l'identifiant : celle du pont est
+    // souvent l'heure de son relevé.
+    const tiktok = /^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/(\d+)/.exec(lien ?? '');
+    if (tiktok) {
+      const image =
+        attribut(liste(item['media:thumbnail'])[0], 'url') ||
+        /(?:poster|src)="(https:[^"]+)"/.exec(texte(item.description))?.[1] ||
+        '';
+      videos.push({
+        ...commun,
+        id: `tt:${tiktok[1]}`,
+        publieLe: dateTiktok(tiktok[1]),
+        plateforme: 'tiktok',
+        miniature: adresseSure(decoder(image)),
+        url: tiktok[0],
+        lecture: null,
+        dureeS: null,
+        rapport: 9 / 16,
+        estShort: 1,
       });
       continue;
     }
