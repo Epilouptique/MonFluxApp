@@ -4,10 +4,11 @@
 // contredire.
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as db from '../db';
 import { useEtat } from '../etat';
+import { adressePublique, seulementAilleurs } from '../lecteurs';
 import { T } from '../theme';
 import type { VideoAffichee } from '../types';
 import BoutonAjout from './BoutonAjout';
@@ -76,6 +77,24 @@ export default function ListeVideos({
     [signalerChangement],
   );
 
+  const ouvrir = useCallback(
+    async (video: VideoAffichee) => {
+      if (seulementAilleurs(video)) {
+        try {
+          await Linking.openURL(adressePublique(video));
+          // La lecture nous échappe : l'ouverture vaut « vue ».
+          await db.marquerVue(video.id, true);
+          signalerChangement();
+          return;
+        } catch {
+          // Aucune application pour ce lien : l'écran de la vidéo permet de le partager.
+        }
+      }
+      router.push({ pathname: '/video/[id]', params: { id: video.id } });
+    },
+    [router, signalerChangement],
+  );
+
   return (
     <View style={s.conteneur}>
       {erreur ? <Text style={s.erreur}>{erreur}</Text> : null}
@@ -91,7 +110,7 @@ export default function ListeVideos({
           >
             <VignetteVideo
               video={item}
-              onOuvrir={() => router.push({ pathname: '/video/[id]', params: { id: item.id } })}
+              onOuvrir={() => void ouvrir(item)}
               onEnregistrer={() => void basculerEnregistrement(item.id)}
             />
           </VignetteGlissante>

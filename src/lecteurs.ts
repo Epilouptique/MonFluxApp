@@ -4,7 +4,6 @@
 //   { type: 'etat', etat: 1 } lecture en cours · { type: 'etat', etat: 0 } vidéo terminée
 //   { type: 'erreur', code }  code YouTube, ou texte destiné à l'utilisateur
 
-import Constants from 'expo-constants';
 import type { Video } from './types';
 
 /**
@@ -13,18 +12,8 @@ import type { Video } from './types';
  * qui lui permet de rediriger la WebView entière vers m.youtube.com. Symptômes
  * observés : erreur « 152-4 », titre de la page mobile visible, cadrage coupé.
  * N'importe quelle autre origine https convient, comme pour n'importe quel site.
- * Dailymotion s'en sert aussi : sans référent, son lecteur refuse la lecture.
  */
 export const ORIGINE = 'https://dahu-concept.fr';
-
-/**
- * Lecteur Dailymotion. Depuis février 2026, Dailymotion rejette (HTTP 403) toute
- * intégration sans identifiant de lecteur ; il se crée gratuitement dans Dailymotion
- * Studio et n'a rien de secret. Sans lui, les vidéos s'ouvrent sur dailymotion.com.
- */
-export const LECTEUR_DAILYMOTION: string = String(
-  Constants.expoConfig?.extra?.dailymotionPlayerId ?? '',
-);
 
 /** Une chaîne insérée dans un <script> ne doit jamais pouvoir le refermer. */
 const js = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -124,28 +113,6 @@ function pageYoutube(videoId: string, lectureAuto: boolean): string {
 // Partout ci-dessous, même séquence que pour YouTube : iOS n'autorise un démarrage sans
 // geste qu'en sourdine, on part donc muet et on rend le son à la première image.
 
-function pageDailymotion(videoId: string, lectureAuto: boolean): string {
-  // PLAYER_END et non VIDEO_END : une éventuelle publicité finale doit pouvoir passer.
-  return page(`<div id="l"></div>
-<script src="https://geo.dailymotion.com/libs/player/${encodeURIComponent(LECTEUR_DAILYMOTION)}.js" onerror="erreur('Le lecteur Dailymotion est injoignable.')"></script>
-<script>
-  if (window.dailymotion) dailymotion.createPlayer('l', {
-    video: ${js(videoId)},
-    referrerPolicy: 'strict-origin-when-cross-origin',
-    params: { mute: ${lectureAuto} }
-  }).then(function(p){
-    var E = dailymotion.events, son = ${!lectureAuto};
-    p.on(E.VIDEO_PLAYING, function(){
-      if (!son) { son = true; try { p.setMute(false); } catch (x) {} }
-      etat(1);
-    });
-    p.on(E.PLAYER_END, function(){ etat(0); });
-    p.on(E.PLAYER_ERROR, function(){ erreur('Dailymotion ne permet pas de lire cette vidéo ici.'); });
-    if (${lectureAuto}) { try { p.play(); } catch (x) {} }
-  }).catch(function(){ erreur('Dailymotion ne permet pas de lire cette vidéo ici.'); });
-</script>`);
-}
-
 function pageVimeo(lecture: string, lectureAuto: boolean): string {
   const src = avecParametres(lecture, `playsinline=1${lectureAuto ? '&autoplay=1&muted=1' : ''}`);
   return page(`${cadre(src)}
@@ -241,7 +208,8 @@ export function pageLecteur(video: Video, lectureAuto: boolean): string | null {
     case 'youtube':
       return pageYoutube(video.id, lectureAuto);
     case 'dailymotion':
-      return LECTEUR_DAILYMOTION ? pageDailymotion(id, lectureAuto) : null;
+      // Son lecteur intégré est réservé à une offre payante : lecture sur son site.
+      return null;
     case 'tiktok':
       return pageTiktok(id, lectureAuto);
     case 'vimeo':
@@ -253,6 +221,11 @@ export function pageLecteur(video: Video, lectureAuto: boolean): string | null {
     default:
       return null;
   }
+}
+
+/** Vrai si la vidéo ne se lit que sur son site : autant l'y ouvrir dès l'appui. */
+export function seulementAilleurs(video: Video): boolean {
+  return video.plateforme !== 'youtube' && pageLecteur(video, false) == null;
 }
 
 /** Page publique de la vidéo, pour le partage et l'ouverture hors de l'application. */

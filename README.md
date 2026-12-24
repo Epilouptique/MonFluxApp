@@ -85,13 +85,8 @@ chaîne, qui est alors suivie, ou d'une vidéo, qui va dans « À regarder ».
 | Flux RSS avec fichiers vidéo (Odysee, podcasts) | oui | — |
 | TikTok | non, TikTok ne publie pas de liste : le profil s'ouvre à la demande | oui |
 
-Le compte Google est facultatif. Pour lire les vidéos Dailymotion dans l'application, il
-faut un identifiant de lecteur, gratuit, créé dans
-[Dailymotion Studio](https://www.dailymotion.com/partner/embed/players) :
-
-```powershell
-$env:EXPO_PUBLIC_DAILYMOTION_PLAYER_ID="..."
-```
+Le compte Google est facultatif. Les vidéos Dailymotion s'ouvrent sur Dailymotion, dont le
+lecteur intégré est réservé à une offre payante ; les autres se lisent dans l'application.
 
 ## Écrans
 
@@ -110,7 +105,8 @@ se ferme et la liste revient.
 ## Ce que fait l'application, et ce qu'elle ne fait pas
 
 Lecture seule des abonnements. Historique de lecture gardé sur l'appareil, jamais
-envoyé aux plateformes. Les vidéos sont lues dans le lecteur officiel de chacune, intact. Pas de
+envoyé aux plateformes. Les vidéos sont lues dans le lecteur officiel de chacune, intact, ou sur
+Dailymotion pour les siennes. Pas de
 notifications, pas de téléchargement, pas de lecture en arrière-plan, pas de
 synchronisation entre appareils.
 

@@ -229,7 +229,7 @@ CE QUE FAIT L'APPLICATION
 • Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
 • Garde la trace de ce que vous avez déjà regardé
 • Permet de mettre une vidéo de côté pour plus tard
-• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste
+• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste ; celles de Dailymotion s'ouvrent sur Dailymotion
 
 GESTES
 
@@ -261,11 +261,11 @@ Le compte Google devient facultatif.
 Le compte Google est facultatif : « Continuer sans YouTube », puis +, Vimeo et le nom
 d'utilisateur « staff », ou « Lien ou flux RSS » et https://framatube.org/c/joinpeertube.
 Pour Dailymotion et Vimeo, le nom d'utilisateur suffit : ces abonnements sont publics.
-Chaque vidéo est lue dans le lecteur officiel de sa plateforme.
+Chaque vidéo est lue dans le lecteur officiel de sa plateforme ; celles de Dailymotion
+s'ouvrent sur Dailymotion.
 ```
 
 Avant l'envoi :
 
-1. poser `EXPO_PUBLIC_DAILYMOTION_PLAYER_ID` dans l'environnement EAS `production` ;
-2. mettre en ligne la nouvelle version de `docs/confidentialite.html` sur le site ;
-3. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.
+1. mettre en ligne la nouvelle version de `docs/confidentialite.html` sur le site ;
+2. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.

@@ -33,7 +33,7 @@ sans compte, sans lire le contenu de ses pages. Vérifié service par service le
 
 | Plateforme | Suivre une chaîne | Vidéo seule | Lecteur | Fin de lecture |
 | --- | --- | --- | --- | --- |
-| Dailymotion | API publique `api.dailymotion.com`, sans clé | oui | Player Library, **identifiant obligatoire** | `PLAYER_END` |
+| Dailymotion | API publique `api.dailymotion.com`, sans clé | oui | aucun, ouverture sur Dailymotion | — |
 | Vimeo | flux RSS `vimeo.com/<compte>/videos/rss` | oEmbed | `player.js` officiel | `ended` |
 | PeerTube | API REST de l'instance | oui | intégration de l'instance | `playbackStatusChange` |
 | RSS (Odysee, podcasts vidéo) | tout flux avec des fichiers `video/*` | — | balise `<video>` | `ended` |
@@ -54,11 +54,11 @@ Fragilités à connaître :
 - **Dailymotion** : les lectures sans clé passent par l'API historique. La v2 n'accepte
   pour l'instant que des clés privées, donc un serveur. Aucune date de fin n'est annoncée
   pour l'ancienne ; à surveiller.
-- **Identifiant de lecteur Dailymotion** : sans lui, leur serveur répond 403 depuis
-  février 2026. Il se crée dans Dailymotion Studio et se pose dans
-  `EXPO_PUBLIC_DAILYMOTION_PLAYER_ID` (`.env.local` et les trois environnements EAS).
-  Tant qu'il manque, l'application affiche « Regarder sur Dailymotion ». Sa
-  configuration doit laisser désactivée la lecture automatique de la vidéo suivante.
+- **Lecture Dailymotion hors de l'application, choix définitif pour la 1.1 (24/12/2026)** :
+  depuis février 2026, toute intégration sans identifiant de lecteur est rejetée (403). Créer
+  un lecteur ou une clé d'API est réservé à l'offre payante Edge, constaté dans le Studio du
+  compte Dahu-Concept. Toucher la vidéo ouvre donc Dailymotion et la marque comme vue. Même
+  traitement pour une vidéo Vimeo dont l'auteur interdit l'intégration (`seulementAilleurs`).
 - **Vimeo** : l'aide en ligne dit les flux RSS abandonnés, alors qu'ils répondent. S'ils
   s'arrêtent, seul l'ajout de vidéos seules survivra.
 
@@ -112,8 +112,7 @@ et l'application importe les abonnements (`comptes.ts`, un compte par plateforme
 
 À l'état « terminé », l'écran se ferme, que le lancement direct soit actif ou non. Le
 signal n'est pris en compte que si la lecture a réellement commencé, et une seule fois.
-Sur Dailymotion, on attend `PLAYER_END` et non `VIDEO_END`, pour laisser passer une
-publicité finale. Conséquence sur YouTube : l'écran de recommandations de fin n'apparaît
+Conséquence sur YouTube : l'écran de recommandations de fin n'apparaît
 plus ; le lecteur lui-même n'est pas modifié, c'est l'écran qui se ferme.
 
 ## Détection des Shorts — mesurée, pas devinée
@@ -482,8 +481,8 @@ Reste deux points, dont un seul est technique :
 ## État des essais de la 1.1 (23/12/2026)
 
 Validé sur émulateur Android 17, build release : migration de la base 1.0, ajout de chaque
-source, lecture avec le son puis retour à la liste pour YouTube, Dailymotion (identifiant
-de démonstration), TikTok, Vimeo, PeerTube et RSS, profil TikTok, retrait d'une chaîne,
+source, lecture avec le son puis retour à la liste pour YouTube,
+TikTok, Vimeo, PeerTube et RSS, profil TikTok, retrait d'une chaîne,
 réglages, « Tout effacer ». Pour les vidéos longues, la fin a été atteinte en avançant la lecture.
 
 Pas encore essayé : iOS (premier essai par TestFlight), et la connexion Google sur ce build.

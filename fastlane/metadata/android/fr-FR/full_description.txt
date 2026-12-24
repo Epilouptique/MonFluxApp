@@ -13,7 +13,7 @@ Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sa
 • Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
 • Garde la trace de ce que vous avez déjà regardé
 • Permet de mettre une vidéo de côté pour plus tard
-• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste
+• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste ; celles de Dailymotion s'ouvrent sur Dailymotion
 
 <b>Gestes</b>
 

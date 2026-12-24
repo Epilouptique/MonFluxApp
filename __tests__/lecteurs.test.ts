@@ -1,6 +1,6 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 
-import { adressePublique, estVerticale, pageLecteur } from '../src/lecteurs';
+import { adressePublique, estVerticale, pageLecteur, seulementAilleurs } from '../src/lecteurs';
 import type { Video } from '../src/types';
 
 const video = (v: Partial<Video>): Video => ({
@@ -40,9 +40,11 @@ describe('pages des lecteurs', () => {
     }
   });
 
-  it('Dailymotion sans identifiant de lecteur : pas de page, ouverture sur le site', () => {
+  it('Dailymotion : pas de lecteur, ouverture sur le site', () => {
     const v = video({ id: 'dm:x1', plateforme: 'dailymotion', url: 'https://www.dailymotion.com/video/x1' });
     expect(pageLecteur(v, true)).toBeNull();
+    expect(seulementAilleurs(v)).toBe(true);
+    expect(seulementAilleurs(video({}))).toBe(false);
     expect(adressePublique(v)).toBe('https://www.dailymotion.com/video/x1');
   });
 
