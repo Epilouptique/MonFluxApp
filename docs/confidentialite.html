@@ -26,7 +26,7 @@
 <body>
 
 <h1>Mon Flux — Confidentialité et conditions d'utilisation</h1>
-<p class="date">Dernière mise à jour : 23 décembre 2026</p>
+<p class="date">Dernière mise à jour : 24 décembre 2026</p>
 
 <p>
   Ce document tient lieu de politique de confidentialité
@@ -101,8 +101,10 @@
 <p>Sur votre appareil sont enregistrés :</p>
 <ul>
   <li>
-    le jeton d'accès à votre compte Google, dans le stockage chiffré du système —
-    le Trousseau sur iOS, le Keystore sur Android ;
+    sur iPhone, le jeton d'accès à votre compte Google, dans le Trousseau iOS, l'espace
+    chiffré prévu par Apple pour les identifiants ; sur Android, l'application ne
+    conserve aucun jeton Google : la connexion est gérée par les services Google Play,
+    qui délivrent à la demande un jeton temporaire ;
   </li>
   <li>
     la liste de vos chaînes et des vidéos récentes, dans une base locale servant de
@@ -224,11 +226,13 @@
 
 <h3>4. Protection des données (data protection)</h3>
 <p>
-  Les échanges avec Google et YouTube se font exclusivement en HTTPS. Le jeton
-  d'authentification est conservé dans le stockage chiffré du système — le Trousseau
-  sur iOS, le Keystore sur Android —, protégé par le code de l'appareil, avec
-  l'attribution la plus restrictive : accessible uniquement lorsque l'appareil est
+  Les échanges avec Google et YouTube se font exclusivement en HTTPS. Sur iPhone, le jeton
+  d'authentification est conservé dans le Trousseau iOS (Keychain), l'espace chiffré
+  par le système et protégé par le code de l'appareil, avec l'attribution la plus restrictive : accessible uniquement lorsque l'appareil est
   déverrouillé, et non transférable vers un autre appareil ni vers une sauvegarde.
+  Sur Android, l'application ne conserve aucun jeton d'authentification Google : la
+  session est détenue par les services Google Play, et l'application ne demande qu'un
+  jeton d'accès de courte durée au moment d'appeler l'API.
   Les données en cache résident dans le conteneur privé de l'application, que le
   système isole des autres applications. Aucun identifiant n'est écrit en clair, et
   il n'existe aucun serveur susceptible d'être compromis.
@@ -271,10 +275,12 @@
   and third-party AI/ML services.
 </p>
 <p>
-  <strong>Protection.</strong> All traffic uses HTTPS. The refresh token is stored in
-  the platform's encrypted store — the iOS Keychain, the Android Keystore — with the
-  most restrictive attribute (<code>WHEN_UNLOCKED_THIS_DEVICE_ONLY</code>): available
+  <strong>Protection.</strong> All traffic uses HTTPS. On iPhone, the Google refresh token is stored in
+  the iOS Keychain with the most restrictive attribute (<code>WHEN_UNLOCKED_THIS_DEVICE_ONLY</code>): available
   only while the device is unlocked, never migrated to another device or to a backup.
+  On Android, the application stores no Google token at all: the session is held by
+  Google Play services, and the application only requests a short-lived access token
+  when it calls the API.
   Cached data lives in the app's private container, isolated by the operating system.
   No credential is stored in clear text, and there is no server that could be
   breached.
@@ -293,7 +299,7 @@
 
 <h2>Objet</h2>
 <p>
-  Mon Flux est une application mobile qui affiche, dans l'ordre chronologique, les
+  Mon Flux est une application mobile, pour iPhone et Android, qui affiche, dans l'ordre chronologique, les
   nouvelles vidéos des chaînes que vous suivez sur YouTube et d'autres plateformes. Son
   utilisation
   est gratuite et n'implique aucun abonnement, aucun achat et aucune création de

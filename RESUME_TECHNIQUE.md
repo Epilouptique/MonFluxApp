@@ -519,3 +519,11 @@ Trois pièges trouvés à ces essais :
 
 `android/` est ignoré par Git et date de la 1.0 : relancer `npx expo prebuild -p android`
 avant de produire l'AAB de la 1.1, sinon il portera le numéro 1.0.0.
+
+## Page de confidentialité
+
+Source : `docs/confidentialite.html`. En ligne : page WordPress 13927 de dahu-concept.fr
+(blocs Gutenberg), à mettre à jour à la main après chaque modification du fichier.
+
+Piège : le jeton Google n'est conservé que sur iPhone. Sur Android, Google Play services
+détient la session (`src/auth.ts`). Le jeton PeerTube est stocké sur les deux systèmes.
