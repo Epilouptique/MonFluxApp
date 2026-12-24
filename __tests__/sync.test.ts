@@ -13,7 +13,7 @@ jest.mock('../src/comptes');
 import * as db from '../src/db';
 import { recupererFlux } from '../src/rss';
 import { recupererAbonnements, recupererDetails } from '../src/youtube';
-import { releverChaine } from '../src/sources';
+import { echeanceFlux, releverChaine } from '../src/sources';
 import { actualiser } from '../src/sync';
 
 const simule = <T extends (...a: never[]) => unknown>(f: T) => f as jest.MockedFunction<T>;
@@ -134,6 +134,22 @@ describe('autres plateformes', () => {
     expect(db.enregistrerVideos).toHaveBeenCalledWith([{ id: 'dm:v1' }]);
     // Seule la chaîne YouTube part vers les flux RSS de YouTube.
     expect(simule(recupererFlux).mock.calls[0][0]).toEqual(['UC_A']);
+  });
+
+  it('attend l’échéance annoncée par un flux avant de le relire', async () => {
+    simule(db.listerChaines).mockResolvedValue([
+      { ...chaine('rss:tot', 'rss'), adresse: 'https://f.org/tot' },
+      { ...chaine('rss:pret', 'rss'), adresse: 'https://f.org/pret' },
+    ] as never);
+    reglages.set('echeance:rss:tot', String(Date.now() + 60_000));
+    reglages.set('echeance:rss:pret', String(Date.now() - 60_000));
+    const prochaine = Date.now() + 3600_000;
+    // Connue seulement une fois le flux relu.
+    simule(echeanceFlux).mockImplementation(((a: string) =>
+      a === 'https://f.org/pret' && simule(releverChaine).mock.calls.length > 0 ? prochaine : null) as never);
+    await actualiser();
+    expect(simule(releverChaine).mock.calls.map(([c]) => c.id)).toEqual(['rss:pret']);
+    expect(reglages.get('echeance:rss:pret')).toBe(String(prochaine));
   });
 
   it('une session Google expirée n’empêche pas les autres d’arriver, puis est signalée', async () => {

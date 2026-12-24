@@ -2,7 +2,7 @@
 // Réponses réduites aux champs utiles, relevées sur les vrais services le 23/12/2026.
 
 import { analyserFluxVideo, decoder, dureeItunes, fluxAnnonce } from '../src/fluxvideo';
-import { chercher, dateTiktok } from '../src/sources';
+import { chercher, dateTiktok, echeanceFlux } from '../src/sources';
 
 const VIMEO = `<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
 <title>Vimeo / Vimeo’s videos</title>
@@ -20,7 +20,31 @@ const ODYSEE = `<rss version="2.0" xmlns:itunes="x"><channel><title><![CDATA[Cha
 <item><title>Récente</title><guid>d</guid><pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate><enclosure url="https://o.com/d.mp4" type="video/mp4"/><itunes:image href="https://o.com/d.jpg"/></item>
 </channel></rss>`;
 
+// Forme des flux d'Open RSS (image à part, date fausse) et de RSSHub (image dans le texte).
+const TIKTOK = (entrees: string, meta = '') => `<rss version="2.0" xmlns:media="m" xmlns:ofeed="https://openrss.org"><channel>
+<title><![CDATA[@compte | TikTok]]></title><link><![CDATA[https://www.tiktok.com/@compte]]></link>${entrees}</channel>${meta}</rss>`;
+const ENTREES = `
+<item><title>Ancienne</title><link>https://www.tiktok.com/@compte/video/7717817187301330206</link><pubDate>Wed, 23 Dec 2026 01:07:50 GMT</pubDate>
+<description>&lt;video poster=&quot;https://p.tiktokcdn.com/b?x=1&amp;amp;y=2&quot;&gt;&lt;/video&gt;</description></item>
+<item><title><![CDATA[Récente]]></title><link><![CDATA[https://www.tiktok.com/@compte/video/7722222705168141598]]></link><pubDate>Wed, 23 Dec 2026 01:07:50 GMT</pubDate>
+<media:thumbnail url="https://p.tiktokcdn.com/a?x=1&amp;y=2"/></item>
+<item><title>Photo</title><link>https://www.tiktok.com/@compte/photo/7722222705168141599</link></item>`;
+
 describe('flux RSS vidéo', () => {
+  it('ouvre les liens TikTok d’un flux collé dans le lecteur officiel', () => {
+    const f = analyserFluxVideo(TIKTOK(ENTREES), 'rss');
+    expect(f).toMatchObject({ titre: '@compte', relaisTiktok: true, enPreparation: false });
+    expect(f?.videos.map((v) => v.titre)).toEqual(['Récente', 'Ancienne']);
+    expect(f?.videos[0]).toMatchObject({
+      id: 'tt:7722222705168141598',
+      plateforme: 'tiktok',
+      miniature: 'https://p.tiktokcdn.com/a?x=1&y=2',
+      publieLe: dateTiktok('7722222705168141598'),
+      estShort: 1,
+    });
+    expect(f?.videos[1].miniature).toBe('https://p.tiktokcdn.com/b?x=1&y=2');
+  });
+
   it('lit un flux Vimeo : clé du lecteur, format, titre décodé', () => {
     const f = analyserFluxVideo(VIMEO, 'vimeo');
     expect(f?.titre).toBe('Vimeo');
@@ -103,6 +127,56 @@ describe('recherche d’une source', () => {
     expect(t.video).toMatchObject({ id: 'tt:6718335390845095173', titre: 'Vidéo de @scout2015', estShort: 1 });
     expect(new Date(t.video!.publieLe).getUTCFullYear()).toBe(2019);
     expect(dateTiktok('1', 42)).toBe(42);
+  });
+
+  it('flux TikTok collé : ajouté, avec l’échéance annoncée', async () => {
+    const adresse = 'https://openrss.org/feed/www.tiktok.com/@compte';
+    globalThis.fetch = jest.fn(async (url: string) => ({
+      ok: true,
+      status: 200,
+      url,
+      headers: new Headers({ 'cache-control': 'public,max-age=3600', age: '600' }),
+      text: async () => TIKTOK(ENTREES),
+    })) as never;
+    const t = await chercher(adresse);
+    expect(t.chaine).toMatchObject({ titre: '@compte', plateforme: 'rss', adresse });
+    expect(t.videos).toHaveLength(2);
+    const minutes = ((echeanceFlux(adresse) ?? 0) - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(49);
+    expect(minutes).toBeLessThanOrEqual(50);
+    const [, options] = (globalThis.fetch as jest.Mock).mock.calls[0];
+    expect(options.headers['User-Agent']).toContain('MonFlux');
+  });
+
+  it('flux TikTok vide, en préparation ou refusé : le dit', async () => {
+    reponses.set('f.org/vide', TIKTOK(''));
+    await expect(chercher('https://f.org/vide')).rejects.toThrow('ne renvoie aucune vidéo');
+
+    jest.useFakeTimers();
+    try {
+      const meta = '<ofeed:meta xmlns="https://openrss.org"><generating>true</generating></ofeed:meta>';
+      reponses.set('f.org/lent', TIKTOK('', meta));
+      const lent = expect(chercher('https://f.org/lent')).rejects.toThrow('en cours de préparation');
+      await jest.advanceTimersByTimeAsync(12_000);
+      await lent;
+      expect(globalThis.fetch).toHaveBeenCalledTimes(4);
+
+      const pret = chercher('https://f.org/lent');
+      await jest.advanceTimersByTimeAsync(1000);
+      reponses.set('f.org/lent', TIKTOK(ENTREES));
+      await jest.advanceTimersByTimeAsync(6000);
+      expect((await pret).videos).toHaveLength(2);
+    } finally {
+      jest.useRealTimers();
+    }
+
+    globalThis.fetch = jest.fn(async (url: string) => ({
+      ok: false,
+      status: 429,
+      url,
+      headers: new Headers({ 'retry-after': '2896' }),
+    })) as never;
+    await expect(chercher('https://f.org/plein')).rejects.toThrow('patienter');
   });
 
   it('dit clairement ce qui ne va pas', async () => {

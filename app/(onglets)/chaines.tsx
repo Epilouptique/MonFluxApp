@@ -8,7 +8,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -21,8 +20,8 @@ import { DECORATIF } from '../../src/accessibilite';
 import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
 import BoutonAjout from '../../src/composants/BoutonAjout';
+import ImageSure from '../../src/composants/ImageSure';
 import { T } from '../../src/theme';
-import { ICONES } from '../../src/plateformes';
 import type { Chaine } from '../../src/types';
 
 /** Compare sans tenir compte des accents ni de la casse. */
@@ -118,13 +117,12 @@ export default function Chaines() {
               onPress={() => router.push({ pathname: '/chaine/[id]', params: { id: item.id } })}
               onLongPress={retirable(item) ? () => retirer(item) : undefined}
             >
-              {item.avatar ? (
-                <Image source={{ uri: item.avatar }} style={s.avatar} />
-              ) : (
-                <View style={[s.avatar, s.avatarVide]}>
-                  <Ionicons name={ICONES[item.plateforme]} size={18} color={T.texteFaible} />
-                </View>
-              )}
+              <ImageSure
+                uri={item.avatar}
+                plateforme={item.plateforme}
+                tailleIcone={18}
+                style={s.avatar}
+              />
               <Text style={[s.titre, item.masquee === 1 && s.titreMasque]} numberOfLines={1}>
                 {item.titre}
               </Text>
@@ -194,7 +192,6 @@ const s = StyleSheet.create({
     paddingLeft: T.espace,
   },
   avatar: { width: 36, height: 36, borderRadius: 18 },
-  avatarVide: { backgroundColor: T.trait, alignItems: 'center', justifyContent: 'center' },
   titre: { flex: 1, color: T.texte, fontSize: 15 },
   titreMasque: { color: T.texteFaible },
   bouton: { padding: 4 },

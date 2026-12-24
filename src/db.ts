@@ -303,6 +303,17 @@ const COLONNES_VIDEO = `v.id, v.chaine_id AS chaineId, v.titre, v.publie_le AS p
      JOIN chaines c ON c.id = v.chaine_id
      LEFT JOIN etats e ON e.video_id = v.id`;
 
+/** Vrai si cette chaîne est un flux RSS dont les vidéos sont sur TikTok. */
+export async function estRelaisTiktok(chaineId: string): Promise<boolean> {
+  const db = await ouvrir();
+  const l = await db.getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM videos v JOIN chaines c ON c.id = v.chaine_id
+     WHERE c.id = ? AND c.plateforme = 'rss' AND v.plateforme = 'tiktok'`,
+    [chaineId],
+  );
+  return (l?.n ?? 0) > 0;
+}
+
 /** Une vidéo précise, quels que soient les filtres et l'état de sa chaîne. */
 export async function lireVideo(id: string): Promise<VideoAffichee | null> {
   const db = await ouvrir();

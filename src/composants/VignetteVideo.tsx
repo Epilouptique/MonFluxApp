@@ -3,12 +3,13 @@
 // indicateur vu/non vu et bouton d'enregistrement.
 
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { T } from '../theme';
 import { dateParlee, dateRelative, dureeLisible, dureeParlee } from '../format';
-import { ICONES, nomPlateforme } from '../plateformes';
+import { nomPlateforme } from '../plateformes';
 import type { VideoAffichee } from '../types';
+import ImageSure from './ImageSure';
 
 type Props = {
   video: VideoAffichee;
@@ -47,17 +48,12 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer, onMarque
         }}
       >
         <View style={s.zoneImage}>
-          {video.miniature ? (
-            <Image
-              source={{ uri: video.miniature }}
-              style={[s.image, vue && s.imageVue]}
-              resizeMode="cover"
-            />
-          ) : (
-            <View style={[s.image, s.imageVide]}>
-              <Ionicons name={ICONES[video.plateforme]} size={26} color={T.texteFaible} />
-            </View>
-          )}
+          <ImageSure
+            uri={video.miniature}
+            plateforme={video.plateforme}
+            tailleIcone={26}
+            style={[s.image, vue && s.imageVue]}
+          />
           {/* YouTube, source d'origine et majoritaire, reste sans mention : l'écrire partout
               encombrait la liste. Les réglages précisent que « sans nom » veut dire YouTube. */}
           {video.plateforme !== 'youtube' ? (
@@ -119,7 +115,6 @@ const s = StyleSheet.create({
   imageVue: { opacity: 0.5 },
   zoneImage: { width: 128, aspectRatio: 16 / 9, borderRadius: 6, overflow: 'hidden' },
   image: { width: '100%', height: '100%', backgroundColor: '#000' },
-  imageVide: { backgroundColor: T.trait, alignItems: 'center', justifyContent: 'center' },
   plateforme: {
     position: 'absolute',
     left: 4,

@@ -6,7 +6,7 @@
 import { actualiserComptes } from './comptes';
 import * as db from './db';
 import { recupererFlux } from './rss';
-import { releverChaine } from './sources';
+import { echeanceFlux, releverChaine } from './sources';
 import type { Chaine } from './types';
 import { recupererAbonnements, recupererDetails } from './youtube';
 
@@ -107,11 +107,20 @@ async function releverAutres(chaines: Chaine[]): Promise<number> {
   await Promise.all(
     Array.from({ length: Math.min(4, file.length) }, async () => {
       for (let c = file.shift(); c; c = file.shift()) {
+        // Certains services de flux annoncent quand revenir. Conservé d'une ouverture à
+        // l'autre : sans cela, chaque lancement de l'application les solliciterait.
+        const cle = `echeance:${c.id}`;
+        if (c.plateforme === 'rss') {
+          const connue = echeanceFlux(c.adresse ?? '') ?? Number((await db.lireReglage(cle)) ?? 0);
+          if (connue > Date.now()) continue;
+        }
         try {
           relevees.push(...(await releverChaine(c)));
         } catch {
           // Source injoignable : ses vidéos déjà relevées restent affichées.
         }
+        const echeance = c.plateforme === 'rss' ? echeanceFlux(c.adresse ?? '') : null;
+        if (echeance) await db.ecrireReglage(cle, String(echeance));
       }
     }),
   );

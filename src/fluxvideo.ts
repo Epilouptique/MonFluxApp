@@ -66,6 +66,10 @@ export type FluxVideo = {
   titre: string;
   avatar: string | null;
   videos: Omit<VideoRelevee, 'chaineId'>[];
+  /** Flux d'un compte TikTok, fabriqué par un service extérieur et collé par l'utilisateur. */
+  relaisTiktok: boolean;
+  /** Le service prépare encore le flux : vide pour l'instant, à redemander un peu plus tard. */
+  enPreparation: boolean;
 };
 
 function dateDe(item: Noeud): number {
@@ -81,11 +85,13 @@ export function dateTiktok(id: string, maintenant = Date.now()): number {
 
 /** Rend null si le document n'est pas un flux RSS. */
 export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): FluxVideo | null {
-  const doc = analyseur.parse(xml) as { rss?: { channel?: Noeud } };
+  const doc = analyseur.parse(xml) as { rss?: { channel?: Noeud; 'ofeed:meta'?: Noeud } };
   const canal = doc.rss?.channel;
   if (!canal || typeof canal !== 'object') return null;
 
   const videos: FluxVideo['videos'] = [];
+  const relaisTiktok =
+    plateforme === 'rss' && /^https:\/\/www\.tiktok\.com\/@/.test(chiffrer(texte(canal.link)));
   for (const item of liste(canal.item)) {
     const lien = adresseSure(texte(item.link));
     const media = [...liste(item['media:content']), ...liste(item['media:group']).flatMap((g) => liste(g['media:content']))];
@@ -118,9 +124,9 @@ export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): Flu
       continue;
     }
 
-    // Pont TikTok (RSSHub, Open RSS, rss.app…) : l'entrée ne porte qu'un lien. On l'ouvre
-    // dans le lecteur officiel, et on tire la date de l'identifiant : celle du pont est
-    // souvent l'heure de son relevé.
+    // Flux TikTok collé par l'utilisateur : l'entrée ne porte qu'un lien. On l'ouvre dans le
+    // lecteur officiel, et on tire la date de l'identifiant : celle du flux est souvent
+    // l'heure de son relevé.
     const tiktok = /^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/(\d+)/.exec(lien ?? '');
     if (tiktok) {
       const image =
@@ -175,10 +181,13 @@ export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): Flu
     titre:
       plateforme === 'vimeo'
         ? texte(canal.title).replace(/^Vimeo \/ /, '').replace(/[’']s videos$/, '') || 'Vimeo'
-        : texte(canal.title) || 'Flux sans titre',
+        : (relaisTiktok ? texte(canal.title).replace(/ \| TikTok$/, '') : texte(canal.title)) ||
+          'Flux sans titre',
     avatar:
       adresseSure(texte(image?.url)) ?? adresseSure(attribut(liste(canal['itunes:image'])[0], 'href')),
     videos: videos.slice(0, PAR_CHAINE),
+    relaisTiktok: relaisTiktok || videos.some((v) => v.plateforme === 'tiktok'),
+    enPreparation: texte(doc.rss?.['ofeed:meta']?.generating) === 'true',
   };
 }
 

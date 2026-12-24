@@ -196,6 +196,9 @@ export default function Ajouter() {
                   p === 'rss' ? 'https://' : 'Nom d’utilisateur',
                   p === 'rss' ? { keyboardType: 'url' } : { textContentType: 'username' },
                 )}
+                {p === 'rss' ? (
+                  <Text style={s.note}>Flux RSS d’un compte TikTok accepté (expérimental)</Text>
+                ) : null}
                 {p === 'peertube'
                   ? champ('secret', 'Mot de passe', {
                       secureTextEntry: true,
@@ -254,6 +257,7 @@ const s = StyleSheet.create({
     borderRadius: T.rayon,
     alignItems: 'center',
   },
+  note: { color: T.texteFaible, fontSize: 13, lineHeight: 18 },
   inactif: { opacity: 0.45 },
   boutonTexte: { color: '#FFF', fontSize: 15, fontWeight: '600' },
   erreur: { color: T.accent, fontSize: 14, lineHeight: 20, textAlign: 'center' },

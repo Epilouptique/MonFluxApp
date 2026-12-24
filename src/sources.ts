@@ -9,6 +9,8 @@
 //   Flux RSS    : tout flux portant des fichiers vidéo (Odysee, podcasts vidéo…)
 //   TikTok      : oEmbed seulement        → vidéos une par une ; le profil d'un compte
 //                 s'affiche par l'intégration officielle, il n'alimente pas le flux.
+//                 Exception expérimentale : un flux RSS TikTok que l'utilisateur colle
+//                 lui-même. L'application n'en fabrique ni n'en propose jamais l'adresse.
 
 import { analyserFluxVideo, dateTiktok, decoder, fluxAnnonce, PAR_CHAINE, type FluxVideo } from './fluxvideo';
 import { classerShort } from './format';
@@ -158,17 +160,72 @@ async function videoSeuleDm(id: string): Promise<Trouvaille> {
 
 /* -------------------------------------------------------------- flux RSS */
 
+/**
+ * Open RSS, petite association, demande aux lecteurs de se nommer, d'espacer leurs requêtes
+ * d'une seconde au moins et d'attendre l'échéance annoncée avant de relire un flux.
+ */
+const OPEN_RSS = /^https:\/\/(www\.)?openrss\.org\//i;
+const ESPACEMENT_MS = 1500;
+let prochainTour = 0;
+
+async function chargerOpenRss(url: string): Promise<Response> {
+  const attente = prochainTour - Date.now();
+  prochainTour = Math.max(prochainTour, Date.now()) + ESPACEMENT_MS;
+  if (attente > 0) await pause(attente);
+  return charger(url, {
+    headers: {
+      'User-Agent': 'MonFlux (+https://dahu-concept.fr)',
+      Accept: 'application/rss+xml, application/xml, text/xml',
+    },
+  });
+}
+
+const pause = (ms: number) => new Promise<void>((fin) => setTimeout(fin, ms));
+
+/** Adresse d'un flux → moment à partir duquel son service accepte d'être relu. */
+const echeances = new Map<string, number>();
+const DELAI_MAX_S = 12 * 3600;
+
+export const echeanceFlux = (adresse: string): number | null => echeances.get(adresse) ?? null;
+
+function noterEcheance(url: string, secondes: number): void {
+  if (secondes > 0) echeances.set(url, Date.now() + Math.min(secondes, DELAI_MAX_S) * 1000);
+}
+
 async function chargerFlux(url: string, plateforme: 'vimeo' | 'rss'): Promise<FluxVideo | null> {
-  const r = await charger(url);
+  const r = await (OPEN_RSS.test(url) ? chargerOpenRss(url) : charger(url));
+  if (plateforme === 'rss' && r.status === 429) {
+    noterEcheance(url, Number(r.headers?.get('retry-after')) || 3600);
+    throw new ErreurSource('Ce service demande de patienter avant de relire ce flux. Réessaie plus tard.');
+  }
   if (!r.ok) return null;
   const corps = await r.text();
   // Une page HTML n'est pas du XML : inutile de la donner à l'analyseur.
   if (!/<rss[\s>]/i.test(corps.slice(0, 5000))) return null;
   try {
-    return analyserFluxVideo(corps, plateforme);
+    const flux = analyserFluxVideo(corps, plateforme);
+    if (flux?.relaisTiktok) {
+      const age = Number(r.headers?.get('age')) || 0;
+      const duree = Number(/max-age=(\d+)/.exec(r.headers?.get('cache-control') ?? '')?.[1]) || 0;
+      noterEcheance(url, duree - age);
+    }
+    return flux;
   } catch {
     return null;
   }
+}
+
+/** Un compte demandé pour la première fois arrive vide : le service le prépare. */
+const ESSAIS_PREPARATION = 3;
+const ATTENTE_PREPARATION_MS = 5000;
+
+async function chargerFluxPret(url: string): Promise<FluxVideo | null> {
+  let flux = await chargerFlux(url, 'rss');
+  for (let i = 1; i < ESSAIS_PREPARATION && flux?.enPreparation && !flux.videos.length; i += 1) {
+    await pause(ATTENTE_PREPARATION_MS);
+    flux = await chargerFlux(url, 'rss');
+  }
+  return flux;
 }
 
 const fluxVimeo = (chemin: string) =>
@@ -294,16 +351,23 @@ async function videoSeuleVimeo(id: string, url: string): Promise<Trouvaille> {
 
 async function page(url: string): Promise<Trouvaille> {
   let adresse = url;
-  let flux = await chargerFlux(url, 'rss');
+  let flux = await chargerFluxPret(url);
   if (!flux) {
     const r = await charger(url);
     const annonce = r.ok ? fluxAnnonce(await r.text(), url) : null;
     if (annonce) {
       adresse = annonce;
-      flux = await chargerFlux(annonce, 'rss');
+      flux = await chargerFluxPret(annonce);
     }
   }
   if (!flux) throw new ErreurSource('Aucun flux vidéo trouvé à cette adresse.');
+  if (flux.videos.length === 0 && flux.relaisTiktok) {
+    throw new ErreurSource(
+      flux.enPreparation
+        ? 'Ce flux TikTok est en cours de préparation. Réessaie dans une minute.'
+        : 'Ce flux TikTok ne renvoie aucune vidéo. Certains comptes ne passent pas par ce service.',
+    );
+  }
   if (flux.videos.length === 0) {
     throw new ErreurSource('Ce site publie bien un flux, mais il ne contient aucune vidéo lisible.');
   }
