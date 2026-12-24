@@ -277,5 +277,10 @@ Avant l'envoi :
 1. nouvelle version de `docs/confidentialite.html` en ligne sur le site : à refaire, le
    fichier a changé depuis la mise en ligne du 24/12/2026 (Dailymotion, nouvelles sources) ;
 2. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.
-3. la page Dailymotion affiche ses propres publicités, dont des paris sportifs (vu à l'essai du
-   24/12/2026) : revoir la question sur les jeux d'argent dans la classification.
+3. classification par âge, revue le 24/12/2026 à cause des publicités de paris sportifs de la
+   page Dailymotion : garder **oui** à la publicité et à l'accès web sans restriction, et
+   **non** à « Jeux d'argent ». Apple définit ce point comme le fait de miser, ce que
+   l'application ne permet pas ; un oui la passerait à 18+ et ferait demander une licence de
+   paris au Brésil. La classification attendue reste 16+ ;
+4. vérifier l'image d'une vidéo Bluesky sur un vrai téléphone : brouillée sur l'émulateur
+   Android, nette dans Chrome sur PC. Essayer aussi les quatre nouvelles sources sur iPhone.

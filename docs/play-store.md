@@ -236,6 +236,17 @@ non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 Textes à jour dans `fastlane/metadata/android/fr-FR/` : description courte, description
 complète, nouveautés (`changelogs/5.txt`, à renommer si le code de version diffère).
 Les réponses « Sécurité des données » et « Classification du contenu » restent valables :
-toujours aucun serveur, toujours du contenu de tiers non modéré. À revoir avant l'envoi :
-les publicités de la page Dailymotion (paris sportifs vus à l'essai). Les préalables, dont la
+toujours aucun serveur, toujours du contenu de tiers non modéré. Les préalables, dont la
 page de confidentialité à remettre en ligne, sont dans `docs/app-store.md`.
+
+**Publicités de paris sportifs** (vues sur la page Dailymotion le 24/12/2026). Le questionnaire
+de classification ne porte pas sur les publicités : « Jeux d'argent » reste à **non**. En
+revanche, le règlement de Google n'admet ces publicités que si l'application ne vise pas les
+moins de 18 ans. Avant l'envoi, vérifier dans la Play Console :
+
+- public cible : **18 ans et plus** uniquement ;
+- « Contient des annonces » : **oui**.
+
+Reste un risque : Google exige aussi que chaque publicité respecte la loi du pays où elle
+s'affiche. C'est Dailymotion qui les choisit, nous ne pouvons pas le garantir. Règle :
+<https://support.google.com/googleplay/android-developer/answer/9877032>.
