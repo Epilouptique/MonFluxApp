@@ -186,9 +186,8 @@ motif de retrait.
 ## Captures d'écran
 
 6,9 pouces. Fichiers dans `docs/app-store/`, préfixés `monflux-ios-`, générés par
-`tools/generateur-captures.py ios` à partir des captures brutes de
-`docs/app-store/sources/` (hors dépôt : abonnements personnels visibles).
-La 01 envoyée à Apple est `monflux-ios-01.png` (1206 × 2622).
+`tools/generateur-captures.py ios`, en 1206 × 2622. Refaites le 24/12/2026 pour la 1.1 : sept
+images, dont une nouvelle, « Toutes vos plateformes ». Méthode dans `docs/play-store.md`.
 Capture 01 (21/12) : sous-titre retiré, « Gratuit, sans pub ajoutée » sous le nom
 (« sans pub » seul serait inexact : le lecteur YouTube peut diffuser ses annonces).
 

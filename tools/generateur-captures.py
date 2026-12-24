@@ -2,22 +2,28 @@
 Reprend la méthode de _generateur-exemple.py (La Bonne Alerte), adaptée à
 l'identité de Mon Flux : fond sombre, accent corail, glyphe à trois barres.
 
-    python3 tools/generateur-captures.py play|ios
+    python tools/generateur-captures.py play|ios
+
+Captures brutes : docs/captures-store/, hors dépôt, préfixées android- et ios-, prises avec
+les données de tools/captures/base.py. Police Inter : dossier donné par INTER (paquet npm
+inter-ui converti en otf, ou fonts-inter sous Debian).
 """
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys, os
 
-I = "/usr/share/fonts/opentype/inter/"
+I = os.environ.get("INTER", "/usr/share/fonts/opentype/inter") + "/"
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(RACINE, "docs", "app-store", "sources") + os.sep  # captures iPhone SE brutes (hors dépôt)
+SRC = os.path.join(RACINE, "docs", "captures-store", "ios-" if sys.argv[1] == "ios" else "android-")
 OUT = os.path.join(RACINE, "docs", "app-store" if sys.argv[1] == "ios" else "play-store") + os.sep
 os.makedirs(OUT, exist_ok=True)
 
+# haut : barre d'état retirée de la capture (opérateur, heure et batterie n'ont rien à faire
+# dans une capture de magasin). carte : bas et haut de la vignette mise en avant.
 FMT = {
-    "play": dict(W=1080, H=1920, pref="monflux-play", py=380, hcadre=1620,
-                 hy=520, hstep=196, iy=600, istep=258),
-    "ios":  dict(W=1290, H=2796, pref="monflux-ios",  py=660, hcadre=2060,
-                 hy=660, hstep=272, iy=800, istep=346),
+    "play": dict(W=1080, H=1920, pref="monflux-play", py=360,
+                 hy=520, hstep=196, iy=600, istep=258, haut=100, carte=(521, 773)),
+    "ios":  dict(W=1206, H=2622, pref="monflux-ios",  py=430,
+                 hy=660, hstep=272, iy=800, istep=346, haut=180, carte=(0, 0)),
 }
 cfg = FMT[sys.argv[1]]
 W, H, PREF = cfg["W"], cfg["H"], cfg["pref"]
@@ -152,18 +158,18 @@ def img01():
     bg.convert("RGB").save(OUT + PREF + "-01-accroche.png")
 
 
-def img06():
+def img07():
     """Image de fin : les arguments de confiance, sur la seconde couleur."""
     bg = fond(top=VERT_F, bot=VERT_C, halo=False)
     bg = titre(bg, ["Vos données", "restent chez vous"],
-               ["L'historique ne quitte jamais l'iPhone.",
-                "Aucun compte, aucun serveur, aucune publicité."],
+               ["L'historique ne quitte jamais l'appareil.",
+                "Aucun serveur, aucune publicité ajoutée."],
                subcol=(214, 240, 228))
     fp = F("Inter-SemiBold.otf", 44); fq = F("Inter-Regular.otf", 32)
-    items = [("Rien n'est envoyé à YouTube", "Ce que vous regardez ne remonte nulle part"),
-             ("Aucun compte à créer", "Votre compte Google, en lecture seule"),
-             ("Aucune publicité, aucun traceur", "L'application ne gagne rien sur vous"),
-             ("Tout s'efface d'un geste", "Se déconnecter supprime tout de l'appareil")]
+    items = [("Un historique local", "Ce que vous avez vu reste sur l'appareil"),
+             ("Aucun compte à créer", "Google est facultatif, en lecture seule"),
+             ("Ni pub ajoutée, ni traceur", "L'application ne gagne rien sur vous"),
+             ("Tout s'efface d'un geste", "« Tout effacer » remet l'application à zéro")]
     y = R(cfg["iy"])
     for t, s in items:
         cw, ch = R(880), R(176); x = (W - cw) // 2
@@ -181,76 +187,55 @@ def img06():
         bg.alpha_composite(card, (x, y)); y += R(cfg["istep"])
     centre(ImageDraw.Draw(bg), "dahu-concept.fr",
            F("InterDisplay-Bold.otf", 46), y + R(60), (255, 255, 255))
-    bg.convert("RGB").save(OUT + PREF + "-06-confiance.png")
+    bg.convert("RGB").save(OUT + PREF + "-07-confiance.png")
 
 
 # --- captures de l'appareil -------------------------------------------------
-# iPhone SE : 750x1334. On retire les 44 premiers pixels, soit exactement la
-# barre d'etat (20 points) : operateur, heure et batterie n'ont rien a faire
-# dans une capture de magasin.
-HAUT = 44          # hauteur exacte de la barre d'etat sur iPhone SE
-PITCH = 193        # hauteur d'une vignette, mesuree sur la capture
-FOND_ENTETE = (14, 14, 16)
+
+def brute(nom):
+    return Image.open(SRC + nom + ".png").convert("RGB")
 
 
-def capture(fichier, haut=HAUT):
-    """Capture nettoyee : barre d'etat retiree, bouton du client de developpement
-    efface. Ce bouton flottant n'existe pas dans l'application publiee."""
-    im = Image.open(SRC + fichier).convert("RGB")
-    if haut <= HAUT:
-        ImageDraw.Draw(im).rectangle([0, 38, 142, 150], fill=FOND_ENTETE)
-    return im.crop((0, haut, 750, 1334))
+def telephone(im):
+    """Capture sans barre d'état, dans son cadre. Même échelle d'une image à l'autre, réglée
+    pour que la barre d'onglets se voie : l'écran s'arrête au bas de l'image."""
+    im = im.crop((0, cfg["haut"], im.width, im.height))
+    larg = int((H - R(cfg["py"]) - R(12)) * im.width / im.height)
+    return cadre(im, larg), larg
 
 
-def largeur_ecran(haut=HAUT):
-    """Largeur de la capture dans le cadre. Constante d'une image a l'autre : un
-    telephone qui change de largeur au fil du carrousel se voit immediatement."""
-    return int((cfg["hcadre"] - 2 * R(12)) * 750 / (1334 - HAUT))
-
-
-def position(fh):
-    """Le telephone doit toujours deborder par le bas. Une capture plus courte est
-    donc descendue, jamais agrandie ni centree."""
-    return max(R(cfg["py"]), H + R(60) - fh)
-
-
-def simple(nom, fichier, lignes, subs, haut=HAUT):
+def simple(nom, fichier, lignes, subs):
     bg = titre(fond(), lignes, subs)
-    f = cadre(capture(fichier, haut), largeur_ecran())
-    bg = poser(bg, f, (W - f.width) // 2, position(f.height))
+    f, _ = telephone(brute(fichier))
+    bg = poser(bg, f, (W - f.width) // 2, R(cfg["py"]))
     bg.convert("RGB").save(OUT + PREF + nom)
 
 
 def img02():
-    """Ecran principal, avec un bloc extrait, agrandi et deborde du telephone.
-    Son emplacement d'origine est masque pour ne pas montrer deux fois la meme
-    vignette."""
+    """Écran principal, avec une vignette extraite, agrandie et débordant du téléphone. Son
+    emplacement d'origine est masqué pour ne pas la montrer deux fois."""
     bg = titre(fond(), ["Vos chaînes, dans l'ordre"],
                ["Du plus récent au plus ancien.", "Ce qui est vu disparaît du flux."])
-    C = (12, 706, 738, 899)          # la vignette « Sphère de Dyson »
-    base = Image.open(SRC + "IMG_9462.PNG").convert("RGB")
-    src = base.crop(C)
-    trou = base.copy()
-    dt = ImageDraw.Draw(trou)
+    base = brute("flux")
+    haut, bas = cfg["carte"]
+    src = base.crop((0, haut, base.width, bas))
     # Le fond d'une vignette, pas du blanc : l'application est en thème sombre.
-    dt.rectangle([0, C[1], 750, C[3]], fill=(23, 23, 27))
-    dt.rectangle([0, 38, 142, 150], fill=FOND_ENTETE)
-    piw = largeur_ecran()
-    f = cadre(trou.crop((0, HAUT, 750, 1334)), piw)
-    py = position(f.height)
+    ImageDraw.Draw(base).rectangle([0, haut, base.width, bas], fill=(23, 23, 27))
+    f, larg = telephone(base)
+    py = R(cfg["py"])
     bg = poser(bg, f, (W - f.width) // 2, py)
 
     # Plus large que le téléphone : c'est ce débordement qui fait l'effet de survol.
-    cw = f.width + R(26)
+    cw = min(f.width + R(40), W - R(40))
     src = src.resize((cw, int(src.height * cw / src.width)), Image.LANCZOS)
     card = arrondi(src.convert("RGBA"), R(26))
     ring = Image.new("RGBA", (cw + R(16), card.height + R(16)), (0, 0, 0, 0))
     ImageDraw.Draw(ring).rounded_rectangle([0, 0, ring.width - 1, ring.height - 1],
                                            R(34), fill=(255, 255, 255, 255))
     ring.paste(card, (R(8), R(8)), card)
-    # Aligne la carte flottante sur le trou laisse dans l'ecran.
-    trou_y = py + R(12) + int((C[1] - HAUT) * piw / 750)
-    x, y = (W - ring.width) // 2, trou_y - R(44)
+    # Centrée sur l'emplacement laissé dans l'écran.
+    milieu = py + R(12) + int(((haut + bas) / 2 - cfg["haut"]) * larg / base.width)
+    x, y = (W - ring.width) // 2, milieu - ring.height // 2
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sh).rounded_rectangle([x, y + R(34), x + ring.width, y + ring.height + R(34)],
                                          R(38), fill=(0, 0, 0, 200))
@@ -259,15 +244,36 @@ def img02():
     bg.convert("RGB").save(OUT + PREF + "-02-flux.png")
 
 
+def bandeau():
+    """Bandeau 1024 x 500 du Play Store : seul le texte change, le fond et le glyphe restent."""
+    chemin = OUT + "play-bandeau-1024x500.png"
+    im = Image.open(chemin).convert("RGB")
+    d = ImageDraw.Draw(im)
+    # Fond reconstitué sous l'ancien texte, ligne par ligne, entre ses deux bords intacts.
+    g, dr = 394, 890
+    for y in range(256, 362):
+        c0, c1 = im.getpixel((g, y)), im.getpixel((dr, y))
+        for x in range(g + 1, dr):
+            t = (x - g) / (dr - g)
+            im.putpixel((x, y), tuple(round(a + (b - a) * t) for a, b in zip(c0, c1)))
+    f = ImageFont.truetype(I + "Inter-Medium.otf", 34)
+    d.text((404, 268), "Vos abonnements vidéo,", font=f, fill=(226, 206, 203))
+    d.text((404, 312), "par ordre de parution.", font=f, fill=(226, 206, 203))
+    im.save(chemin)
+
+
 if __name__ == "__main__":
     img01()
     img02()
-    # Le haut de cette capture porte l'habillage de YouTube : on le rogne.
-    simple("-03-shorts.png", "IMG_9464.PNG", ["Les Shorts, à part"],
-           ["Ils n'encombrent plus le flux.", "Ils restent à un onglet."], haut=150)
-    simple("-04-a-regarder.png", "IMG_9465.PNG", ["Gardé pour plus tard"],
+    simple("-03-plateformes.png", "ajouter", ["Toutes vos plateformes"],
+           ["YouTube, Dailymotion, Vimeo et PeerTube", "arrivent dans une seule liste."])
+    simple("-04-shorts.png", "shorts", ["Les Shorts, à part"],
+           ["Ils n'encombrent plus le flux.", "Ils restent à un onglet."])
+    simple("-05-a-regarder.png", "aregarder", ["Gardé pour plus tard"],
            ["Glissez une vignette vers la droite,", "elle vous attend ici."])
-    simple("-05-abonnements.png", "IMG_9463.PNG", ["Toutes vos chaînes"],
-           ["Trois lettres suffisent à retrouver", "celle que vous cherchez."])
-    img06()
+    simple("-06-abonnements.png", "chaines", ["Toutes vos chaînes"],
+           ["Cherchez-en une, ou masquez-la", "d'un toucher sur l'œil."])
+    img07()
+    if sys.argv[1] == "play":
+        bandeau()
     print("ok", PREF)

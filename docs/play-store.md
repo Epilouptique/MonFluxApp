@@ -145,16 +145,18 @@ serait plus propre le jour où ce projet-là bougera.
 ### Visuels
 
 Rangés dans `docs/play-store/` (captures App Store dans `docs/app-store/`), générés par
-`tools/generateur-captures.py`. Les captures brutes, qui montrent des abonnements
-personnels, sont dans `docs/app-store/sources/`, exclu du dépôt. Les AAB archivés sont
+`tools/generateur-captures.py`. Refaits le 24/12/2026 pour la 1.1, à partir de captures
+brutes rangées dans `docs/captures-store/`, exclu du dépôt. Elles ne montrent que des chaînes
+publiques, posées par `tools/captures/base.py` : sur l'émulateur Android, écran réglé en
+1080 × 1920 ; pour l'iPhone, sur simulateur par le workflow « Captures iPhone ». Les AAB archivés sont
 dans `builds/`, exclu aussi :
 
 | Fichier | Format | Usage |
 | --- | --- | --- |
 | `play-icone-512.png` | 512×512, sans transparence | icône de la fiche |
 | `play-bandeau-1024x500.png` | 1024×500 | bandeau de la fiche |
-| `monflux-play-01` à `06` | 1080×1920 | captures téléphone |
-| `monflux-ios-01` à `06` | 1290×2796 | captures App Store |
+| `monflux-play-01` à `07` | 1080×1920 | captures téléphone |
+| `monflux-ios-01` à `07` | 1206×2622 | captures App Store |
 
 ## Fiche Play Console
 
@@ -177,7 +179,7 @@ Google, n'a plus d'usage.
 | Politique de confidentialité | https://dahu-concept.fr/references/mon-flux/confidentialite/ |
 | Icône | `play-icone-512.png` |
 | Bandeau | `play-bandeau-1024x500.png` |
-| Captures téléphone | `monflux-play-01` à `06`, 1080×1920 |
+| Captures téléphone | `monflux-play-01` à `07`, 1080×1920 |
 
 ## Sécurité des données — réponses au questionnaire
 
