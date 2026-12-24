@@ -84,9 +84,14 @@ chaîne, qui est alors suivie, ou d'une vidéo, qui va dans « À regarder ».
 | PeerTube | chaîne ou compte, toute instance | oui |
 | Flux RSS avec fichiers vidéo (Odysee, podcasts) | oui | — |
 | TikTok | non, TikTok ne publie pas de liste : le profil s'ouvre à la demande | oui |
+| Flux RSS d'un compte TikTok, collé par l'utilisateur (expérimental) | oui, dans « Les Shorts » | — |
 
 Le compte Google est facultatif. Les vidéos Dailymotion s'ouvrent sur Dailymotion, dont le
 lecteur intégré est réservé à une offre payante ; les autres se lisent dans l'application.
+
+Un flux TikTok vient toujours d'un service extérieur choisi par l'utilisateur : l'application
+n'en propose ni n'en fabrique l'adresse, et ne garantit ni sa fraîcheur ni son contenu. Les
+vidéos se lisent dans le lecteur officiel de TikTok.
 
 ## Écrans
 

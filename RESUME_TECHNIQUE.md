@@ -49,27 +49,33 @@ sans compte, sans lire le contenu de ses pages. Vérifié service par service le
   L'intégration « Creator Profile » montre les dernières vidéos d'un compte, mais ne les
   donne pas ; lire son contenu serait de l'extraction. D'où l'écran de profil séparé.
 
-### Flux TikTok relayés par un service tiers : essai du 24/12/2026
+### Flux TikTok collés par l'utilisateur (expérimental, 24/12/2026)
 
-Des ponts (rss.app, RSSHub, Open RSS) lisent les profils publics et en font un flux RSS.
-Leurs entrées portent un lien, une image et un texte, jamais de fichier vidéo joint :
-l'application publiée les refuse (« aucune vidéo lisible »). Le prototype de cette branche
-reconnaît le lien et ouvre la vidéo dans le lecteur officiel (`analyserFluxVideo`).
+Des services (Open RSS, RSSHub, rss.app) lisent les profils publics et en font un flux RSS.
+Leurs entrées portent un lien, une image et un texte, jamais de fichier vidéo joint.
+`analyserFluxVideo` reconnaît le lien et ouvre la vidéo dans le lecteur officiel.
 
-Vu sur émulateur Android avec un flux Open RSS : titres, dates (tirées de l'identifiant, celles
-du pont étant fausses), lecture et retour à la liste fonctionnent. Restent :
+**Décision de Hugo : fonction gratuite, et c'est l'utilisateur qui colle l'adresse.**
+L'application ne la fabrique jamais à partir d'un pseudo, et ne cite aucun service. Raison :
+Open RSS interdit l'usage commercial et la redistribution dans des applications ; lire un flux
+que l'utilisateur apporte est l'usage normal d'un lecteur RSS. Ne pas revenir dessus sans
+accord écrit du service.
 
-- **Images périmées** : leurs adresses sont signées et expirent. 7 sur 10 répondaient 403.
-- **Relevés irréguliers** : Open RSS rend 0, 3 ou 10 vidéos selon le compte. L'instance RSSHub
-  essayée a répondu 429 après une quinzaine de requêtes, avec environ 48 minutes d'attente.
-  L'aperçu de rss.app n'a rien trouvé pour 2 comptes sur 3 (@mrbeast, @tiktok).
-- **Page de la chaîne vide** : les vidéos, classées en Shorts, n'apparaissent que dans cet onglet.
-- **Droits** : TikTok interdit l'extraction automatisée non approuvée par écrit ; Open RSS
-  interdit l'usage commercial et la redistribution ; rss.app soumet l'usage commercial à son
-  accord ; la règle 5.2.2 de l'App Store exige l'autorisation du service monétisé.
+- **Date** : tirée de l'identifiant de la vidéo, celle du flux étant souvent l'heure du relevé.
+- **Vignettes** : adresses signées, qui expirent en quelques jours (21 bonnes sur 48 à l'essai).
+  `ImageSure` montre l'icône de la plateforme à la place, pour toutes les sources.
+- **Flux vide** : un compte jamais demandé arrive vide avec `<generating>` ; on redemande deux
+  fois, à 5 s d'écart. Sinon un message dit que le flux ne renvoie rien.
+- **Cadence** : l'échéance annoncée (`max-age`, `Retry-After`, plafonnée à 12 h) est gardée dans
+  les réglages (`echeance:<chaîne>`) et respectée même si l'utilisateur tire pour actualiser.
+  Pour openrss.org, requêtes espacées de 1,5 s et application nommée, comme leur guide le demande.
+- **Page de la chaîne** : montre les Shorts, sans quoi elle serait vide.
 
-Avis : faisable mais fragile, à ne pas vendre. Non essayé : iOS, FeedSpot, flux rss.app complet
-(son adresse demande un compte).
+Limites mesurées sur 13 comptes chez Open RSS : 7 à jour, 3 anciens (6 à 37 jours), 3 vides ;
+souvent 3 vidéos par relevé, toutes les 8 à 10 h. TikTok interdit par ailleurs l'extraction
+automatisée non approuvée, et la règle 5.2.2 de l'App Store vise aussi l'affichage gratuit : en
+cas de rejet, retirer la mention dans `app/ajouter.tsx` et la branche `tiktok` de
+`fluxvideo.ts` suffit.
 
 Fragilités à connaître :
 
