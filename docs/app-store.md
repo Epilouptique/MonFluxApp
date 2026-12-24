@@ -223,6 +223,7 @@ CE QUE FAIT L'APPLICATION
 • Récupère aussi vos abonnements Dailymotion, Vimeo et PeerTube, avec votre identifiant
 • Suit n'importe quelle chaîne ou flux RSS vidéo par son lien
 • Garde une vidéo TikTok pour plus tard, et ouvre le profil des comptes que vous aimez
+• Expérimental : lit le flux RSS d'un compte TikTok si vous en avez un, et range ses vidéos avec les Shorts
 • Classe les nouvelles vidéos par date de publication, sans algorithme de recommandation
 • Indique la plateforme de chaque vidéo
 • Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
@@ -240,7 +241,7 @@ L'historique de lecture et la liste « à regarder » sont stockés sur votre ap
 
 CE QU'ELLE NE FAIT PAS
 
-TikTok ne publie pas la liste des nouvelles vidéos d'un compte : elles n'arrivent donc pas dans le flux. Pas de notifications, pas de téléchargement, pas de lecture en arrière-plan, pas de synchronisation entre appareils, pas de commentaires.
+TikTok ne publie pas la liste des nouvelles vidéos d'un compte : l'application ne peut pas les suivre d'elle-même. Avec un flux RSS que vous ajoutez, des vidéos peuvent manquer ou arriver en retard. Pas de notifications, pas de téléchargement, pas de lecture en arrière-plan, pas de synchronisation entre appareils, pas de commentaires.
 
 Mon Flux n'est affilié à aucune des plateformes citées.
 ```
@@ -250,6 +251,7 @@ Nouveautés :
 ```
 Retrouvez aussi vos abonnements Dailymotion, Vimeo et PeerTube, et les flux RSS vidéo : bouton +.
 Gardez une vidéo TikTok pour plus tard.
+Expérimental : ajoutez le flux RSS d'un compte TikTok.
 Le compte Google devient facultatif.
 À la fin d'une vidéo, retour automatique à la liste.
 ```
