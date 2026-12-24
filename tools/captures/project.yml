@@ -1,0 +1,18 @@
+# Projet Xcode de test, généré par XcodeGen sur la machine macOS. Pilote l'application installée.
+name: Captures
+options:
+  deploymentTarget: { iOS: "17.0" }
+targets:
+  Captures:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Captures.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.dahuconcept.monflux.captures
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+schemes:
+  Captures:
+    build: { targets: { Captures: all } }
+    test: { targets: [Captures] }

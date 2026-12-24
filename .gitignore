@@ -58,3 +58,4 @@ coverage/
 *.apk
 builds/
 docs/app-store/sources/
+docs/captures-store/

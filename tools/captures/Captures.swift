@@ -1,0 +1,46 @@
+// Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
+// Captures de magasin sur simulateur, et ce que VoiceOver lit de chaque écran.
+import XCTest
+
+final class Captures: XCTestCase {
+  let app = XCUIApplication(bundleIdentifier: "fr.dahuconcept.monflux")
+
+  func noter(_ nom: String) {
+    sleep(4)
+    let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    image.name = nom
+    image.lifetime = .keepAlways
+    add(image)
+    var texte = ""
+    try? app.performAccessibilityAudit { p in
+      texte += "AUDIT \(p.compactDescription) | \(p.element?.label ?? "?") | \(p.element?.frame ?? .zero)\n"
+      return true
+    }
+    let arbre = XCTAttachment(string: texte + app.debugDescription)
+    arbre.name = nom + "-arbre"
+    arbre.lifetime = .keepAlways
+    add(arbre)
+  }
+
+  func toucher(_ libelle: String) {
+    let p = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", libelle, libelle + ",")
+    let tous = app.descendants(matching: .any).matching(p)
+    _ = tous.firstMatch.waitForExistence(timeout: 10)
+    if let e = tous.allElementsBoundByIndex.last(where: { $0.isHittable }) { e.tap() } else { XCTFail("Introuvable : \(libelle)") }
+  }
+
+  func testCaptures() {
+    continueAfterFailure = true
+    app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+    app.launch()
+    sleep(15)
+    noter("flux")
+    toucher("Les Shorts"); noter("shorts")
+    toucher("À regarder"); noter("aregarder")
+    toucher("Mes abonnements"); noter("chaines")
+    toucher("Ajouter un compte"); noter("ajouter")
+    toucher("Fermer")
+    toucher("Mon Flux")
+    toucher("Réglages"); noter("reglages")
+  }
+}

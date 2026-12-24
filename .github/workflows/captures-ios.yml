@@ -1,0 +1,52 @@
+# Captures de magasin sur simulateur iPhone. N'envoie rien à Apple, n'utilise aucun secret.
+# Se lance à la main, ou quand les outils de capture changent.
+name: Captures iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/captures-ios.yml', 'tools/captures/**']
+permissions:
+  contents: read
+concurrency:
+  group: captures-ios
+  cancel-in-progress: true
+jobs:
+  captures:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Compiler pour le simulateur, sans signature
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$(basename "$WS" .xcworkspace)" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- build | tail -n 100
+      - name: Capturer
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          # iPhone 17 et 17 Pro : 1206 x 2622, le format attendu par App Store Connect.
+          U=$(xcrun simctl list devices available -j | python3 -c 'import json,re,sys; d=[x for v in json.load(sys.stdin)["devices"].values() for x in v if re.fullmatch("iPhone 17( Pro)?",x["name"])]; print(d[-1]["udid"])')
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
+          xcrun simctl ui "$U" appearance dark
+          xcrun simctl status_bar "$U" override --time 09:41 --batteryState charged --batteryLevel 100 --wifiBars 3
+          xcrun simctl install "$U" "$APP"
+          DOSSIER="$(xcrun simctl get_app_container "$U" fr.dahuconcept.monflux data)/Documents/SQLite"
+          mkdir -p "$DOSSIER" && python3 tools/captures/base.py "$DOSSIER/monflux.db"
+          (cd tools/captures && xcodegen generate)
+          xcodebuild test -project tools/captures/Captures.xcodeproj -scheme Captures -destination "id=$U" \
+            -resultBundlePath captures.xcresult CODE_SIGN_IDENTITY=- | tail -n 60 || true
+          xcrun xcresulttool export attachments --path captures.xcresult --output-path sortie
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: sortie
+          retention-days: 7
