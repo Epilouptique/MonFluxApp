@@ -23,7 +23,7 @@ FMT = {
     "play": dict(W=1080, H=1920, pref="monflux-play", py=360,
                  hy=520, hstep=196, iy=600, istep=258, haut=100, carte=(521, 773)),
     "ios":  dict(W=1206, H=2622, pref="monflux-ios",  py=430,
-                 hy=660, hstep=272, iy=800, istep=346, haut=180, carte=(0, 0)),
+                 hy=660, hstep=272, iy=800, istep=346, haut=180, carte=(591, 879)),
 }
 cfg = FMT[sys.argv[1]]
 W, H, PREF = cfg["W"], cfg["H"], cfg["pref"]

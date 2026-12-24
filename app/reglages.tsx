@@ -57,6 +57,7 @@ export default function Reglages() {
 
       <BoutonAjout />
       <Pressable
+        style={s.effacer}
         accessibilityRole="button"
         onPress={() =>
           Alert.alert(
@@ -112,6 +113,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   boutonTexte: { color: T.texte, fontSize: 15, fontWeight: '600' },
+  // Zone de toucher de 44 points, sans déplacer le texte.
+  effacer: { paddingVertical: 14, marginVertical: -14 },
   lien: { color: T.texteFaible, fontSize: 13, textAlign: 'center' },
   erreur: { color: T.accent, fontSize: 12, textAlign: 'center' },
   pied: { marginTop: 10, gap: 3 },

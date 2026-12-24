@@ -157,7 +157,9 @@ Outils communs dans `src/accessibilite.tsx`. Règles à tenir pour tout nouvel �
 - Fenêtres modales : bouton « Fermer » sur iOS, qui n'en propose aucun.
 
 Essayé avec TalkBack sur émulateur (parcours, actions, liaison d'un compte, lecture Vimeo).
-VoiceOver reste à essayer sur iPhone. À l'intérieur des lecteurs intégrés, l'accessibilité
+Sur simulateur iPhone, l'audit
+d'accessibilité d'Apple et les libellés lus par VoiceOver sont relevés par le workflow
+« Captures iPhone ». VoiceOver reste à essayer à l'oreille sur un vrai iPhone. À l'intérieur des lecteurs intégrés, l'accessibilité
 dépend de chaque plateforme.
 
 ## Détection des Shorts — mesurée, pas devinée

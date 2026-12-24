@@ -174,7 +174,7 @@ const s = StyleSheet.create({
     borderRadius: T.rayon,
     backgroundColor: T.fondCarte,
   },
-  champ: { flex: 1, color: T.texte, fontSize: 15, padding: 0 },
+  champ: { flex: 1, alignSelf: 'stretch', color: T.texte, fontSize: 15, padding: 0 },
   ligne: {
     flexDirection: 'row',
     alignItems: 'center',
