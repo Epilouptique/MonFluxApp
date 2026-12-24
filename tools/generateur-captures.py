@@ -6,7 +6,8 @@ l'identité de Mon Flux : fond sombre, accent corail, glyphe à trois barres.
 
 Captures brutes : docs/captures-store/, hors dépôt, préfixées android- et ios-, prises avec
 les données de tools/captures/base.py. Police Inter : dossier donné par INTER (paquet npm
-inter-ui converti en otf, ou fonts-inter sous Debian).
+inter-ui converti en otf, ou fonts-inter sous Debian). Sur ce poste : docs/captures-store/polices,
+à garder pour que les visuels refaits un par un restent identiques aux autres.
 """
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys, os
