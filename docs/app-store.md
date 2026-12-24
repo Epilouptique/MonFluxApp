@@ -274,8 +274,8 @@ affiche la page publique de la vidéo, sans la modifier.
 
 Avant l'envoi :
 
-1. nouvelle version de `docs/confidentialite.html` en ligne sur le site : à refaire, le
-   fichier a changé depuis la mise en ligne du 24/12/2026 (Dailymotion, nouvelles sources) ;
+1. `docs/confidentialite.html` en ligne sur le site : fait le 24/12/2026 au soir, avec
+   Dailymotion et les nouvelles sources ; à refaire si le fichier change ;
 2. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.
 3. classification par âge, revue le 24/12/2026 à cause des publicités de paris sportifs de la
    page Dailymotion : garder **oui** à la publicité et à l'accès web sans restriction, et
