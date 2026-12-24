@@ -6,13 +6,16 @@
 // préfixe suivi de deux-points, caractère impossible dans un identifiant YouTube. Aucune
 // collision n'est donc possible, et aucun état de lecture existant n'est à convertir.
 
-export type Plateforme = 'youtube' | 'dailymotion' | 'vimeo' | 'peertube' | 'tiktok' | 'rss';
+export type Plateforme = 'youtube' | 'dailymotion' | 'vimeo' | 'peertube' | 'mastodon' | 'bluesky' | 'archive' | 'tiktok' | 'rss';
 
 export const NOMS: Record<Plateforme, string> = {
   youtube: 'YouTube',
   dailymotion: 'Dailymotion',
   vimeo: 'Vimeo',
   peertube: 'PeerTube',
+  mastodon: 'Mastodon',
+  bluesky: 'Bluesky',
+  archive: 'Internet Archive',
   tiktok: 'TikTok',
   rss: 'Flux RSS',
 };
@@ -23,6 +26,9 @@ export const ICONES = {
   dailymotion: 'play-circle-outline',
   vimeo: 'logo-vimeo',
   peertube: 'play-circle-outline',
+  mastodon: 'logo-mastodon',
+  bluesky: 'cloud-outline',
+  archive: 'library-outline',
   tiktok: 'logo-tiktok',
   rss: 'logo-rss',
 } as const satisfies Record<Plateforme, string>;

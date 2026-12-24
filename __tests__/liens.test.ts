@@ -7,6 +7,9 @@ const resume = (texte: string) => {
   if (!l) return null;
   if (l.type === 'chaine' || l.type === 'video') return `${l.type} ${l.plateforme} ${l.ref}`;
   if (l.type === 'peertube') return `peertube ${l.hote} ${l.genre} ${l.ref}`;
+  if (l.type === 'mastodon') return `mastodon ${l.hote} ${l.ref} ${l.statut}`;
+  if (l.type === 'bluesky') return `bluesky ${l.ref} ${l.rkey}`;
+  if (l.type === 'archive') return `archive ${l.ref}`;
   return l.type === 'refus' ? 'refus' : `${l.type} ${l.url}`;
 };
 
@@ -30,6 +33,14 @@ describe('analyserLien', () => {
     ['https://framatube.org/a/framasoft', 'peertube framatube.org a framasoft'],
     ['https://framatube.org/w/9dRFC6Ya11NCVeYKn8ZhiD', 'peertube framatube.org w 9dRFC6Ya11NCVeYKn8ZhiD'],
     ['https://odysee.com/@veritasium:f', 'page https://odysee.com/$/rss/@veritasium:f'],
+    ['https://mastodon.social/@Mastodon', 'mastodon mastodon.social Mastodon null'],
+    ['https://piaille.fr/@nom@ailleurs.org/117746010667745733', 'mastodon piaille.fr nom@ailleurs.org 117746010667745733'],
+    ['https://site.fr/@nom/un-article', 'page https://site.fr/@nom/un-article'],
+    ['https://bsky.app/profile/bsky.app', 'bluesky bsky.app null'],
+    ['https://bsky.app/profile/did:plc:abc/post/3n4pwhcnzok2b', 'bluesky did:plc:abc 3n4pwhcnzok2b'],
+    ['https://archive.org/details/prelinger', 'archive prelinger'],
+    ['https://archive.org/details/Un_Film.1950?tab=about', 'archive Un_Film.1950'],
+    ['https://archive.org/services/collection-rss.php?collection=x', 'page https://archive.org/services/collection-rss.php?collection=x'],
     ['http://exemple.fr/flux.xml?a=1', 'page https://exemple.fr/flux.xml?a=1'],
     ['Regarde ça https://dai.ly/xc7o292 !', 'video dailymotion xc7o292'],
   ])('%s', (texte, attendu) => expect(resume(texte)).toBe(attendu));
@@ -41,6 +52,8 @@ describe('analyserLien', () => {
     'https://www.instagram.com/x/',
     'https://www.dailymotion.com/',
     'https://vimeo.com/',
+    'https://bsky.app/',
+    'https://archive.org/details/@nom',
   ])('refuse %s avec une explication', (texte) => expect(resume(texte)).toBe('refus'));
 
   it('garde la clé d’une vidéo Vimeo non répertoriée', () => {

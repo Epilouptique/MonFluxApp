@@ -1,8 +1,8 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 // Réponses réduites aux champs utiles, relevées sur les vrais services le 23/12/2026.
 
-import { analyserFluxVideo, decoder, dureeItunes, fluxAnnonce } from '../src/fluxvideo';
-import { chercher, dateTiktok, echeanceFlux } from '../src/sources';
+import { analyserFluxVideo, decoder, dureeItunes, fluxAnnonce, titreMessage } from '../src/fluxvideo';
+import { chercher, dateTiktok, echeanceFlux, lienDepuisNom, releverChaine } from '../src/sources';
 
 const VIMEO = `<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
 <title>Vimeo / Vimeo’s videos</title>
@@ -66,6 +66,19 @@ describe('flux RSS vidéo', () => {
     expect(v[0].id).toMatch(/^rss:[0-9a-z]+$/);
   });
 
+  it('messages sans titre : leurs premiers mots, et les MP4 d’Internet Archive', () => {
+    const f = analyserFluxVideo(
+      `<rss><channel><title>T</title><item><guid>1</guid><description>&lt;p&gt;Bonjour &lt;a href="x"&gt;à tous&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Suite&lt;/p&gt;</description>
+<enclosure url="https://archive.org/download/a/format=h.264" type="video/h264"/></item></channel></rss>`,
+      'rss',
+    );
+    expect(f?.videos[0]).toMatchObject({ titre: 'Bonjour à tous', lecture: 'https://archive.org/download/a/format=h.264' });
+    expect(titreMessage('<p></p><p>L&#39;été<br>deux</p>')).toBe("L'été");
+    const long = titreMessage('mot '.repeat(60));
+    expect(long.length).toBeLessThanOrEqual(121);
+    expect(long).toMatch(/mot…$/);
+  });
+
   it('refuse ce qui n’est pas du RSS', () => {
     expect(analyserFluxVideo('<html><body>non</body></html>', 'rss')).toBeNull();
   });
@@ -119,6 +132,120 @@ describe('recherche d’une source', () => {
       lecture: 'https://tube.exemple.org/videos/embed/s',
       miniature: 'https://tube.exemple.org/t.jpg',
     });
+  });
+
+  const statutMd = (id: string, media: object[], plus = {}) => ({
+    id,
+    created_at: '2026-12-07T16:38:59.729Z',
+    url: `https://m.org/@Nom/${id}`,
+    content: '<p>Un message</p>',
+    account: { id: '7', acct: 'Nom', display_name: '' },
+    media_attachments: media,
+    ...plus,
+  });
+  const mediaMd = (type: string) => ({
+    type,
+    url: 'https://f.m.org/a.mp4',
+    preview_url: 'https://f.m.org/a.png',
+    meta: { original: { width: 1080, height: 1920, duration: 41.6 } },
+  });
+
+  it('Mastodon : les vidéos d’un compte, sans GIF ni image, aperçu sensible masqué', async () => {
+    reponses.set('/accounts/lookup?acct=Nom', { id: '7', acct: 'Nom', display_name: '' });
+    reponses.set('/accounts/7/statuses?', [
+      statutMd('1', [mediaMd('image')]),
+      statutMd('2', [mediaMd('gifv')]),
+      statutMd('3', [mediaMd('video')]),
+      statutMd('4', [mediaMd('video')], { sensitive: true, spoiler_text: 'Attention' }),
+    ]);
+    const t = await chercher(lienDepuisNom('mastodon', '@Nom@m.org'));
+    expect(t.chaine).toMatchObject({ id: 'md:m.org:nom', titre: '@Nom', plateforme: 'mastodon' });
+    expect(t.videos).toHaveLength(2);
+    expect(t.videos[0]).toMatchObject({
+      id: 'md:m.org:3', titre: 'Un message', dureeS: 42, estShort: 1,
+      lecture: 'https://f.m.org/a.mp4', miniature: 'https://f.m.org/a.png',
+    });
+    expect(t.videos[1]).toMatchObject({ titre: 'Attention', miniature: null });
+    expect(await releverChaine(t.chaine)).toHaveLength(2);
+
+    reponses.set('/statuses/3', statutMd('3', [mediaMd('video')]));
+    expect((await chercher('https://m.org/@Nom/3')).video?.id).toBe('md:m.org:3');
+    reponses.set('/statuses/1', statutMd('1', [mediaMd('image')]));
+    await expect(chercher('https://m.org/@Nom/1')).rejects.toThrow('pas de vidéo');
+  });
+
+  it('« /@nom » ailleurs que sur Mastodon : on cherche un flux', async () => {
+    reponses.set('blog.fr/@nom', ODYSEE);
+    expect((await chercher('https://blog.fr/@nom')).chaine.plateforme).toBe('rss');
+  });
+
+  it('Bluesky : les vidéos d’un compte, sans ses reprises ; comptes réservés respectés', async () => {
+    const auteur = { did: 'did:plc:a', handle: 'nom.bsky.social', displayName: 'Nom', labels: [] };
+    const vue = { playlist: 'https://video.bsky.app/a.m3u8', thumbnail: 'https://video.bsky.app/a.jpg', aspectRatio: { width: 1080, height: 1620 } };
+    const post = (rkey: string, embed: object, plus = {}) => ({
+      uri: `at://did:plc:a/app.bsky.feed.post/${rkey}`,
+      author: auteur,
+      record: { text: 'Salut\nsuite', createdAt: '2026-12-15T17:01:04.314Z' },
+      embed,
+      ...plus,
+    });
+    reponses.set('getProfile?actor=nom.bsky.social', auteur);
+    reponses.set('getAuthorFeed', {
+      feed: [
+        { post: post('r1', vue) },
+        { post: post('r2', { media: vue }, { labels: [{ val: 'nudity' }] }) },
+        { post: post('r3', vue), reason: {} },
+        { post: { ...post('r4', vue), author: { ...auteur, did: 'did:plc:b' } } },
+      ],
+    });
+    const t = await chercher(lienDepuisNom('bluesky', '@nom'));
+    expect(t.chaine).toMatchObject({ id: 'bs:did:plc:a', titre: 'Nom', adresse: 'did:plc:a' });
+    expect(t.videos.map((v) => v.id)).toEqual(['bs:did:plc:a:r1', 'bs:did:plc:a:r2']);
+    expect(t.videos[0]).toMatchObject({ titre: 'Salut', lecture: vue.playlist, miniature: vue.thumbnail });
+    expect(t.videos[1].miniature).toBeNull();
+
+    reponses.set('getPosts?uris=', { posts: [post('r1', vue)] });
+    expect((await chercher('https://bsky.app/profile/nom.bsky.social/post/r1')).video?.id).toBe('bs:did:plc:a:r1');
+
+    reponses.set('getProfile?actor=cache.fr', { ...auteur, labels: [{ val: '!no-unauthenticated' }] });
+    await expect(chercher('https://bsky.app/profile/cache.fr')).rejects.toThrow('membres connectés');
+  });
+
+  it('Internet Archive : une collection, un film, une page sans vidéo', async () => {
+    reponses.set('/metadata/fonds', { metadata: { title: 'Fonds', mediatype: 'collection' } });
+    reponses.set('advancedsearch.php', {
+      response: { docs: [{ identifier: 'film_1', title: ['Film'], publicdate: '2026-12-17T00:08:33Z' }] },
+    });
+    const t = await chercher(lienDepuisNom('archive', 'fonds'));
+    expect(t.chaine).toMatchObject({ id: 'ia:fonds', titre: 'Fonds', adresse: 'fonds' });
+    expect(t.videos[0]).toMatchObject({
+      id: 'ia:film_1', titre: 'Film', publieLe: Date.UTC(2026, 11, 17, 0, 8, 33), estShort: 0,
+      lecture: 'https://archive.org/download/film_1/format=h.264',
+    });
+
+    reponses.set('/metadata/film_1', {
+      metadata: { title: 'Film', mediatype: 'movies', creator: 'Auteur', publicdate: '2026-12-17 00:08:33' },
+      files: [
+        { name: 'a.mov', format: 'QuickTime', private: 'true' },
+        { name: 'b c.mp4', format: 'h.264', length: '1193.25', width: '640', height: '480' },
+      ],
+    });
+    const f = await chercher('https://archive.org/details/film_1');
+    expect(f.chaine.titre).toBe('Auteur');
+    expect(f.video).toMatchObject({
+      publieLe: Date.UTC(2026, 11, 17, 0, 8, 33), dureeS: 1193,
+      lecture: 'https://archive.org/download/film_1/b%20c.mp4',
+    });
+
+    reponses.set('/metadata/livre', { metadata: { mediatype: 'texts' } });
+    await expect(chercher('https://archive.org/details/livre')).rejects.toThrow('aucune vidéo lisible');
+    reponses.set('/metadata/rien', {});
+    await expect(chercher('https://archive.org/details/rien')).rejects.toThrow('Rien à ce nom');
+  });
+
+  it('un nom Mastodon sans instance est refusé avec une explication', () => {
+    expect(() => lienDepuisNom('mastodon', 'nom')).toThrow('adresse complète');
+    expect(lienDepuisNom('tiktok', '@nom')).toBe('https://www.tiktok.com/@nom');
   });
 
   it('TikTok : une vidéo seule, datée par son identifiant', async () => {

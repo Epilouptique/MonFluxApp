@@ -3,7 +3,7 @@
 // WebView système sur Android. Il garde ses fonctions (commandes, liens, publicités) ;
 // nous n'en retirons rien, nous écoutons ses changements d'état pour marquer la vidéo
 // comme vue, puis revenir à la liste quand elle est terminée. Les pages elles-mêmes
-// sont dans src/lecteurs.ts.
+// sont dans src/lecteurs.ts. Exception : Dailymotion, dont on affiche la page publique.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -22,12 +22,21 @@ import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { annoncer, Erreur } from '../../src/accessibilite';
 import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
 import { T } from '../../src/theme';
 import { dateParlee, dateRelative } from '../../src/format';
-import { adressePublique, estVerticale, ORIGINE, pageLecteur } from '../../src/lecteurs';
+import {
+  adressePublique,
+  ECOUTE_DU_SITE,
+  estVerticale,
+  ORIGINE,
+  pageDuSite,
+  pageLecteur,
+  resteSurLeSite,
+} from '../../src/lecteurs';
 import { nomPlateforme } from '../../src/plateformes';
 import type { VideoAffichee } from '../../src/types';
 
@@ -50,6 +59,7 @@ export default function Lecteur() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { signalerChangement, revision, lancerDirect } = useEtat();
+  const marges = useSafeAreaInsets();
   const [video, setVideo] = useState<VideoAffichee | null>(null);
   /** Vrai une fois la vidéo cherchée en base : on attend de connaître son format
    *  avant de monter le lecteur, sinon un Short s'afficherait d'abord en paysage. */
@@ -157,6 +167,8 @@ export default function Lecteur() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [identifiant, lancerDirect],
   );
+  /** Dailymotion : sa page occupe l'écran, avec son propre lecteur et son propre titre. */
+  const pageSite = video ? pageDuSite(video) : null;
   const site = video ? nomPlateforme(video.plateforme) : '';
   const ouvrirAilleurs = () => {
     if (video) void Linking.openURL(adressePublique(video));
@@ -166,10 +178,17 @@ export default function Lecteur() {
     <View style={s.page}>
       <Stack.Screen options={{ headerShown: !pleinEcran }} />
       <StatusBar hidden={pleinEcran} />
-      <View style={[s.lecteur, estShort && cadreShort, pleinEcran && cadrePleinEcran]}>
-        {charge && html ? (
+      <View
+        style={
+          pageSite
+            ? s.pageSite
+            : [s.lecteur, estShort && cadreShort, pleinEcran && cadrePleinEcran]
+        }
+      >
+        {charge && (html || pageSite) ? (
           <WebView
-            source={{ html, baseUrl: ORIGINE }}
+            source={pageSite ? { uri: pageSite } : { html: html ?? '', baseUrl: ORIGINE }}
+            injectedJavaScriptBeforeContentLoaded={pageSite ? ECOUTE_DU_SITE : undefined}
             originWhitelist={['https://*']}
             // La WebView ne doit jamais quitter la page du lecteur. Les liens du
             // lecteur (chaîne, « Regarder sur YouTube », recommandations) partent dans
@@ -179,6 +198,7 @@ export default function Lecteur() {
               // iOS soumet aussi les cadres internes (publicités, consentement) : ils
               // font partie du lecteur. Seule la page elle-même doit rester en place.
               if (video?.plateforme !== 'youtube' && requete.isTopFrame === false) return true;
+              if (pageSite && resteSurLeSite(u)) return true;
               if (
                 u.startsWith('about:') ||
                 u.startsWith(ORIGINE) ||
@@ -222,7 +242,7 @@ export default function Lecteur() {
                     setMessage(null);
                     // Sauf avec un lecteur d'écran, à qui il cacherait titre et actions.
                     void AccessibilityInfo.isScreenReaderEnabled().then(
-                      (actif) => !actif && setPleinEcran(true),
+                      (actif) => !actif && !pageSite && setPleinEcran(true),
                     );
                   }
                 }
@@ -249,16 +269,19 @@ export default function Lecteur() {
         {/* Les deux seuls éléments que nous superposons au lecteur. Ils vivent dans
             le cadre, donc ils suivent la rotation du plein écran et restent lisibles.
             Retour en haut à gauche, plein écran en bas à droite : les emplacements
-            attendus, ceux de tous les lecteurs vidéo. */}
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={16}
-          style={[s.commande, s.retour]}
-          accessibilityLabel="Revenir à la liste"
-          accessibilityRole="button"
-        >
-          <Ionicons name="chevron-back" size={28} color="#FFF" />
-        </Pressable>
+            attendus, ceux de tous les lecteurs vidéo. Rien par-dessus la page d'un site :
+            la flèche de l'en-tête suffit. */}
+        {pageSite ? null : (
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={16}
+            style={[s.commande, s.retour]}
+            accessibilityLabel="Revenir à la liste"
+            accessibilityRole="button"
+          >
+            <Ionicons name="chevron-back" size={28} color="#FFF" />
+          </Pressable>
+        )}
         {pleinEcran ? (
           <Pressable
             onPress={quitterPleinEcran}
@@ -291,16 +314,20 @@ export default function Lecteur() {
         </View>
       ) : null}
       {video && !pleinEcran ? (
-        <View style={s.infos}>
-          <Text style={s.titre} accessibilityRole="header">
-            {video.titre}
-          </Text>
-          <Text
-            style={s.meta}
-            accessibilityLabel={`${site}, ${video.chaineTitre}, ${dateParlee(video.publieLe)}`}
-          >
-            {site} · {video.chaineTitre} · {dateRelative(video.publieLe)}
-          </Text>
+        <View style={[s.infos, pageSite != null && { paddingTop: 0, paddingBottom: 12 + marges.bottom }]}>
+          {pageSite ? null : (
+            <>
+              <Text style={s.titre} accessibilityRole="header">
+                {video.titre}
+              </Text>
+              <Text
+                style={s.meta}
+                accessibilityLabel={`${site}, ${video.chaineTitre}, ${dateParlee(video.publieLe)}`}
+              >
+                {site} · {video.chaineTitre} · {dateRelative(video.publieLe)}
+              </Text>
+            </>
+          )}
           <View style={s.actions}>
             <Pressable
               style={s.action}
@@ -362,6 +389,8 @@ export default function Lecteur() {
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: T.fond },
   lecteur: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
+  // Style à part, et non ajouté à « lecteur » : son format 16/9 ne s'annule pas après coup.
+  pageSite: { flex: 1, width: '100%', backgroundColor: '#000' },
   webview: { flex: 1, backgroundColor: '#000' },
   ailleurs: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   ailleursTexte: { color: '#FFF', fontSize: 15, fontWeight: '600' },

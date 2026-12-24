@@ -228,7 +228,7 @@ certain, ce qui est interprétable, et ce qui est corrigeable.
 
 Mise à jour du premier point d'exposition. Le guide demande de ne pas fusionner les
 données de l'API avec d'autres et, si elles sont côte à côte, que la différence soit claire.
-Une liste qui mêle YouTube, Dailymotion et Vimeo rend cette exigence concrète. Réponse :
+Une liste qui mêle YouTube, Dailymotion, Vimeo et d'autres rend cette exigence concrète. Réponse :
 
 - **chaque vignette porte le nom de sa plateforme**, sauf celles de YouTube : les réglages
   précisent que « sans nom » veut dire YouTube, et l'écran de lecture le nomme toujours ;

@@ -21,10 +21,32 @@ import * as comptes from '../src/comptes';
 import * as db from '../src/db';
 import { useEtat } from '../src/etat';
 import { ICONES, NOMS, type Plateforme } from '../src/plateformes';
-import { chercher } from '../src/sources';
+import { chercher, lienDepuisNom } from '../src/sources';
 import { T } from '../src/theme';
 
-const LIGNES: Plateforme[] = ['youtube', 'dailymotion', 'vimeo', 'peertube', 'tiktok', 'rss'];
+const LIGNES: Plateforme[] = [
+  'youtube',
+  'dailymotion',
+  'vimeo',
+  'peertube',
+  'mastodon',
+  'bluesky',
+  'archive',
+  'tiktok',
+  'rss',
+];
+
+/** Plateformes sans compte à lier : on y ajoute une chaîne à la fois, par son nom. */
+const PAR_NOM = ['tiktok', 'mastodon', 'bluesky', 'archive'] as const;
+type ParNom = (typeof PAR_NOM)[number];
+const estParNom = (p: Plateforme | null): p is ParNom => PAR_NOM.some((x) => x === p);
+
+const LIBELLES: Partial<Record<Plateforme, string>> = {
+  mastodon: 'Compte (ex. nom@mastodon.social)',
+  bluesky: 'Compte (ex. nom.bsky.social)',
+  archive: 'Collection (ex. prelinger)',
+  rss: 'https://',
+};
 
 type Cle = 'instance' | 'nom' | 'secret' | 'code';
 const VIDES: Record<Cle, string> = { instance: '', nom: '', secret: '', code: '' };
@@ -101,7 +123,7 @@ export default function Ajouter() {
     else ouvrir(p);
   };
 
-  /** Lien ou compte TikTok : une chaîne est suivie, une vidéo seule va dans « À regarder ». */
+  /** Lien ou nom de compte : une chaîne est suivie, une vidéo seule va dans « À regarder ». */
   const ajouterLien = async (lien: string) => {
     const { chaine, videos, video } = await chercher(lien);
     await db.enregistrerChaines([{ ...chaine, suivie: video ? 0 : 1 }]);
@@ -119,14 +141,14 @@ export default function Ajouter() {
         void actualiser();
       } else if (ouverte === 'rss' || estLien) {
         await ajouterLien(nom);
-      } else if (ouverte === 'tiktok') {
-        await ajouterLien(`https://www.tiktok.com/@${nom.replace(/^@/, '')}`);
+      } else if (estParNom(ouverte)) {
+        await ajouterLien(lienDepuisNom(ouverte, nom));
       } else if (ouverte === 'dailymotion' || ouverte === 'vimeo') {
         await comptes.lier(ouverte, nom);
         // La liaison ne rapporte que les chaînes : leurs vidéos arrivent ensuite.
         void actualiser();
       }
-      if (ouverte) annoncer(estLien || ouverte === 'tiktok' ? 'Ajouté' : `${NOMS[ouverte]} connecté`);
+      if (ouverte) annoncer(estLien || estParNom(ouverte) ? 'Ajouté' : `${NOMS[ouverte]} connecté`);
       setOuverte(null);
       setChamps(VIDES);
       signalerChangement();
@@ -193,8 +215,12 @@ export default function Ajouter() {
                   : null}
                 {champ(
                   'nom',
-                  p === 'rss' ? 'https://' : 'Nom d’utilisateur',
-                  p === 'rss' ? { keyboardType: 'url' } : { textContentType: 'username' },
+                  LIBELLES[p] ?? 'Nom d’utilisateur',
+                  p === 'rss'
+                    ? { keyboardType: 'url' }
+                    : p === 'mastodon'
+                      ? { keyboardType: 'email-address' }
+                      : { textContentType: p === 'archive' ? 'none' : 'username' },
                 )}
                 {p === 'rss' ? (
                   <Text style={s.note}>Flux RSS d’un compte TikTok accepté (expérimental)</Text>
@@ -216,14 +242,14 @@ export default function Ajouter() {
                   disabled={!complet || enCours}
                   onPress={valider}
                   accessibilityRole="button"
-                  accessibilityLabel={p === 'tiktok' || p === 'rss' ? 'Ajouter' : 'Se connecter'}
+                  accessibilityLabel={estParNom(p) || p === 'rss' ? 'Ajouter' : 'Se connecter'}
                   accessibilityState={{ disabled: !complet || enCours, busy: enCours }}
                 >
                   {enCours ? (
                     <ActivityIndicator color="#FFF" />
                   ) : (
                     <Text style={s.boutonTexte}>
-                      {p === 'tiktok' || p === 'rss' ? 'Ajouter' : 'Se connecter'}
+                      {estParNom(p) || p === 'rss' ? 'Ajouter' : 'Se connecter'}
                     </Text>
                   )}
                 </Pressable>

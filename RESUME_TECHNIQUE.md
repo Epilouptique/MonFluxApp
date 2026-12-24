@@ -33,9 +33,12 @@ sans compte, sans lire le contenu de ses pages. Vérifié service par service le
 
 | Plateforme | Suivre une chaîne | Vidéo seule | Lecteur | Fin de lecture |
 | --- | --- | --- | --- | --- |
-| Dailymotion | API publique `api.dailymotion.com`, sans clé | oui | aucun, ouverture sur Dailymotion | — |
+| Dailymotion | API publique `api.dailymotion.com`, sans clé | oui | page publique de la vidéo | message `video_end` |
 | Vimeo | flux RSS `vimeo.com/<compte>/videos/rss` | oEmbed | `player.js` officiel | `ended` |
 | PeerTube | API REST de l'instance | oui | intégration de l'instance | `playbackStatusChange` |
+| Mastodon | API REST de l'instance, `accounts/<id>/statuses` | oui | balise `<video>` | `ended` |
+| Bluesky | API publique `public.api.bsky.app` | oui | balise `<video>`, HLS | `ended` |
+| Internet Archive | recherche `advancedsearch.php` | oui | balise `<video>` | `ended` |
 | RSS (Odysee, podcasts vidéo) | tout flux avec des fichiers `video/*` | — | balise `<video>` | `ended` |
 | TikTok | **non** : profil officiel affiché à la demande | oEmbed | Embed Player v1 | `onStateChange` 0 |
 
@@ -43,8 +46,11 @@ sans compte, sans lire le contenu de ses pages. Vérifié service par service le
 
 - **Instagram, Facebook, X, Rumble** : ni flux ni API publique pour les vidéos d'autrui.
   Il faudrait extraire leurs pages, ce que leurs conditions interdisent.
-- **Twitch** : son API exige une application enregistrée et une connexion de
-  l'utilisateur. Possible plus tard, par la même voie que YouTube.
+- **Twitch** : connexion de l'utilisateur possible sans code secret, mais son lecteur exige
+  400 × 300 pixels au moins, plus large que beaucoup de téléphones tenus droits.
+- **Arte** : intégration permise avec son code, mais aucun flux trouvé pour suivre les nouveautés.
+- **Telegram, BitChute** : conditions contraires à la lecture de leurs pages. **Nebula** :
+  abonnement, et flux sans fichier vidéo.
 - **TikTok dans le flux** : la Display API ne rend que les vidéos du compte connecté.
   L'intégration « Creator Profile » montre les dernières vidéos d'un compte, mais ne les
   donne pas ; lire son contenu serait de l'extraction. D'où l'écran de profil séparé.
@@ -82,11 +88,22 @@ Fragilités à connaître :
 - **Dailymotion** : les lectures sans clé passent par l'API historique. La v2 n'accepte
   pour l'instant que des clés privées, donc un serveur. Aucune date de fin n'est annoncée
   pour l'ancienne ; à surveiller.
-- **Lecture Dailymotion hors de l'application, choix définitif pour la 1.1 (24/12/2026)** :
-  depuis février 2026, toute intégration sans identifiant de lecteur est rejetée (403). Créer
-  un lecteur ou une clé d'API est réservé à l'offre payante Edge, constaté dans le Studio du
-  compte Dahu-Concept. Toucher la vidéo ouvre donc Dailymotion et la marque comme vue. Même
-  traitement pour une vidéo Vimeo dont l'auteur interdit l'intégration (`seulementAilleurs`).
+- **Lecture Dailymotion par sa page publique (24/12/2026)** : depuis février 2026, toute
+  intégration sans identifiant de lecteur est rejetée (403), et créer un lecteur ou une clé
+  d'API est réservé à l'offre payante Edge. On affiche donc `dailymotion.com/video/<id>` dans la
+  WebView, sans rien y masquer ni bloquer (conditions 6.6 et 6.7). Le lecteur annonce ses états
+  à cette page par `postMessage` ; `ECOUTE_DU_SITE` les écoute pour marquer la vidéo vue et
+  revenir à la liste sur `video_end`, avant l'enchaînement. Ces messages ne sont pas documentés
+  pour cet usage : s'ils changent, seul le retour automatique se perd. Ne pas falsifier
+  l'en-tête `Referer` pour obtenir le lecteur seul : c'est contourner leur restriction.
+  Reste visible : consentement au premier lancement, publicités (dont paris sportifs),
+  suggestions. Une vidéo Vimeo dont l'auteur interdit l'intégration s'ouvre, elle, hors de
+  l'application (`seulementAilleurs`).
+- **Bluesky** : la durée manque dans l'API, donc aucun tri des formats courts. Les comptes
+  marqués `!no-unauthenticated` (visibles des seuls membres) sont refusés. La lecture HLS est
+  native sur iOS et dans la WebView d'Android.
+- **Mastodon** : une instance peut fermer son API publique ; on retombe alors sur le flux RSS du
+  compte. Aperçu masqué si l'auteur a signalé le média comme sensible.
 - **Vimeo** : l'aide en ligne dit les flux RSS abandonnés, alors qu'ils répondent. S'ils
   s'arrêtent, seul l'ajout de vidéos seules survivra.
 
@@ -95,7 +112,7 @@ pur), `sources.ts` (réseau), `lecteurs.ts` (une page HTML par lecteur, toutes r
 mêmes messages), `plateformes.ts` (noms, icônes, préfixes).
 
 **Identifiants** : ceux de YouTube restent nus, les autres sont préfixés (`dm:`, `vm:`,
-`pt:`, `tt:`, `rss:`). Le deux-points est impossible chez YouTube : pas de collision, et
+`pt:`, `tt:`, `md:`, `bs:`, `ia:`, `rss:`). Le deux-points est impossible chez YouTube : pas de collision, et
 aucun état de lecture à convertir. C'est aussi ce qui permet d'effacer l'historique
 YouTube seul à la déconnexion.
 
@@ -546,6 +563,19 @@ Trois pièges trouvés à ces essais :
   lecteur démarre donc avec le son ; là où le système le refuse, il faut toucher lecture.
 - **Profil TikTok inerte** : sa version mobile tente d'ouvrir l'application TikTok. La
   WebView se présente en navigateur de bureau, où chaque vidéo est un vrai lien.
+
+### Dailymotion dans l'app, Mastodon, Bluesky, Internet Archive (24/12/2026)
+
+Essayé sur émulateur Android 17, build release. Dailymotion : page affichée au bon format,
+marquage « vue » dès la lecture, retour à la liste à la fin. Mastodon et Bluesky : ajout par
+nom, lecture, retour à la liste. Internet Archive : ajout et lecture, fin non atteinte (films
+longs, même page de lecture que les deux autres). Rien d'essayé sur iPhone.
+
+- **Dailymotion, page trois fois trop large** : `aspectRatio: undefined` n'annule pas le
+  16/9 posé par un style précédent. Le cadre de la page a donc son propre style.
+- **Bluesky, image brouillée sur l'émulateur** : le même flux est net dans Chrome sur PC, et
+  le décodeur en cause est celui de l'émulateur (`c2.goldfish.h264.decoder`). À confirmer sur
+  un vrai téléphone avant la sortie de la 1.1.
 
 `android/` est ignoré par Git et date de la 1.0 : relancer `npx expo prebuild -p android`
 avant de produire l'AAB de la 1.1, sinon il portera le numéro 1.0.0.

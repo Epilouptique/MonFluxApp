@@ -1,4 +1,4 @@
-Mon Flux affiche les nouvelles vidéos des chaînes que vous suivez, dans l'ordre où elles ont été publiées. YouTube, Dailymotion, Vimeo, PeerTube et flux RSS vidéo, dans une seule liste. Rien d'autre.
+Mon Flux affiche les nouvelles vidéos des chaînes que vous suivez, dans l'ordre où elles ont été publiées. YouTube, Dailymotion, Vimeo, PeerTube, Mastodon, Bluesky, Internet Archive et flux RSS vidéo, dans une seule liste. Rien d'autre.
 
 Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sans fin. Vous voyez ce que vous avez choisi de suivre, du plus récent au plus ancien, et la liste se vide à mesure que vous la consultez.
 
@@ -6,6 +6,7 @@ Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sa
 
 • Récupère vos abonnements YouTube après connexion à votre compte Google, facultative
 • Récupère aussi vos abonnements Dailymotion, Vimeo et PeerTube, avec votre identifiant
+• Suit les vidéos d'un compte Mastodon ou Bluesky, ou d'une collection Internet Archive, par son nom
 • Suit n'importe quelle chaîne ou flux RSS vidéo par son lien
 • Garde une vidéo TikTok pour plus tard, et ouvre le profil des comptes que vous aimez
 • Expérimental : lit le flux RSS d'un compte TikTok si vous en avez un, et range ses vidéos avec les Shorts
@@ -14,7 +15,8 @@ Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sa
 • Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
 • Garde la trace de ce que vous avez déjà regardé
 • Permet de mettre une vidéo de côté pour plus tard
-• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste ; celles de Dailymotion s'ouvrent sur Dailymotion
+• Lit les vidéos sans quitter l'application, dans le lecteur de chaque plateforme, puis revient à la liste
+• Pour Dailymotion, affiche la page de la vidéo, avec les publicités et suggestions de ce site
 
 <b>Gestes</b>
 
@@ -22,7 +24,7 @@ Glissez une vignette vers la droite pour la garder, vers la gauche pour la marqu
 
 <b>Vos données restent chez vous</b>
 
-L'historique de lecture et la liste « à regarder » sont stockés sur votre appareil et ne sont jamais envoyés à personne. L'application n'a aucun serveur, aucun compte à créer et aucun traceur. Elle n'affiche aucune publicité de son côté ; seules les annonces des lecteurs officiels peuvent apparaître, comme sur leurs sites. La connexion Google sert uniquement à lire la liste de vos abonnements, en lecture seule.
+L'historique de lecture et la liste « à regarder » sont stockés sur votre appareil et ne sont jamais envoyés à personne. L'application n'a aucun serveur, aucun compte à créer et aucun traceur. Elle n'affiche aucune publicité de son côté ; seules les annonces des lecteurs et pages des plateformes peuvent apparaître, comme sur leurs sites. La connexion Google sert uniquement à lire la liste de vos abonnements, en lecture seule.
 
 <b>Ce qu'elle ne fait pas</b>
 

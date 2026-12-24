@@ -208,7 +208,7 @@ export function pageLecteur(video: Video, lectureAuto: boolean): string | null {
     case 'youtube':
       return pageYoutube(video.id, lectureAuto);
     case 'dailymotion':
-      // Son lecteur intégré est réservé à une offre payante : lecture sur son site.
+      // Son lecteur intégré est réservé à une offre payante : voir pageDuSite.
       return null;
     case 'tiktok':
       return pageTiktok(id, lectureAuto);
@@ -216,6 +216,9 @@ export function pageLecteur(video: Video, lectureAuto: boolean): string | null {
       return video.lecture ? pageVimeo(video.lecture, lectureAuto) : null;
     case 'peertube':
       return video.lecture ? pagePeertube(video.lecture, lectureAuto) : null;
+    case 'mastodon':
+    case 'bluesky':
+    case 'archive':
     case 'rss':
       return video.lecture ? pageFichier(video.lecture, video.miniature, lectureAuto) : null;
     default:
@@ -223,9 +226,42 @@ export function pageLecteur(video: Video, lectureAuto: boolean): string | null {
   }
 }
 
+/**
+ * Page publique de la vidéo, à afficher telle quelle dans l'application quand la plateforme
+ * n'offre pas de lecteur intégrable. Rien n'y est ajouté, masqué ni bloqué : ce serait
+ * contraire aux conditions de Dailymotion (6.6 et 6.7).
+ */
+export function pageDuSite(video: Video): string | null {
+  return video.plateforme === 'dailymotion' && /^https:\/\/www\.dailymotion\.com\//.test(video.url ?? '')
+    ? video.url
+    : null;
+}
+
+/** Navigation permise dans la page d'un site : la sienne. Le reste part au navigateur. */
+export const resteSurLeSite = (url: string): boolean =>
+  /^(about:|https:\/\/([a-z0-9-]+\.)*dailymotion\.com\/)/i.test(url);
+
+/**
+ * Le lecteur de Dailymotion annonce ses états à la page qui le contient. On se contente de
+ * les écouter, pour marquer la vidéo comme vue et revenir à la liste avant que la suivante
+ * ne s'enchaîne. « video_end » ne concerne que la vidéo, jamais la publicité qui la précède.
+ * Si ces messages changent un jour, la lecture marche encore : seul le retour se perd.
+ */
+export const ECOUTE_DU_SITE = `(function(){
+  function post(n){ window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'etat', etat: n })); }
+  window.addEventListener('message', function(e){
+    if (e.origin !== 'https://geo.dailymotion.com') return;
+    var m = e.data;
+    if (typeof m === 'string') { try { m = JSON.parse(m); } catch (x) { return; } }
+    if (!m) return;
+    if (m.event === 'playing') post(1);
+    if (m.event === 'video_end') post(0);
+  });
+})(); true;`;
+
 /** Vrai si la vidéo ne se lit que sur son site : autant l'y ouvrir dès l'appui. */
 export function seulementAilleurs(video: Video): boolean {
-  return video.plateforme !== 'youtube' && pageLecteur(video, false) == null;
+  return video.plateforme !== 'youtube' && pageLecteur(video, false) == null && pageDuSite(video) == null;
 }
 
 /** Page publique de la vidéo, pour le partage et l'ouverture hors de l'application. */

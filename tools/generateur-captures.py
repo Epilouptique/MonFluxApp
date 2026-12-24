@@ -266,7 +266,7 @@ if __name__ == "__main__":
     img01()
     img02()
     simple("-03-plateformes.png", "ajouter", ["Toutes vos plateformes"],
-           ["YouTube, Dailymotion, Vimeo et PeerTube", "arrivent dans une seule liste."])
+           ["YouTube, Dailymotion, Vimeo, Mastodon,", "Bluesky et d'autres, dans une seule liste."])
     simple("-04-shorts.png", "shorts", ["Les Shorts, à part"],
            ["Ils n'encombrent plus le flux.", "Ils restent à un onglet."])
     simple("-05-a-regarder.png", "aregarder", ["Gardé pour plus tard"],

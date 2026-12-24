@@ -1,8 +1,9 @@
 # Mon Flux
 
-Lecteur de flux vidéo, sur iPhone et Android : YouTube, Dailymotion, Vimeo, PeerTube et
-flux RSS vidéo. Les nouvelles vidéos des chaînes suivies, dans l'ordre chronologique :
-pas de recommandations, pas de page d'accueil, pas de Shorts sauf si on les demande.
+Lecteur de flux vidéo, sur iPhone et Android : YouTube, Dailymotion, Vimeo, PeerTube,
+Mastodon, Bluesky, Internet Archive et flux RSS vidéo. Les nouvelles vidéos des chaînes
+suivies, dans l'ordre chronologique : pas de recommandations, pas de page d'accueil, pas de
+Shorts sauf si on les demande.
 
 Expo SDK 58 · React Native · TypeScript · expo-router · SQLite local · aucun serveur.
 
@@ -73,7 +74,8 @@ et affiche le coût réel en quota.
 
 Le bouton « + » lie un compte par plateforme et importe ses abonnements : Google pour
 YouTube, nom d'utilisateur pour Dailymotion et Vimeo (abonnements publics), identifiant et
-mot de passe de l'instance pour PeerTube. « Lien ou flux RSS » accepte aussi le lien d'une
+mot de passe de l'instance pour PeerTube. Mastodon, Bluesky et Internet Archive s'ajoutent un
+compte ou une collection à la fois, par son nom. « Lien ou flux RSS » accepte aussi le lien d'une
 chaîne, qui est alors suivie, ou d'une vidéo, qui va dans « À regarder ».
 
 | Source | Chaîne suivie dans le flux | Vidéo seule |
@@ -82,12 +84,16 @@ chaîne, qui est alors suivie, ou d'une vidéo, qui va dans « À regarder ».
 | Dailymotion | oui | oui |
 | Vimeo | compte, chaîne ou groupe | oui |
 | PeerTube | chaîne ou compte, toute instance | oui |
+| Mastodon | compte, toute instance ouverte | oui |
+| Bluesky | compte | oui |
+| Internet Archive | collection | oui |
 | Flux RSS avec fichiers vidéo (Odysee, podcasts) | oui | — |
 | TikTok | non, TikTok ne publie pas de liste : le profil s'ouvre à la demande | oui |
 | Flux RSS d'un compte TikTok, collé par l'utilisateur (expérimental) | oui, dans « Les Shorts » | — |
 
-Le compte Google est facultatif. Les vidéos Dailymotion s'ouvrent sur Dailymotion, dont le
-lecteur intégré est réservé à une offre payante ; les autres se lisent dans l'application.
+Le compte Google est facultatif. Toutes les vidéos se lisent dans l'application. Pour
+Dailymotion, dont le lecteur intégré est réservé à une offre payante, c'est la page publique de
+la vidéo qui s'affiche, avec ses publicités et ses suggestions.
 
 Un flux TikTok vient toujours d'un service extérieur choisi par l'utilisateur : l'application
 n'en propose ni n'en fabrique l'adresse, et ne garantit ni sa fraîcheur ni son contenu. Les
@@ -112,8 +118,8 @@ L'application s'utilise avec VoiceOver et TalkBack.
 ## Ce que fait l'application, et ce qu'elle ne fait pas
 
 Lecture seule des abonnements. Historique de lecture gardé sur l'appareil, jamais
-envoyé aux plateformes. Les vidéos sont lues dans le lecteur officiel de chacune, intact, ou sur
-Dailymotion pour les siennes. Pas de
+envoyé aux plateformes. Les vidéos sont lues dans le lecteur officiel de chacune, intact, ou
+sur la page de Dailymotion pour les siennes. Pas de
 notifications, pas de téléchargement, pas de lecture en arrière-plan, pas de
 synchronisation entre appareils.
 
@@ -127,7 +133,7 @@ plateforme, sauf celles de YouTube :
 | Liste des abonnements | API YouTube Data | 30 jours |
 | Durée et format des vidéos | API YouTube Data | 30 jours |
 | Nouvelles vidéos des chaînes YouTube | flux RSS publics des chaînes | 30 jours |
-| Dailymotion, PeerTube | API publique, sans clé | 30 jours |
+| Dailymotion, PeerTube, Mastodon, Bluesky, Internet Archive | API publique, sans clé | 30 jours |
 | Vimeo, autres sites | flux RSS publics | 30 jours |
 | Historique de lecture, « À regarder » | l'utilisateur lui-même | sans limite, local |
 

@@ -207,13 +207,13 @@ haut est celle de la 1.0, à remplacer par celle-ci en même temps que l'envoi d
 Mots-clés :
 
 ```
-abonnements,chronologique,flux,rss,lecteur,sans algorithme,dailymotion,vimeo,peertube,veille,vidéo
+chronologique,flux,rss,lecteur,sans algorithme,dailymotion,vimeo,peertube,mastodon,bluesky,vidéo
 ```
 
 Description :
 
 ```
-Mon Flux affiche les nouvelles vidéos des chaînes que vous suivez, dans l'ordre où elles ont été publiées. YouTube, Dailymotion, Vimeo, PeerTube et flux RSS vidéo, dans une seule liste. Rien d'autre.
+Mon Flux affiche les nouvelles vidéos des chaînes que vous suivez, dans l'ordre où elles ont été publiées. YouTube, Dailymotion, Vimeo, PeerTube, Mastodon, Bluesky, Internet Archive et flux RSS vidéo, dans une seule liste. Rien d'autre.
 
 Pas de page d'accueil, pas de recommandations, pas de suggestions, pas de fil sans fin. Vous voyez ce que vous avez choisi de suivre, du plus récent au plus ancien, et la liste se vide à mesure que vous la consultez.
 
@@ -221,6 +221,7 @@ CE QUE FAIT L'APPLICATION
 
 • Récupère vos abonnements YouTube après connexion à votre compte Google, facultative
 • Récupère aussi vos abonnements Dailymotion, Vimeo et PeerTube, avec votre identifiant
+• Suit les vidéos d'un compte Mastodon ou Bluesky, ou d'une collection Internet Archive, par son nom
 • Suit n'importe quelle chaîne ou flux RSS vidéo par son lien
 • Garde une vidéo TikTok pour plus tard, et ouvre le profil des comptes que vous aimez
 • Expérimental : lit le flux RSS d'un compte TikTok si vous en avez un, et range ses vidéos avec les Shorts
@@ -229,7 +230,8 @@ CE QUE FAIT L'APPLICATION
 • Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
 • Garde la trace de ce que vous avez déjà regardé
 • Permet de mettre une vidéo de côté pour plus tard
-• Lit les vidéos dans le lecteur officiel de chaque plateforme, puis revient à la liste ; celles de Dailymotion s'ouvrent sur Dailymotion
+• Lit les vidéos sans quitter l'application, dans le lecteur de chaque plateforme, puis revient à la liste
+• Pour Dailymotion, affiche la page de la vidéo, avec les publicités et suggestions de ce site
 
 GESTES
 
@@ -237,7 +239,7 @@ Glissez une vignette vers la droite pour la garder, vers la gauche pour la marqu
 
 VOS DONNÉES RESTENT CHEZ VOUS
 
-L'historique de lecture et la liste « à regarder » sont stockés sur votre appareil et ne sont jamais envoyés à personne. L'application n'a aucun serveur, aucun compte à créer et aucun traceur. Elle n'affiche aucune publicité de son côté ; seules les annonces des lecteurs officiels peuvent apparaître, comme sur leurs sites. La connexion Google sert uniquement à lire la liste de vos abonnements, en lecture seule.
+L'historique de lecture et la liste « à regarder » sont stockés sur votre appareil et ne sont jamais envoyés à personne. L'application n'a aucun serveur, aucun compte à créer et aucun traceur. Elle n'affiche aucune publicité de son côté ; seules les annonces des lecteurs et pages des plateformes peuvent apparaître, comme sur leurs sites. La connexion Google sert uniquement à lire la liste de vos abonnements, en lecture seule.
 
 CE QU'ELLE NE FAIT PAS
 
@@ -250,6 +252,8 @@ Nouveautés :
 
 ```
 Retrouvez aussi vos abonnements Dailymotion, Vimeo et PeerTube, et les flux RSS vidéo : bouton +.
+Suivez aussi Mastodon, Bluesky et Internet Archive.
+Les vidéos Dailymotion se lisent dans l'application.
 Gardez une vidéo TikTok pour plus tard.
 Expérimental : ajoutez le flux RSS d'un compte TikTok.
 Le compte Google devient facultatif.
@@ -262,11 +266,16 @@ Le compte Google devient facultatif.
 Le compte Google est facultatif : « Continuer sans YouTube », puis +, Vimeo et le nom
 d'utilisateur « staff », ou « Lien ou flux RSS » et https://framatube.org/c/joinpeertube.
 Pour Dailymotion et Vimeo, le nom d'utilisateur suffit : ces abonnements sont publics.
-Chaque vidéo est lue dans le lecteur officiel de sa plateforme ; celles de Dailymotion
-s'ouvrent sur Dailymotion.
+Mastodon, Bluesky et Internet Archive : API publiques, le nom du compte ou de la collection
+suffit (exemple : Internet Archive, « prelinger »).
+Chaque vidéo est lue dans le lecteur de sa plateforme ; pour Dailymotion, l'application
+affiche la page publique de la vidéo, sans la modifier.
 ```
 
 Avant l'envoi :
 
-1. nouvelle version de `docs/confidentialite.html` en ligne sur le site : fait le 24/12/2026 ;
+1. nouvelle version de `docs/confidentialite.html` en ligne sur le site : à refaire, le
+   fichier a changé depuis la mise en ligne du 24/12/2026 (Dailymotion, nouvelles sources) ;
 2. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.
+3. la page Dailymotion affiche ses propres publicités, dont des paris sportifs (vu à l'essai du
+   24/12/2026) : revoir la question sur les jeux d'argent dans la classification.

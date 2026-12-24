@@ -34,6 +34,18 @@ export function decoder(s: string): string {
   return r;
 }
 
+const LONGUEUR_TITRE = 120;
+
+/** Titre tiré d'un message, en HTML ou en texte : son début, coupé entre deux mots. */
+export function titreMessage(message: string): string {
+  const lignes = decoder(message.replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]*>/g, ''))
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim());
+  const debut = lignes.find(Boolean) ?? '';
+  if (debut.length <= LONGUEUR_TITRE) return debut;
+  return `${debut.slice(0, LONGUEUR_TITRE).replace(/\s+\S*$/, '')}…`;
+}
+
 type Noeud = Record<string, unknown>;
 const liste = (v: unknown): Noeud[] =>
   (Array.isArray(v) ? v : v == null ? [] : [v]).filter((x) => typeof x === 'object') as Noeud[];
@@ -96,7 +108,8 @@ export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): Flu
     const lien = adresseSure(texte(item.link));
     const media = [...liste(item['media:content']), ...liste(item['media:group']).flatMap((g) => liste(g['media:content']))];
     const commun = {
-      titre: texte(item.title) || 'Sans titre',
+      // Mastodon publie des messages, sans titre : leurs premiers mots en tiennent lieu.
+      titre: texte(item.title) || titreMessage(texte(item.description)) || 'Sans titre',
       publieLe: dateDe(item),
       plateforme,
     };
@@ -153,7 +166,7 @@ export function analyserFluxVideo(xml: string, plateforme: 'vimeo' | 'rss'): Flu
     const fichier = [...liste(item.enclosure), ...media].find((n) => {
       const type = attribut(n, 'type').toLowerCase();
       const adresse = attribut(n, 'url');
-      if (type) return /^video\/(mp4|x-m4v|webm|quicktime|mpeg4)/.test(type);
+      if (type) return /^video\/(mp4|h264|x-m4v|webm|quicktime|mpeg4)/.test(type);
       return /\.(mp4|m4v|webm|mov)(\?|$)/i.test(adresse);
     });
     const lecture = adresseSure(attribut(fichier, 'url'));

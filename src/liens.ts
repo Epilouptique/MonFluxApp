@@ -11,6 +11,10 @@ export type Lien =
   /** Lien court (vm.tiktok.com…) : il faut suivre la redirection pour savoir. */
   | { type: 'court'; url: string }
   | { type: 'peertube'; hote: string; genre: 'c' | 'a' | 'w'; ref: string; url: string }
+  /** « /@nom » et « /@nom/123 » : la forme de Mastodon, que d'autres sites emploient aussi. */
+  | { type: 'mastodon'; hote: string; ref: string; statut: string | null; url: string }
+  | { type: 'bluesky'; ref: string; rkey: string | null }
+  | { type: 'archive'; ref: string }
   /** Ni l'un ni l'autre : flux RSS, ou page qui en annonce un. */
   | { type: 'page'; url: string }
   | { type: 'refus'; message: string };
@@ -113,6 +117,23 @@ export function analyserLien(texte: string): Lien | null {
     return { type: 'refus', message: 'Colle le lien d’une chaîne ou d’une vidéo Vimeo.' };
   }
 
+  if (hote === 'bsky.app') {
+    if (s[0] === 'profile' && s[1]) {
+      return { type: 'bluesky', ref: s[1], rkey: s[2] === 'post' && s[3] ? s[3] : null };
+    }
+    return { type: 'refus', message: 'Colle le lien d’un compte ou d’une vidéo Bluesky.' };
+  }
+
+  if (/^(www\.)?archive\.org$/.test(hote)) {
+    if (['details', 'embed', 'download'].includes(s[0] ?? '') && /^[\w.-]+$/.test(s[1] ?? '')) {
+      return { type: 'archive', ref: s[1] };
+    }
+    // « /services/collection-rss.php » et consorts restent de simples flux.
+    if (s[0] !== 'services') {
+      return { type: 'refus', message: 'Colle le lien d’une collection ou d’une vidéo Internet Archive.' };
+    }
+  }
+
   // PeerTube : n'importe quel nom de domaine, mais des chemins bien à lui.
   const pt = (genre: 'c' | 'a' | 'w', ref: string): Lien => ({ type: 'peertube', hote, genre, ref, url });
   if ((s[0] === 'c' || s[0] === 'video-channels') && s[1]) return pt('c', s[1]);
@@ -123,6 +144,11 @@ export function analyserLien(texte: string): Lien | null {
   // Odysee publie un vrai flux RSS par chaîne, mais ne l'annonce pas dans ses pages.
   if (hote === 'odysee.com' && s[0]?.startsWith('@')) {
     return { type: 'page', url: `https://odysee.com/$/rss/${encodeURI(s[0])}` };
+  }
+
+  // Mastodon : n'importe quel nom de domaine, là aussi.
+  if (/^@[\w.-]+(@[\w.-]+)?$/.test(s[0] ?? '') && (s.length === 1 || /^\d+$/.test(s[1]))) {
+    return { type: 'mastodon', hote, ref: s[0].slice(1), statut: s[1] ?? null, url };
   }
   return { type: 'page', url };
 }
