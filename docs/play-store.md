@@ -235,4 +235,4 @@ Textes à jour dans `fastlane/metadata/android/fr-FR/` : description courte, des
 complète, nouveautés (`changelogs/5.txt`, à renommer si le code de version diffère).
 Les réponses « Sécurité des données » et « Classification du contenu » restent valables :
 toujours aucun serveur, toujours du contenu de tiers non modéré. Le préalable
-(page de confidentialité à mettre en ligne) est dans `docs/app-store.md`.
+(page de confidentialité : en ligne depuis le 24/12/2026) est dans `docs/app-store.md`.

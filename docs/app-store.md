@@ -267,5 +267,5 @@ s'ouvrent sur Dailymotion.
 
 Avant l'envoi :
 
-1. mettre en ligne la nouvelle version de `docs/confidentialite.html` sur le site ;
+1. nouvelle version de `docs/confidentialite.html` en ligne sur le site : fait le 24/12/2026 ;
 2. les droits relatifs au contenu tiers déclarés pour YouTube valent aussi pour les autres.
