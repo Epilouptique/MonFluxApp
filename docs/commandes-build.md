@@ -83,6 +83,5 @@ npm run doctor        :: expo-doctor
 
 ## Android
 
-Décision du 17/11/2026 : non construit pour l'instant. `app.config.js` réserve
-l'identifiant `fr.dahuconcept.monflux` pour le jour où ce sera utile ; le code n'a
-aucune dépendance propre à iOS, hormis le libellé « iPhone » de quelques textes.
+Publié depuis décembre 2026. Commandes et fiche : `docs/play-store.md`. Compilation sur ce
+poste : `docs/build-local-android.md`.

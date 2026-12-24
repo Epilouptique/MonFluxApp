@@ -170,7 +170,7 @@ Google, n'a plus d'usage.
 | Champ | Valeur |
 | --- | --- |
 | Nom de l'application | `Mon Flux` |
-| Description courte (80 car.) | `Vos abonnements YouTube, par ordre de parution` |
+| Description courte (80 car.) | 1.1 : `Vos chaînes vidéo préférées, par ordre de parution, sans algorithme` (`fastlane/.../short_description.txt`) |
 | Description complète | `fastlane/metadata/android/fr-FR/full_description.txt` |
 | Catégorie | Vidéo et montage vidéo |
 | Balises | lecteur vidéo, abonnements, veille |
@@ -209,7 +209,8 @@ ne modère pas. Comme sur l'App Store, cela élèvera la classification. Répond
 serait une fausse déclaration, et un motif de retrait.
 
 Prévoir aussi la déclaration d'une **URL de politique de confidentialité**, d'un
-public cible (adultes, pas d'enfants) et de l'absence de publicité.
+public cible (18 ans et plus, pas d'enfants) et de la présence d'annonces : l'application n'en
+ajoute aucune, mais les lecteurs et la page Dailymotion en affichent.
 
 ## Commandes
 

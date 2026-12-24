@@ -179,11 +179,12 @@ export default function Lecteur() {
       <Stack.Screen options={{ headerShown: !pleinEcran }} />
       <StatusBar hidden={pleinEcran} />
       <View
-        style={
-          pageSite
-            ? s.pageSite
-            : [s.lecteur, estShort && cadreShort, pleinEcran && cadrePleinEcran]
-        }
+        // Un seul cadre à la fois : le 16/9 du cadre classique ne s'annule pas après coup,
+        // et l'emporterait sur la largeur des autres.
+        style={[
+          s.noir,
+          pageSite ? s.pageSite : pleinEcran ? cadrePleinEcran : estShort ? cadreShort : s.lecteur,
+        ]}
       >
         {charge && (html || pageSite) ? (
           <WebView
@@ -388,9 +389,9 @@ export default function Lecteur() {
 
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: T.fond },
-  lecteur: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
-  // Style à part, et non ajouté à « lecteur » : son format 16/9 ne s'annule pas après coup.
-  pageSite: { flex: 1, width: '100%', backgroundColor: '#000' },
+  noir: { backgroundColor: '#000' },
+  lecteur: { width: '100%', aspectRatio: 16 / 9 },
+  pageSite: { flex: 1, width: '100%' },
   webview: { flex: 1, backgroundColor: '#000' },
   ailleurs: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   ailleursTexte: { color: '#FFF', fontSize: 15, fontWeight: '600' },

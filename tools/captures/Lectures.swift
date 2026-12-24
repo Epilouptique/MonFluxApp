@@ -23,13 +23,18 @@ final class Lectures: XCTestCase {
     let champ = app.textFields.firstMatch
     XCTAssertTrue(champ.waitForExistence(timeout: 5), "champ \(ligne)")
     champ.tap()
-    champ.typeText(saisie + "\n")
+    sleep(2)
+    // Lettre à lettre : tapée d'un bloc, la saisie va plus vite que React Native et se perd.
+    for c in saisie { champ.typeText(String(c)) }
+    sleep(1)
+    let valide = app.buttons.matching(NSPredicate(format: "label == 'Ajouter'")).firstMatch
+    if valide.exists { valide.tap() } else { champ.typeText("\n") }
     // La fenêtre d'ajout se ferme quand la source est trouvée.
     let ferme = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: champ)
     if XCTWaiter().wait(for: [ferme], timeout: 40) != .completed {
       image("echec-ajout-\(ligne)")
       XCTFail("Ajout sans suite : \(ligne)")
-      bouton("Fermer").tap()
+      if bouton("Fermer").exists { bouton("Fermer").tap() }
     }
     sleep(1)
   }
@@ -62,7 +67,7 @@ final class Lectures: XCTestCase {
     continueAfterFailure = true
     app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
     app.launch()
-    sleep(8)
+    sleep(12)
     ajouter("Mastodon", "ChaosHof@graz.social")
     ajouter("Bluesky", "bsky.app")
     ajouter("Internet Archive", "prelinger")

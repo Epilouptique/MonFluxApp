@@ -53,6 +53,10 @@ jobs:
           xcodebuild test -project tools/captures/Captures.xcodeproj -scheme Captures -destination "id=$U" \
             -only-testing:Captures/Lectures -resultBundlePath lectures.xcresult CODE_SIGN_IDENTITY=- | tail -n 60 || true
           xcrun xcresulttool export attachments --path lectures.xcresult --output-path sortie/lectures
+          # Témoin : la même vidéo dans Safari. Si elle y reste noire, le simulateur est en cause.
+          xcrun simctl terminate "$U" fr.dahuconcept.monflux || true
+          xcrun simctl openurl "$U" 'https://archive.org/download/Orphaned1950/Orphaned1950.mp4'
+          sleep 25; xcrun simctl io "$U" screenshot sortie/lectures/temoin-safari.png || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
