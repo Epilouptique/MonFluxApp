@@ -569,13 +569,22 @@ Trois pièges trouvés à ces essais :
 Essayé sur émulateur Android 17, build release. Dailymotion : page affichée au bon format,
 marquage « vue » dès la lecture, retour à la liste à la fin. Mastodon et Bluesky : ajout par
 nom, lecture, retour à la liste. Internet Archive : ajout et lecture, fin non atteinte (films
-longs, même page de lecture que les deux autres). Rien d'essayé sur iPhone.
+longs, même page de lecture que les deux autres).
+
+Essayé aussi sur simulateur iPhone 17 (25/12/2026, `tools/captures/Lectures.swift`, lancé par
+le workflow « Captures iPhone ») : ajout par nom et par lien, lecture, marquage « vue » et
+retour à la liste pour les quatre. Aucun essai sur un vrai téléphone.
 
 - **Dailymotion, page trois fois trop large** : `aspectRatio: undefined` n'annule pas le
   16/9 posé par un style précédent. Le cadre de la page a donc son propre style.
 - **Bluesky, image brouillée sur l'émulateur** : le même flux est net dans Chrome sur PC, et
   le décodeur en cause est celui de l'émulateur (`c2.goldfish.h264.decoder`). À confirmer sur
-  un vrai téléphone avant la sortie de la 1.1.
+  un vrai téléphone avant la sortie de la 1.1. Image nette sur le simulateur iPhone, où le
+  démarrage a pris une vingtaine de secondes : à surveiller aussi.
+- **Vidéos verticales hors plein écran, trois fois trop larges** : même cause que Dailymotion,
+  le 16/9 s'ajoutait au cadre vertical. Un seul cadre s'applique désormais à la fois.
+- **Saisie automatisée sur iOS** : tapée d'un bloc, elle perd des lettres ; le test tape
+  lettre à lettre.
 
 `android/` est ignoré par Git et date de la 1.0 : relancer `npx expo prebuild -p android`
 avant de produire l'AAB de la 1.1, sinon il portera le numéro 1.0.0.

@@ -30,7 +30,7 @@ final class Lectures: XCTestCase {
     let valide = app.buttons.matching(NSPredicate(format: "label == 'Ajouter'")).firstMatch
     if valide.exists { valide.tap() } else { champ.typeText("\n") }
     // La fenêtre d'ajout se ferme quand la source est trouvée.
-    let ferme = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: champ)
+    let ferme = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: bouton(ligne))
     if XCTWaiter().wait(for: [ferme], timeout: 40) != .completed {
       image("echec-ajout-\(ligne)")
       XCTFail("Ajout sans suite : \(ligne)")

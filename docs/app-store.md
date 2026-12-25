@@ -288,4 +288,5 @@ Avant l'envoi :
    l'application ne permet pas ; un oui la passerait à 18+ et ferait demander une licence de
    paris au Brésil. La classification attendue reste 16+ ;
 4. vérifier l'image d'une vidéo Bluesky sur un vrai téléphone : brouillée sur l'émulateur
-   Android, nette dans Chrome sur PC. Essayer aussi les quatre nouvelles sources sur iPhone.
+   Android, nette dans Chrome sur PC et sur le simulateur iPhone. Les quatre nouvelles sources
+   marchent sur ce simulateur ; reste à les essayer sur un vrai iPhone.
