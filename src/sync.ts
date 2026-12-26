@@ -33,7 +33,12 @@ export async function actualiser(
     try {
       surAvancee?.({ etape: 'Abonnements' });
       const abonnements = await recupererAbonnements();
-      if (abonnements.length > 0) await db.enregistrerChaines(abonnements);
+      // Une réponse vide est plus probablement un incident qu'un compte sans abonnement.
+      if (abonnements.length > 0) {
+        await db.enregistrerChaines(abonnements);
+        // À 1 000, la lecture s'est arrêtée à son plafond : la liste n'est pas complète.
+        if (abonnements.length < 1000) await db.retirerDesabonnements(abonnements.map((a) => a.id));
+      }
     } catch (e) {
       erreurYoutube = e;
     }

@@ -75,6 +75,7 @@ describe('abonnements YouTube', () => {
     simule(recupererAbonnements).mockResolvedValue([] as never);
     await actualiser();
     expect(db.enregistrerChaines).not.toHaveBeenCalled();
+    expect(db.retirerDesabonnements).not.toHaveBeenCalled();
   });
 });
 

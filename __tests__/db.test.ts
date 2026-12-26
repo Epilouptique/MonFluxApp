@@ -34,6 +34,34 @@ async function garnir() {
 
 const ids = (liste: { id: string }[]) => liste.map((v) => v.id);
 
+describe('désabonnement YouTube', () => {
+  it('retire la chaîne à la deuxième absence, sans toucher au reste', async () => {
+    await garnir();
+    await db.enregistrerChaines([
+      { id: 'UC_B', titre: 'B', avatar: null },
+      { id: 'dm:c', titre: 'C', avatar: null, plateforme: 'dailymotion', adresse: 'c' },
+    ]);
+    await db.enregistrerPourPlusTard('longue');
+    const suivies = async () => (await db.listerChaines()).map((c) => c.id);
+
+    await db.retirerDesabonnements(['UC_B']);
+    expect(await suivies()).toEqual(['UC_B', 'dm:c', 'UC_A']);
+    await db.retirerDesabonnements(['UC_B']);
+    expect(await suivies()).toEqual(['UC_B', 'dm:c']);
+    // Ce qui est gardé dans « À regarder » reste.
+    expect((await db.lireVideo('longue'))?.chaineTitre).toBe('Chaîne A');
+    expect(await db.lireVideo('courte')).toBeNull();
+  });
+
+  it('une absence isolée ne retire rien', async () => {
+    await garnir();
+    await db.retirerDesabonnements(['UC_X']);
+    await db.retirerDesabonnements(['UC_A']);
+    await db.retirerDesabonnements(['UC_X']);
+    expect((await db.listerChaines()).map((c) => c.id)).toEqual(['UC_A']);
+  });
+});
+
 describe('filtres du flux', () => {
   it('écarte les Shorts par défaut', async () => {
     await garnir();

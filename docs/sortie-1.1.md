@@ -31,6 +31,7 @@ Android en test interne dans la Play Console. Rien n'est public à ce stade.
 5. Lire une vidéo YouTube et un Short. Toucher le bouton en bas à droite du plein écran : la
    vidéo continue en petit, titre et boutons dessous.
 6. S'abonner à une chaîne sur YouTube, tirer la liste pour actualiser : la chaîne apparaît.
+   Se désabonner, actualiser deux fois : elle disparaît.
 7. Réglages : activer puis désactiver « Shorts mélangés », essayer partage et note (et Ko-fi
    sur Android ; il n'existe pas sur iPhone, Apple refusant ces liens).
 8. Se déconnecter puis se reconnecter à Google.

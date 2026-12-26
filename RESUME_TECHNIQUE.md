@@ -163,8 +163,8 @@ et l'application importe les abonnements (`comptes.ts`, un compte par plateforme
   arrête YouTube.
 - **Retour au premier plan** : actualisation si la précédente a plus de 15 minutes. Avant,
   seul un vrai redémarrage de l'application en déclenchait une.
-- **Limite connue** : une chaîne YouTube dont on se désabonne reste suivie ici. On peut la
-  masquer. Les comptes Dailymotion et PeerTube, eux, retirent la chaîne.
+- **Désabonnement YouTube** : la chaîne disparaît à la deuxième actualisation où elle manque
+  (`retirerDesabonnements`), l'API en omettant parfois une. « À regarder » est conservé.
 - **Mode réduit** : le bouton du plein écran ramène au cadre en petit, titre et actions
   dessous, sans interrompre la lecture. Le plein écran automatique ne vaut qu'une fois par
   vidéo (`agrandie`) : le lecteur signale « en lecture » après chaque pause, ce qui annulait
@@ -485,7 +485,7 @@ inutilisée par un build de release.
 
 ## Tests
 
-`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 154 tests répartis sur
+`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 156 tests répartis sur
 les endroits où une erreur serait silencieuse et coûteuse :
 
 - `__tests__/rss.test.ts` — analyse du flux Atom, y compris le piège du `entry` unique

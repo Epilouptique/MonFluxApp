@@ -193,6 +193,26 @@ export async function synchroniserCompte(
   });
 }
 
+/**
+ * Cesse de suivre les chaînes YouTube absentes des abonnements lus. Deux lectures de suite
+ * sont exigées : l'API omet parfois une chaîne, et la retirer effacerait ses vidéos et son
+ * masquage pour rien.
+ */
+export async function retirerDesabonnements(abonnees: string[]): Promise<void> {
+  const db = await ouvrir();
+  const gardees = new Set(abonnees);
+  const absentes = (await listerChaines())
+    .filter((c) => c.plateforme === 'youtube' && !gardees.has(c.id))
+    .map((c) => c.id);
+  const dejaAbsentes = new Set(JSON.parse((await lireReglage(CLE_ABSENTES)) ?? '[]') as string[]);
+  await enTransaction(async () => {
+    for (const id of absentes) if (dejaAbsentes.has(id)) await retirer(db, id);
+  });
+  await ecrireReglage(CLE_ABSENTES, JSON.stringify(absentes.filter((id) => !dejaAbsentes.has(id))));
+}
+
+const CLE_ABSENTES = 'youtube_absentes';
+
 /** Retire les chaînes d'un compte dont plus aucune vidéo n'est en mémoire. */
 export async function retirerChainesVides(compte: string): Promise<void> {
   const db = await ouvrir();
@@ -466,7 +486,7 @@ export async function effacerYoutube(): Promise<void> {
     DELETE FROM videos WHERE plateforme = 'youtube';
     DELETE FROM chaines WHERE plateforme = 'youtube';
     DELETE FROM etats WHERE video_id NOT LIKE '%:%';
-    DELETE FROM reglages WHERE cle LIKE 'derniere_synchro%';
+    DELETE FROM reglages WHERE cle LIKE 'derniere_synchro%' OR cle = '${CLE_ABSENTES}';
   `);
 }
 
