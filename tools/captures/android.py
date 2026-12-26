@@ -76,8 +76,23 @@ subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "base.py
 shell(f"mkdir -p {BASES}")
 adb("push", "monflux.db", f"{BASES}/monflux.db")
 shell(f"chown -R {uid}:{uid} /data/data/{PAQUET}/files; restorecon -R /data/data/{PAQUET}/files")
-shell(f"am start -W -n {PAQUET}/.MainActivity")
+print(shell(f"am start -W -n {PAQUET}/.MainActivity"))
 time.sleep(20)
+
+
+def diagnostic():
+    """Ce que voit le script, dans le journal : évite d'ouvrir les images pour comprendre."""
+    print(shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"))
+    print(shell("uiautomator dump /sdcard/d.xml"))
+    print("Libellés :", re.findall(r'(?:content-desc|text)="([^"]+)"', shell("cat /sdcard/d.xml"))[:40])
+    print(shell("logcat -d -t 400 '*:E' | grep -iE 'AndroidRuntime|ReactNative|sqlite|monflux' | tail -40"))
+    print(shell(f"ls -laZ {BASES}"))
+
+
+if not trouver("À regarder"):
+    diagnostic()
+    noter("echec-demarrage")
+    sys.exit("L'application ne montre pas ses onglets.")
 
 noter("flux")
 toucher("Les Shorts"); noter("shorts")
