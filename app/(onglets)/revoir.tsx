@@ -1,16 +1,16 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Tout ce qui a été récupéré : vidéos déjà vues et Shorts compris. C'est ici qu'on
-// retrouve une vidéo écartée du flux.
+// Toutes les vidéos déjà vues, Shorts compris, la dernière regardée en tête.
 
 import React from 'react';
 import ListeVideos from '../../src/composants/ListeVideos';
 
-export default function Tous() {
+export default function ARevoir() {
   return (
     <ListeVideos
+      vuesSeules
       afficherShorts
       afficherVues
-      messageVide="Aucune vidéo"
+      messageVide="Aucune vidéo vue"
     />
   );
 }

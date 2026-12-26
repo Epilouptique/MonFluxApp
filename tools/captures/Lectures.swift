@@ -63,6 +63,21 @@ final class Lectures: XCTestCase {
     sleep(2)
   }
 
+  /// Le bouton du plein écran garde la vidéo ouverte, en petit, sans revenir au plein écran.
+  func reduire(_ source: String) {
+    let v = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", \(source), ")).firstMatch
+    guard v.waitForExistence(timeout: 10) else { return XCTFail("Absente : \(source)") }
+    v.tap()
+    guard bouton("Réduire").waitForExistence(timeout: 40) else { image("reduit-echec"); return XCTFail("Pas de plein écran") }
+    bouton("Réduire").tap()
+    sleep(2); image("reduit")
+    XCTAssertTrue(bouton("Partager").exists, "Actions absentes en mode réduit")
+    sleep(6); image("reduit-apres")
+    XCTAssertTrue(bouton("Plein écran").exists, "Le mode réduit n'a pas tenu")
+    bouton("Revenir à la liste").tap()
+    sleep(2)
+  }
+
   func testLectures() {
     continueAfterFailure = true
     app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
@@ -77,6 +92,7 @@ final class Lectures: XCTestCase {
     ajouter("Lien ou flux RSS", "https://archive.org/details/Orphaned1950")
     ajouter("Lien ou flux RSS", "https://www.dailymotion.com/video/xc1q3vm")
     image("a-regarder")
+    reduire("Internet Archive")
     lire("Mastodon", fin: 40)
     lire("Bluesky", fin: 40)
     lire("Internet Archive", fin: 70)

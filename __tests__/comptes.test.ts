@@ -42,15 +42,9 @@ describe('Dailymotion', () => {
     expect(await titres()).toEqual(['A', 'B']);
     expect(await comptes.lister()).toMatchObject([{ plateforme: 'dailymotion', nom: 'bfmtv' }]);
 
-    // Relu une fois par jour seulement.
-    const avant = appels.length;
-    await comptes.actualiserComptes();
-    expect(appels).toHaveLength(avant);
-
+    // Vu dès l'actualisation suivante, sans attendre.
     repondre = () => suiviDm('b', 'c');
-    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 25 * 3600 * 1000);
     await comptes.actualiserComptes();
-    jest.restoreAllMocks();
     expect(await titres()).toEqual(['B', 'C']);
   });
 

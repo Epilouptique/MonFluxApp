@@ -1,6 +1,6 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 // Vignette du flux : miniature d'origine, plateforme, titre, chaîne, date, durée,
-// indicateur vu/non vu et bouton d'enregistrement.
+// et bouton d'enregistrement. L'image touche les bords de la ligne.
 
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -16,10 +16,19 @@ type Props = {
   onOuvrir: () => void;
   onEnregistrer: () => void;
   onMarquerVue: () => void;
+  /** Faux dans « À revoir », où tout est vu : griser la liste entière n'y dirait rien. */
+  attenuerVue?: boolean;
 };
 
-export default function VignetteVideo({ video, onOuvrir, onEnregistrer, onMarquerVue }: Props) {
+export default function VignetteVideo({
+  video,
+  onOuvrir,
+  onEnregistrer,
+  onMarquerVue,
+  attenuerVue = true,
+}: Props) {
   const vue = video.vueLe != null;
+  const attenuee = vue && attenuerVue;
   const description = [
     video.titre,
     video.chaineTitre,
@@ -33,7 +42,7 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer, onMarque
   // Le marque-page est le voisin de la zone d'ouverture, pas son enfant : VoiceOver
   // n'atteint pas un bouton placé dans un autre.
   return (
-    <View style={[s.carte, vue && s.carteVue]}>
+    <View style={[s.carte, attenuee && s.carteVue]}>
       <Pressable
         onPress={onOuvrir}
         style={s.ouvrir}
@@ -52,20 +61,19 @@ export default function VignetteVideo({ video, onOuvrir, onEnregistrer, onMarque
             uri={video.miniature}
             plateforme={video.plateforme}
             tailleIcone={26}
-            style={[s.image, vue && s.imageVue]}
+            style={[s.image, attenuee && s.imageVue]}
           />
           {/* YouTube, source d'origine et majoritaire, reste sans mention : l'écrire partout
-              encombrait la liste. Les réglages précisent que « sans nom » veut dire YouTube. */}
+              encombrait la liste. L'écran de lecture, lui, nomme toujours la plateforme. */}
           {video.plateforme !== 'youtube' ? (
             <Text style={s.plateforme}>{nomPlateforme(video.plateforme)}</Text>
           ) : null}
           {video.dureeS ? (
             <Text style={s.duree}>{dureeLisible(video.dureeS)}</Text>
           ) : null}
-          {!vue ? <View style={s.pastilleNeuf} /> : null}
         </View>
         <View style={s.texte}>
-          <Text numberOfLines={2} style={[s.titre, vue && s.titreVu]}>
+          <Text numberOfLines={3} style={[s.titre, attenuee && s.titreVu]}>
             {video.titre}
           </Text>
           <Text numberOfLines={1} style={s.meta}>
@@ -106,15 +114,17 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: T.espace,
-    padding: T.espace,
+    paddingRight: 8,
   },
   // Une vidéo vue doit se lire comme un second plan : fond plus sombre, miniature
-  // atténuée, texte en gris. C'est surtout vrai dans « La totale », où les deux
-  // états cohabitent.
+  // atténuée, texte en gris. C'est surtout vrai dans « Les Shorts » et
+  // « À regarder », où les deux états cohabitent.
   carteVue: { backgroundColor: T.fondCarteVue, opacity: 0.62 },
   imageVue: { opacity: 0.5 },
-  zoneImage: { width: 128, aspectRatio: 16 / 9, borderRadius: 6, overflow: 'hidden' },
-  image: { width: '100%', height: '100%', backgroundColor: '#000' },
+  // Hauteur minimale en 16/9, puis étirée : si le texte agrandi par l'utilisateur fait
+  // grandir la ligne, l'image continue d'en toucher le haut et le bas.
+  zoneImage: { width: 168, minHeight: 94.5, alignSelf: 'stretch', overflow: 'hidden' },
+  image: { ...StyleSheet.absoluteFill, backgroundColor: '#000' },
   plateforme: {
     position: 'absolute',
     left: 4,
@@ -139,15 +149,6 @@ const s = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: 3,
     overflow: 'hidden',
-  },
-  pastilleNeuf: {
-    position: 'absolute',
-    left: 5,
-    top: 5,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: T.accent,
   },
   texte: { flex: 1, gap: 4 },
   titre: { color: T.texte, fontSize: 14, fontWeight: '600', lineHeight: 19 },

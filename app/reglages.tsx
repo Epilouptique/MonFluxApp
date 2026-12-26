@@ -1,7 +1,6 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Réglages, atteints par le bouton « … » de l'en-tête. Volontairement nus : les
-// filtres d'affichage sont désormais portés par les onglets eux-mêmes, il ne reste
-// ici que ce qui est vraiment un réglage.
+// Réglages, atteints par le bouton « … » de l'en-tête. Volontairement nus, sans texte
+// d'explication : le tri et les sources passent par le bouton de filtre des listes.
 
 import React from 'react';
 import {
@@ -14,10 +13,12 @@ import {
   View,
 } from 'react-native';
 import Constants from 'expo-constants';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEtat } from '../src/etat';
 import BoutonAjout from '../src/composants/BoutonAjout';
 import { DECORATIF, Erreur } from '../src/accessibilite';
+import { SOUTIENS } from '../src/soutien';
 import { T } from '../src/theme';
 
 export default function Reglages() {
@@ -28,6 +29,8 @@ export default function Reglages() {
     erreur,
     lancerDirect,
     changerLancerDirect,
+    shortsMelanges,
+    changerShortsMelanges,
   } = useEtat();
   const router = useRouter();
 
@@ -39,6 +42,16 @@ export default function Reglages() {
           accessibilityLabel="Lancer directement"
           value={lancerDirect}
           onValueChange={(v) => void changerLancerDirect(v)}
+          trackColor={{ true: T.accent, false: T.trait }}
+        />
+      </View>
+
+      <View style={s.ligne}>
+        <Text style={s.titre} {...DECORATIF}>Shorts mélangés</Text>
+        <Switch
+          accessibilityLabel="Shorts mélangés"
+          value={shortsMelanges}
+          onValueChange={(v) => void changerShortsMelanges(v)}
           trackColor={{ true: T.accent, false: T.trait }}
         />
       </View>
@@ -56,6 +69,16 @@ export default function Reglages() {
       </Pressable>
 
       <BoutonAjout />
+
+      <View style={s.groupe}>
+        {SOUTIENS.map(({ titre, icone, action }) => (
+          <Pressable key={titre} style={s.soutien} onPress={action} accessibilityRole="button">
+            <Ionicons name={icone} size={20} color={T.accent} {...DECORATIF} />
+            <Text style={s.titre}>{titre}</Text>
+          </Pressable>
+        ))}
+      </View>
+
       <Pressable
         style={s.effacer}
         accessibilityRole="button"
@@ -82,17 +105,6 @@ export default function Reglages() {
 
       {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
 
-      {/*
-        Les règles développeur YouTube demandent que la différence soit claire pour
-        l'utilisateur quand des données d'autres sources sont présentées à côté des
-        données de l'API. Le flux les mêle par conception — c'est ce qui économise le
-        quota — donc la distinction est énoncée ici, explicitement.
-      */}
-      <Text style={s.mention}>
-        Chaque vidéo porte le nom de sa plateforme ; sans nom, elle vient de YouTube. L’historique
-        reste sur cet appareil.
-      </Text>
-
       <View style={s.pied}>
         <Text style={s.mention}>
           Mon Flux {Constants.expoConfig?.version ?? ''} — Hugo Vial-Jaime, Dahu-Concept
@@ -106,6 +118,14 @@ const s = StyleSheet.create({
   page: { padding: T.espace, gap: 18, paddingBottom: 40 },
   ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titre: { color: T.texte, fontSize: 16 },
+  groupe: { borderRadius: T.rayon, backgroundColor: T.fondCarte },
+  soutien: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: T.espace,
+    paddingHorizontal: T.espace,
+    paddingVertical: 13,
+  },
   bouton: {
     backgroundColor: T.fondCarte,
     paddingVertical: 13,

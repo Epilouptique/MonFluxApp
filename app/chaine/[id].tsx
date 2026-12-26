@@ -7,6 +7,7 @@ import { useLocalSearchParams, useNavigation } from 'expo-router';
 import ListeVideos from '../../src/composants/ListeVideos';
 import ProfilTiktok from '../../src/composants/ProfilTiktok';
 import * as db from '../../src/db';
+import { useEtat } from '../../src/etat';
 import { T } from '../../src/theme';
 import type { Chaine } from '../../src/types';
 
@@ -15,6 +16,7 @@ export default function FluxChaine() {
   const navigation = useNavigation();
   const [chaine, setChaine] = useState<Chaine | null>(null);
   const [relaisTiktok, setRelaisTiktok] = useState(false);
+  const { shortsMelanges } = useEtat();
   const titre = chaine?.titre ?? 'Chaîne';
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function FluxChaine() {
       ) : null}
       <ListeVideos
         chaineId={id}
-        afficherShorts={relaisTiktok}
+        afficherShorts={relaisTiktok || shortsMelanges}
         messageVide="Aucune vidéo récente"
       />
     </>

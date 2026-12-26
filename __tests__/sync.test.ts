@@ -1,8 +1,8 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 //
 // La synchronisation est l'endroit où le quota se dépense. Ces tests verrouillent les
-// décisions qui le préservent : ne redemander les abonnements qu'une fois par jour, et
-// ne jamais enregistrer une synchronisation qui n'a rien rapporté.
+// décisions qui le préservent, et celle qui le dépense à dessein : relire les abonnements à
+// chaque fois, pour qu'une nouvelle chaîne apparaisse aussitôt.
 
 jest.mock('../src/db');
 jest.mock('../src/rss');
@@ -44,32 +44,37 @@ beforeEach(() => {
   simule(recupererDetails).mockResolvedValue([] as never);
 });
 
-describe('économie de quota sur les abonnements', () => {
-  it('ne redemande pas les abonnements s’ils datent de moins de 24 h', async () => {
-    reglages.set('derniere_synchro_chaines', String(Date.now() - 3600 * 1000));
+describe('abonnements YouTube', () => {
+  it('une chaîne suivie entre deux ouvertures est relevée dès la suivante', async () => {
+    const connues = [{ id: 'UC_A', titre: 'A', avatar: null, masquee: 0, plateforme: 'youtube' }];
+    simule(db.listerChaines).mockImplementation((async () => [...connues]) as never);
+    simule(db.enregistrerChaines).mockImplementation((async (l: { id: string }[]) => {
+      for (const c of l) if (!connues.some((x) => x.id === c.id)) connues.push({ ...connues[0], ...c });
+    }) as never);
     await actualiser();
-    expect(recupererAbonnements).not.toHaveBeenCalled();
+    expect(simule(recupererFlux).mock.calls[0][0]).toEqual(['UC_A']);
+
+    simule(recupererAbonnements).mockResolvedValue([
+      { id: 'UC_A', titre: 'A', avatar: null },
+      { id: 'UC_B', titre: 'B', avatar: null },
+    ] as never);
+    await actualiser();
+    expect(simule(recupererFlux).mock.calls[1][0]).toEqual(['UC_A', 'UC_B']);
   });
 
-  it('les redemande au-delà de 24 h', async () => {
-    reglages.set('derniere_synchro_chaines', String(Date.now() - 25 * 3600 * 1000));
-    await actualiser();
-    expect(recupererAbonnements).toHaveBeenCalledTimes(1);
-  });
-
-  it('les redemande sur demande explicite, même récents', async () => {
-    reglages.set('derniere_synchro_chaines', String(Date.now()));
-    await actualiser(undefined, true);
-    expect(recupererAbonnements).toHaveBeenCalledTimes(1);
+  it('quota atteint : les flux gratuits sont relevés quand même, puis l’erreur est signalée', async () => {
+    simule(recupererAbonnements).mockRejectedValue(new Error('QUOTA_DEPASSE') as never);
+    await expect(actualiser()).rejects.toThrow('QUOTA_DEPASSE');
+    expect(simule(recupererFlux).mock.calls[0][0]).toEqual(['UC_A']);
+    expect(recupererDetails).not.toHaveBeenCalled();
   });
 
   it('n’enregistre rien si l’API renvoie une liste vide', async () => {
     // Une réponse vide est plus probablement un incident qu'un compte réellement vidé
     // de ses abonnements : l'écraser effacerait les chaînes de l'utilisateur.
     simule(recupererAbonnements).mockResolvedValue([] as never);
-    await actualiser(undefined, true);
+    await actualiser();
     expect(db.enregistrerChaines).not.toHaveBeenCalled();
-    expect(reglages.has('derniere_synchro_chaines')).toBe(false);
   });
 });
 
@@ -105,7 +110,7 @@ describe('déroulé d’une actualisation', () => {
   it('rend compte de l’avancement à chaque étape', async () => {
     simule(db.videosSansDuree).mockResolvedValue(['v1'] as never);
     const etapes: string[] = [];
-    await actualiser((a) => etapes.push(a.etape), true);
+    await actualiser((a) => etapes.push(a.etape));
     expect(etapes).toContain('Abonnements');
     expect(etapes).toContain('Nouvelles vidéos');
     expect(etapes).toContain('Durées');
@@ -160,7 +165,7 @@ describe('autres plateformes', () => {
   });
 
   it('sans compte Google, aucun appel à YouTube', async () => {
-    await actualiser(undefined, false, false);
+    await actualiser(undefined, false);
     expect(recupererAbonnements).not.toHaveBeenCalled();
     expect(recupererFlux).not.toHaveBeenCalled();
     expect(db.videosSansDuree).not.toHaveBeenCalled();

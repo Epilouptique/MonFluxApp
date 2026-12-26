@@ -1,7 +1,10 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Orchestration d'une actualisation : abonnements (API, rarement) → nouvelles vidéos (RSS)
-// → durées des seules vidéos inconnues (API). Coût typique d'une ouverture : 1 à 3 unités
-// de quota, l'essentiel du trafic passant par les flux RSS gratuits.
+// Orchestration d'une actualisation : abonnements (API) → nouvelles vidéos (RSS) → durées des
+// seules vidéos inconnues (API). Coût typique : une unité de quota par tranche de 50
+// abonnements, plus une ou deux ; l'essentiel du trafic passe par les flux RSS gratuits.
+//
+// Les abonnements sont relus à chaque fois. Ils ne l'étaient qu'une fois par jour : une
+// chaîne suivie entre deux ouvertures pouvait rester invisible jusqu'au lendemain.
 
 import { actualiserComptes } from './comptes';
 import * as db from './db';
@@ -10,9 +13,6 @@ import { echeanceFlux, releverChaine } from './sources';
 import type { Chaine } from './types';
 import { recupererAbonnements, recupererDetails } from './youtube';
 
-/** Les abonnements changent rarement : on ne les redemande qu'une fois par jour. */
-const FRAICHEUR_ABONNEMENTS_MS = 24 * 3600 * 1000;
-const CLE_DERNIERE_SYNCHRO_CHAINES = 'derniere_synchro_chaines';
 const CLE_DERNIERE_SYNCHRO = 'derniere_synchro';
 
 export type Avancee = { etape: string; faits?: number; total?: number };
@@ -24,7 +24,6 @@ export type Avancee = { etape: string; faits?: number; total?: number };
  */
 export async function actualiser(
   surAvancee?: (a: Avancee) => void,
-  forcerChaines = false,
   avecYoutube = true,
 ): Promise<{ chaines: number; videos: number; purgees: number }> {
   let erreurYoutube: unknown = null;
@@ -32,16 +31,9 @@ export async function actualiser(
   // 1. Abonnements
   if (avecYoutube) {
     try {
-      const derniere = Number((await db.lireReglage(CLE_DERNIERE_SYNCHRO_CHAINES)) ?? 0);
-      const chainesPerimees = Date.now() - derniere > FRAICHEUR_ABONNEMENTS_MS;
-      if (forcerChaines || chainesPerimees) {
-        surAvancee?.({ etape: 'Abonnements' });
-        const abonnements = await recupererAbonnements();
-        if (abonnements.length > 0) {
-          await db.enregistrerChaines(abonnements);
-          await db.ecrireReglage(CLE_DERNIERE_SYNCHRO_CHAINES, String(Date.now()));
-        }
-      }
+      surAvancee?.({ etape: 'Abonnements' });
+      const abonnements = await recupererAbonnements();
+      if (abonnements.length > 0) await db.enregistrerChaines(abonnements);
     } catch (e) {
       erreurYoutube = e;
     }
@@ -57,7 +49,10 @@ export async function actualiser(
 
   // 2. Nouvelles vidéos. Les chaînes masquées sont tout de même relevées : le masquage est
   // un filtre d'affichage, l'utilisateur peut le retirer à tout moment.
-  const youtube = avecYoutube && !erreurYoutube
+  // Quota atteint ou panne de l'API : les flux RSS, eux, répondent toujours. Seule une
+  // session close arrête YouTube.
+  const sessionClose = erreurYoutube instanceof Error && erreurYoutube.message === 'NON_CONNECTE';
+  const youtube = avecYoutube && !sessionClose
     ? chaines.filter((c) => c.plateforme === 'youtube')
     : [];
   // Un compte Vimeo lié a déjà livré les vidéos de ses auteurs, en une seule requête.
@@ -81,7 +76,7 @@ export async function actualiser(
   }
 
   // 3. Durées YouTube manquantes (sert aussi au filtre Shorts)
-  if (youtube.length > 0) {
+  if (youtube.length > 0 && !erreurYoutube) {
     try {
       const sansDuree = await db.videosSansDuree(300);
       if (sansDuree.length > 0) {

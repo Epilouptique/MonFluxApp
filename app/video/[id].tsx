@@ -69,6 +69,9 @@ export default function Lecteur() {
   const dejaMarquee = useRef(false);
   /** La lecture a réellement commencé : sans cela, un « terminé » n'en est pas un. */
   const aJoue = useRef(false);
+  /** Le plein écran automatique ne vaut qu'au démarrage. Le lecteur signale « en lecture »
+   *  après chaque pause ou mise en mémoire : il annulerait sinon le mode réduit. */
+  const agrandie = useRef(false);
   const estShort = video != null && estVerticale(video);
 
   /**
@@ -121,12 +124,9 @@ export default function Lecteur() {
     })();
   }, [id, revision]);
 
-  /** Sortie du plein écran : retour à la liste en lancement direct, puisque c'est de
-   *  là qu'on vient et qu'il n'y a rien à faire sur l'écran intermédiaire. */
-  const quitterPleinEcran = useCallback(() => {
-    if (lancerDirect) router.back();
-    else setPleinEcran(false);
-  }, [lancerDirect, router]);
+  /** Mode réduit : la vidéo continue en petit, titre et actions en dessous. Le lecteur
+   *  n'est pas remonté, seul son cadre change : la lecture n'est pas interrompue. */
+  const reduire = useCallback(() => setPleinEcran(false), []);
 
   /**
    * Bouton retour matériel d'Android, qui n'a pas d'équivalent sur iPhone. En plein
@@ -136,11 +136,11 @@ export default function Lecteur() {
   useEffect(() => {
     if (Platform.OS !== 'android' || !pleinEcran) return;
     const abonnement = BackHandler.addEventListener('hardwareBackPress', () => {
-      quitterPleinEcran();
+      reduire();
       return true;
     });
     return () => abonnement.remove();
-  }, [pleinEcran, quitterPleinEcran]);
+  }, [pleinEcran, reduire]);
 
   const marquerVue = useCallback(async () => {
     if (dejaMarquee.current || !id) return;
@@ -242,9 +242,12 @@ export default function Lecteur() {
                     // et c'est le moment de passer en grand.
                     setMessage(null);
                     // Sauf avec un lecteur d'écran, à qui il cacherait titre et actions.
-                    void AccessibilityInfo.isScreenReaderEnabled().then(
-                      (actif) => !actif && !pageSite && setPleinEcran(true),
-                    );
+                    if (!agrandie.current) {
+                      agrandie.current = true;
+                      void AccessibilityInfo.isScreenReaderEnabled().then(
+                        (actif) => !actif && !pageSite && setPleinEcran(true),
+                      );
+                    }
                   }
                 }
                 if (m.type === 'erreur') setMessage(messageErreur(m.code ?? 0));
@@ -285,10 +288,10 @@ export default function Lecteur() {
         )}
         {pleinEcran ? (
           <Pressable
-            onPress={quitterPleinEcran}
+            onPress={reduire}
             hitSlop={16}
             style={[s.commande, s.sortie]}
-            accessibilityLabel="Quitter le plein écran"
+            accessibilityLabel="Réduire"
             accessibilityRole="button"
           >
             <Ionicons name="contract-outline" size={28} color="#FFF" />

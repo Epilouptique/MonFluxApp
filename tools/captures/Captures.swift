@@ -41,6 +41,14 @@ final class Captures: XCTestCase {
     toucher("Ajouter un compte"); noter("ajouter")
     toucher("Fermer")
     toucher("Mon Flux")
+    toucher("À revoir"); noter("revoir")
+    toucher("Trier et filtrer"); noter("filtre")
+    toucher("Dailymotion"); toucher("Plus anciennes"); noter("filtre-actif")
+    toucher("Dailymotion"); toucher("Plus récentes"); toucher("Fermer")
+    toucher("Les Shorts")
     toucher("Réglages"); noter("reglages")
+    // Le réglage retire l'onglet où l'on se trouve : on doit revenir au flux.
+    app.switches["Shorts mélangés"].firstMatch.tap(); noter("reglages-melanges")
+    toucher("Fermer"); noter("flux-melange")
   }
 }

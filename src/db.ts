@@ -6,7 +6,8 @@
 // La purge ne touche jamais la table etats, c'est tout l'intérêt de cette séparation.
 
 import * as SQLite from 'expo-sqlite';
-import type { Chaine, VideoAffichee, VideoRelevee } from './types';
+import type { Plateforme } from './plateformes';
+import type { Chaine, Ordre, VideoAffichee, VideoRelevee } from './types';
 
 const NOM = 'monflux.db';
 /** Durée de conservation du cache YouTube (règles API : 30 jours). */
@@ -291,6 +292,10 @@ type OptionsFlux = {
   chaineId?: string;
   /** Mode « À regarder » : uniquement les vidéos enregistrées. */
   enregistreesSeules?: boolean;
+  /** Mode « À revoir » : uniquement les vidéos déjà vues. */
+  vuesSeules?: boolean;
+  ordre?: Ordre;
+  exclues?: Plateforme[];
   limite?: number;
 };
 
@@ -322,28 +327,55 @@ export async function lireVideo(id: string): Promise<VideoAffichee | null> {
 
 export async function listerFlux(o: OptionsFlux): Promise<VideoAffichee[]> {
   const db = await ouvrir();
-  // Une vidéo ajoutée par lien, sans sa chaîne, n'existe que dans « À regarder ».
-  const conditions: string[] = [
-    'c.masquee = 0',
-    '(c.suivie = 1 OR e.enregistree_le IS NOT NULL)',
-  ];
+  const conditions: string[] = ['c.masquee = 0'];
   const params: (string | number)[] = [];
   if (o.shortsSeuls) conditions.push('v.est_short = 1');
   else if (!o.afficherShorts) conditions.push('(v.est_short IS NULL OR v.est_short = 0)');
-  if (!o.afficherVues && !o.enregistreesSeules) conditions.push('e.vue_le IS NULL');
+  if (o.vuesSeules) conditions.push('e.vue_le IS NOT NULL');
+  else {
+    // Une vidéo ajoutée par lien, sans sa chaîne, n'existe que dans « À regarder », puis
+    // dans « À revoir » une fois vue.
+    conditions.push('(c.suivie = 1 OR e.enregistree_le IS NOT NULL)');
+    if (!o.afficherVues && !o.enregistreesSeules) conditions.push('e.vue_le IS NULL');
+  }
   if (o.chaineId) {
     conditions.push('v.chaine_id = ?');
     params.push(o.chaineId);
   }
   if (o.enregistreesSeules) conditions.push('e.enregistree_le IS NOT NULL');
-  params.push(o.limite ?? 300);
+  if (o.exclues?.length) {
+    conditions.push(`v.plateforme NOT IN (${o.exclues.map(() => '?').join(', ')})`);
+    params.push(...o.exclues);
+  }
+  // « Récente » suit la liste : gardée, vue ou parue récemment.
+  const date = o.enregistreesSeules ? 'e.enregistree_le' : o.vuesSeules ? 'e.vue_le' : 'v.publie_le';
+  // Durée inconnue (null) ou vidéo disparue (0) : en dernier, dans les deux sens.
+  const sansDuree = 'COALESCE(v.duree_s, 0) = 0';
+  const tri: Record<Ordre, string> = {
+    recentes: `${date} DESC`,
+    anciennes: `${date} ASC`,
+    courtes: `${sansDuree}, v.duree_s ASC, ${date} DESC`,
+    longues: `${sansDuree}, v.duree_s DESC, ${date} DESC`,
+  };
+  // « À revoir » promet toutes les vidéos vues : son plafond est donc bien plus haut.
+  params.push(o.limite ?? (o.vuesSeules ? 5000 : 300));
   return db.getAllAsync<VideoAffichee>(
     `SELECT ${COLONNES_VIDEO}
      WHERE ${conditions.join(' AND ')}
-     ORDER BY ${o.enregistreesSeules ? 'e.enregistree_le DESC' : 'v.publie_le DESC'}
+     ORDER BY ${tri[o.ordre ?? 'recentes']}
      LIMIT ?`,
     params,
   );
+}
+
+/** Plateformes dont des vidéos sont en mémoire : les seules à proposer au filtre. */
+export async function listerSources(): Promise<Plateforme[]> {
+  const db = await ouvrir();
+  const lignes = await db.getAllAsync<{ plateforme: Plateforme }>(
+    `SELECT DISTINCT v.plateforme FROM videos v JOIN chaines c ON c.id = v.chaine_id
+     WHERE c.masquee = 0`,
+  );
+  return lignes.map((l) => l.plateforme);
 }
 
 /* -------------------------------------------------------------------- états */

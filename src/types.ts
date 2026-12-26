@@ -58,3 +58,14 @@ export type VideoAffichee = Video & {
   vueLe: number | null;
   enregistreeLe: number | null;
 };
+
+export type Ordre = 'recentes' | 'anciennes' | 'courtes' | 'longues';
+
+/** Tri et sources choisis par le bouton de filtre, communs aux listes de vidéos. */
+export type Filtre = {
+  ordre: Ordre;
+  /** Sources écartées, et non retenues : une source ajoutée plus tard apparaît d'emblée. */
+  exclues: Plateforme[];
+};
+
+export const FILTRE_NEUTRE: Filtre = { ordre: 'recentes', exclues: [] };

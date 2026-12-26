@@ -75,6 +75,45 @@ describe('filtres du flux', () => {
     expect(ids(flux)).toEqual(['courte']);
   });
 
+  it('« À revoir » mêle vidéos et Shorts vus, le dernier regardé en tête', async () => {
+    await garnir();
+    const revoir = { afficherShorts: true, afficherVues: true, vuesSeules: true };
+    expect(await db.listerFlux(revoir)).toEqual([]);
+    const horloge = jest.spyOn(Date, 'now');
+    horloge.mockReturnValue(10);
+    await db.marquerVue('longue', true);
+    horloge.mockReturnValue(20);
+    await db.marquerVue('courte', true);
+    horloge.mockRestore();
+    expect(ids(await db.listerFlux(revoir))).toEqual(['courte', 'longue']);
+    expect(ids(await db.listerFlux({ ...revoir, ordre: 'anciennes' }))).toEqual(['longue', 'courte']);
+  });
+
+  it('trie par durée, les durées inconnues en dernier', async () => {
+    await garnir();
+    await db.enregistrerVideos([
+      { id: 'inconnue', chaineId: 'UC_A', titre: 'Sans durée', publieLe: 3000, miniature: null },
+    ]);
+    const tout = { afficherShorts: true, afficherVues: true };
+    expect(ids(await db.listerFlux({ ...tout, ordre: 'courtes' }))).toEqual(['courte', 'longue', 'inconnue']);
+    expect(ids(await db.listerFlux({ ...tout, ordre: 'longues' }))).toEqual(['longue', 'courte', 'inconnue']);
+  });
+
+  it('écarte les sources décochées, et ne propose que celles présentes', async () => {
+    await garnir();
+    await db.enregistrerChaines([
+      { id: 'dm:b', titre: 'B', avatar: null, plateforme: 'dailymotion', adresse: 'b' },
+      { id: 'vm:c', titre: 'Sans vidéo', avatar: null, plateforme: 'vimeo', adresse: 'c' },
+    ]);
+    await db.enregistrerVideos([
+      { id: 'dm:v', chaineId: 'dm:b', titre: 'V', publieLe: 1, miniature: null, plateforme: 'dailymotion' },
+    ]);
+    expect((await db.listerSources()).sort()).toEqual(['dailymotion', 'youtube']);
+    const tout = { afficherShorts: true, afficherVues: true };
+    expect(ids(await db.listerFlux({ ...tout, exclues: ['youtube'] }))).toEqual(['dm:v']);
+    expect(await db.listerFlux({ ...tout, exclues: ['youtube', 'dailymotion'] })).toEqual([]);
+  });
+
   it('montre une vidéo enregistrée même déjà vue', async () => {
     // « À regarder » est une liste voulue par l'utilisateur : le filtre des vues ne doit
     // pas y faire disparaître ce qu'il y a lui-même rangé.

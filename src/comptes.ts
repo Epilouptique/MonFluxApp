@@ -40,7 +40,6 @@ class Refus extends ErreurSource {}
 export class CodeRequis extends ErreurSource {}
 
 const PLATEFORMES: PlateformeCompte[] = ['dailymotion', 'vimeo', 'peertube'];
-const FRAICHEUR_MS = 24 * 3600 * 1000;
 const CLE_JETONS = 'peertube_jetons';
 const cle = (p: PlateformeCompte) => `compte_${p}`;
 
@@ -179,12 +178,12 @@ function exclusif<R>(tache: () => Promise<R>): Promise<R> {
   return suite;
 }
 
-/** Une fois par jour, sauf Vimeo qui livre ses vidéos par cette voie. Ne lève jamais. */
+/** À chaque actualisation, pour voir aussitôt un nouvel abonnement. Ne lève jamais. */
 export async function actualiserComptes(): Promise<void> {
   for (const p of PLATEFORMES) {
     await exclusif(async () => {
       const c = (await lister()).find((x) => x.plateforme === p);
-      if (!c || (p !== 'vimeo' && Date.now() - c.luLe < FRAICHEUR_MS)) return;
+      if (!c) return;
       try {
         await relever(c);
       } catch (e) {

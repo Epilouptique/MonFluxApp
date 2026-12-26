@@ -1,7 +1,6 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
 // Liste chronologique partagée par tous les onglets. Chaque onglet déclare lui-même
-// ce qu'il montre : il n'y a plus de réglage global d'affichage qui viendrait le
-// contredire.
+// ce qu'il montre ; le filtre de l'en-tête (tri, sources) s'applique par-dessus.
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -11,7 +10,7 @@ import * as db from '../db';
 import { useEtat } from '../etat';
 import { adressePublique, seulementAilleurs } from '../lecteurs';
 import { T } from '../theme';
-import type { VideoAffichee } from '../types';
+import { FILTRE_NEUTRE, type VideoAffichee } from '../types';
 import BoutonAjout from './BoutonAjout';
 import VignetteVideo from './VignetteVideo';
 import VignetteGlissante from './VignetteGlissante';
@@ -22,6 +21,8 @@ type Props = {
   shortsSeuls?: boolean;
   chaineId?: string;
   enregistreesSeules?: boolean;
+  /** « À revoir » : uniquement les vidéos déjà vues. */
+  vuesSeules?: boolean;
   messageVide: string;
 };
 
@@ -31,11 +32,14 @@ export default function ListeVideos({
   shortsSeuls,
   chaineId,
   enregistreesSeules,
+  vuesSeules,
   messageVide,
 }: Props) {
   // L'avancée de la synchronisation n'est volontairement pas affichée : elle se
   // produit à chaque ouverture et n'appelle aucune décision de l'utilisateur.
-  const { revision, enCours, erreur, actualiser, signalerChangement } = useEtat();
+  const { revision, enCours, erreur, filtre, actualiser, signalerChangement } = useEtat();
+  // La page d'une chaîne n'a pas le bouton de filtre : elle ne doit pas en subir l'effet.
+  const { ordre, exclues } = chaineId ? FILTRE_NEUTRE : filtre;
   const router = useRouter();
   const [videos, setVideos] = useState<VideoAffichee[]>([]);
   const [charge, setCharge] = useState(false);
@@ -52,6 +56,9 @@ export default function ListeVideos({
         shortsSeuls,
         chaineId,
         enregistreesSeules,
+        vuesSeules,
+        ordre,
+        exclues,
       });
       if (abandonne) return;
       setVideos(liste);
@@ -60,7 +67,17 @@ export default function ListeVideos({
     return () => {
       abandonne = true;
     };
-  }, [afficherShorts, afficherVues, shortsSeuls, chaineId, enregistreesSeules, revision]);
+  }, [
+    afficherShorts,
+    afficherVues,
+    shortsSeuls,
+    chaineId,
+    enregistreesSeules,
+    vuesSeules,
+    ordre,
+    exclues,
+    revision,
+  ]);
 
   const basculerEnregistrement = useCallback(
     async (id: string) => {
@@ -111,6 +128,7 @@ export default function ListeVideos({
           >
             <VignetteVideo
               video={item}
+              attenuerVue={!vuesSeules}
               onOuvrir={() => void ouvrir(item)}
               onEnregistrer={() => void basculerEnregistrement(item.id)}
               onMarquerVue={() => void basculerVue(item)}
@@ -127,8 +145,8 @@ export default function ListeVideos({
         ListEmptyComponent={
           charge && !enCours ? (
             <View style={s.zoneVide}>
-              <Text style={s.vide}>{messageVide}</Text>
-              {chaineId || shortsSeuls ? null : <BoutonAjout />}
+              <Text style={s.vide}>{exclues.length > 0 ? 'Aucune vidéo' : messageVide}</Text>
+              {chaineId || shortsSeuls || vuesSeules || exclues.length > 0 ? null : <BoutonAjout />}
             </View>
           ) : (
             <></>

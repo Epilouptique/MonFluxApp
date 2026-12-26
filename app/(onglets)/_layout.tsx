@@ -1,13 +1,16 @@
 // Mon Flux - Hugo Vial-Jaime / Dahu-Concept - licence MIT, voir LICENSE
-// Cinq espaces, sans libellés. L'ordre place le flux au centre, sous l'icône de
-// l'application : c'est l'écran par défaut, celui qui ne montre que ce qui reste à voir.
+// Cinq espaces, sans libellés ; quatre quand les Shorts sont mélangés au flux. L'ordre place
+// le flux au centre, sous l'icône de l'application : c'est l'écran par défaut, celui qui ne
+// montre que ce qui reste à voir.
 // Les réglages ne sont plus un onglet mais un bouton dans l'en-tête : on y va rarement.
 
 import React from 'react';
-import { Image, Pressable, StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import BoutonFiltre from '../../src/composants/BoutonFiltre';
+import { useEtat } from '../../src/etat';
 import { T } from '../../src/theme';
 
 function BoutonReglages() {
@@ -40,7 +43,16 @@ function BoutonAjouter() {
   );
 }
 
+/** Le filtre n'a de sens que sur une liste de vidéos. */
+const DroiteListe = () => (
+  <View style={s.droite}>
+    <BoutonFiltre />
+    <BoutonReglages />
+  </View>
+);
+
 export default function Onglets() {
+  const { shortsMelanges } = useEtat();
   // Android dessine désormais sous la barre de navigation système : sans cette marge,
   // les icônes se retrouvent derrière la barre de gestes. Sur iPhone, l'encoche du bas
   // produit le même besoin, avec une autre valeur.
@@ -52,7 +64,7 @@ export default function Onglets() {
         headerTintColor: T.texte,
         headerShadowVisible: false,
         headerLeft: () => <BoutonAjouter />,
-        headerRight: () => <BoutonReglages />,
+        headerRight: DroiteListe,
         tabBarShowLabel: false,
         tabBarStyle: {
           backgroundColor: T.fond,
@@ -68,12 +80,12 @@ export default function Onglets() {
       }}
     >
       <Tabs.Screen
-        name="tous"
+        name="revoir"
         options={{
-          title: 'La totale',
-          tabBarAccessibilityLabel: 'La totale',
+          title: 'À revoir',
+          tabBarAccessibilityLabel: 'À revoir',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="albums-outline" color={color as string} size={size} />
+            <Ionicons name="time-outline" color={color as string} size={size} />
           ),
         }}
       />
@@ -110,6 +122,8 @@ export default function Onglets() {
         name="shorts"
         options={{
           title: 'Les Shorts',
+          // null retire l'onglet de la barre.
+          href: shortsMelanges ? null : undefined,
           tabBarAccessibilityLabel: 'Les Shorts',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="phone-portrait-outline" color={color as string} size={size} />
@@ -120,6 +134,7 @@ export default function Onglets() {
         name="chaines"
         options={{
           title: 'Mes abonnements',
+          headerRight: () => <BoutonReglages />,
           tabBarAccessibilityLabel: 'Mes abonnements',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people-outline" color={color as string} size={size} />
@@ -132,6 +147,7 @@ export default function Onglets() {
 
 const s = StyleSheet.create({
   reglages: { paddingHorizontal: T.espace },
+  droite: { flexDirection: 'row', alignItems: 'center' },
   // Plus grande que les pictogrammes voisins : c'est l'écran principal, et une image
   // pleine paraît plus petite qu'un trait à dimensions égales.
   icone: { width: 38, height: 38, borderRadius: 9 },
