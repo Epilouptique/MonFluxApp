@@ -232,7 +232,9 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
-## Version 1.1 — prête, non envoyée
+## Version 1.1 — fiche en brouillon, non envoyée
+
+Textes et captures enregistrés en brouillon le 26/12/2026 ; public cible 18+ et annonces vérifiés.
 
 Marche à suivre complète : `docs/sortie-1.1.md`.
 
