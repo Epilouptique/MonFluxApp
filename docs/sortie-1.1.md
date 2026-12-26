@@ -4,6 +4,10 @@ Ce qui revient à Hugo, dans l'ordre. Pas avant le 1er janvier 2027 : le quota d
 gratuit est épuisé jusque-là. Textes à copier : `docs/app-store.md` (section « Version 1.1 »)
 et `fastlane/metadata/android/fr-FR/`.
 
+**À faire avant l'étape 3** : les visuels `docs/app-store` et `docs/play-store` 02 à 06 datent
+d'avant les retouches du 26/12/2026 (vignettes, barre d'onglets, bouton de filtre). À régénérer
+avec `tools/generateur-captures.py`, à partir des images des workflows « Captures ».
+
 ## 1. Construire
 
 Dans un terminal, dossier `C:\Dev\MonFluxApp` :
@@ -26,7 +30,8 @@ Android en test interne dans la Play Console. Rien n'est public à ce stade.
 3. Lire une vidéo de chacune : image nette (surtout Bluesky), son, puis retour à la liste à
    la fin.
 4. Bouton +, **Dailymotion**, son nom d'utilisateur. Lire une vidéo : la page tient dans la
-   largeur de l'écran, le consentement peut être refusé, la vidéo passe en « Vue ».
+   largeur de l'écran, le consentement peut être refusé, la vidéo passe en « Vue »
+   et la liste revient à la fin.
 5. Lire une vidéo YouTube et un Short. Toucher le bouton en bas à droite du plein écran : la
    vidéo continue en petit, titre et boutons dessous.
 6. S'abonner à une chaîne sur YouTube, tirer la liste pour actualiser : la chaîne apparaît.

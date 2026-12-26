@@ -183,6 +183,13 @@ et l'application importe les abonnements (`comptes.ts`, un compte par plateforme
   le nom de la plateforme, sur les vignettes hors YouTube et sur tout écran de lecture. Voir
   `docs/regles-youtube.md`.
 
+Essayé le 26/12/2026 : écrans, filtre et « Shorts mélangés » sur émulateur Android 15 ; mode
+réduit sur simulateur iPhone. La correction de l'onglet affiché au moment où il disparaît est
+venue après l'essai iPhone : vérifiée sur Android seulement. Sur ce même essai, le retour à la
+liste en fin de vidéo Dailymotion n'est pas arrivé dans les 130 secondes : à revoir sur un vrai
+iPhone. L'essai Android se relance par le workflow « Captures Android »
+(`tools/captures/android.py`).
+
 ## Fin de vidéo : retour à la liste (1.1)
 
 À l'état « terminé », l'écran se ferme, que le lancement direct soit actif ou non. Le
