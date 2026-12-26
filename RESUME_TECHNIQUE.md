@@ -174,7 +174,8 @@ et l'application importe les abonnements (`comptes.ts`, un compte par plateforme
 - **Filtre** (`BoutonFiltre.tsx`) : commun aux listes, conservé d'une ouverture à l'autre, sans
   effet sur la page d'une chaîne. On enregistre les sources écartées, pas les retenues : une source
   ajoutée plus tard apparaît d'emblée. « Récente » suit la liste : parue, gardée ou vue.
-- **Shorts mélangés** : l'onglet disparaît (`href: null`), le flux et les pages de chaîne
+- **Shorts mélangés** : l'onglet disparaît de la barre (l'écran reste, `href: null`
+  renverrait au premier onglet), le flux et les pages de chaîne
   montrent les Shorts.
 - **Soutien** (`soutien.ts`) : Ko-fi est absent sur iPhone, la règle 3.1.1 de l'App Store
   imposant l'achat intégré pour les pourboires. Même choix que DoomName.

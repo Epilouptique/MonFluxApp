@@ -95,5 +95,7 @@ toucher("Réglages"); noter("reglages")
 toucher("Shorts mélangés"); noter("reglages-melanges")
 shell("input keyevent BACK"); time.sleep(2)
 noter("flux-melange")
+if not trouver("Mon Flux") or trouver("Les Shorts"):
+    echecs.append("retour au flux, sans onglet Shorts")
 print("Échecs :", echecs or "aucun")
 sys.exit(1 if echecs else 0)

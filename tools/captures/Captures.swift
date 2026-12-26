@@ -50,5 +50,7 @@ final class Captures: XCTestCase {
     // Le réglage retire l'onglet où l'on se trouve : on doit revenir au flux.
     app.switches["Shorts mélangés"].firstMatch.tap(); noter("reglages-melanges")
     toucher("Fermer"); noter("flux-melange")
+    XCTAssertTrue(app.staticTexts["Mon Flux"].firstMatch.exists, "Pas revenu au flux")
+    XCTAssertFalse(app.buttons["Les Shorts"].firstMatch.isHittable, "L'onglet Shorts est resté")
   }
 }

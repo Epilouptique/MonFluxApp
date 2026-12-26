@@ -122,8 +122,9 @@ export default function Onglets() {
         name="shorts"
         options={{
           title: 'Les Shorts',
-          // null retire l'onglet de la barre.
-          href: shortsMelanges ? null : undefined,
+          // Retiré de la barre seulement. « href: null » retire l'écran lui-même : s'il est
+          // affiché, le navigateur se rabat sur le premier onglet au lieu du flux.
+          tabBarItemStyle: shortsMelanges ? { display: 'none' } : undefined,
           tabBarAccessibilityLabel: 'Les Shorts',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="phone-portrait-outline" color={color as string} size={size} />
