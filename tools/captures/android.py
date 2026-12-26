@@ -71,7 +71,7 @@ adb("wait-for-device")
 # Même format que les captures de la 1.0 : 1080 pixels de large, 420 points par pouce.
 shell("wm size 1080x2400; wm density 420; settings put global window_animation_scale 0")
 print(adb("install", "-r", apk).decode())
-uid = re.search(r"userId=(\d+)", shell(f"dumpsys package {PAQUET}")).group(1)
+uid = shell(f"stat -c %u /data/data/{PAQUET}").strip()
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "base.py"), "monflux.db"], check=True)
 shell(f"mkdir -p {BASES}")
 adb("push", "monflux.db", f"{BASES}/monflux.db")
