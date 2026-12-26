@@ -301,7 +301,7 @@ Les points de terminaison appelés, et eux seuls :
 
 | Point de terminaison | Usage | Coût | Fréquence |
 | --- | --- | --- | --- |
-| `subscriptions.list` | récupérer les abonnements de l'utilisateur | 1 unité par page de 50 | une fois par jour au plus |
+| `subscriptions.list` | récupérer les abonnements de l'utilisateur | 1 unité par page de 50 | à chaque ouverture depuis la 1.1 (une fois par jour au plus dans le texte envoyé le 07/12/2026) |
 | `videos.list` (`contentDetails`, `player`) | durée et format, pour distinguer les Shorts | 1 unité par lot de 50 | seulement pour les vidéos de durée inconnue |
 
 Aucun appel à `search.list`. Consommation typique d'une ouverture : 1 à 3 unités.

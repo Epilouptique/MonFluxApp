@@ -230,12 +230,13 @@ Mise à jour du premier point d'exposition. Le guide demande de ne pas fusionner
 données de l'API avec d'autres et, si elles sont côte à côte, que la différence soit claire.
 Une liste qui mêle YouTube, Dailymotion, Vimeo et d'autres rend cette exigence concrète. Réponse :
 
-- **chaque vignette porte le nom de sa plateforme**, sauf celles de YouTube : les réglages
-  précisent que « sans nom » veut dire YouTube, et l'écran de lecture le nomme toujours ;
+- **chaque vignette porte le nom de sa plateforme**, sauf celles de YouTube, et l'écran de
+  lecture le nomme toujours ;
 - aucune donnée n'est croisée, comparée ni calculée entre plateformes ;
-- les réglages énoncent la provenance en une phrase (allégée le 23/12/2026 à la demande du
-  propriétaire ; le détail et les 30 jours de conservation restent dans la politique de
-  confidentialité) ;
+- la phrase des réglages sur la provenance, dernier reste de la mesure du 24/11, a été
+  retirée le 26/12/2026 à la demande du propriétaire. Le détail et les 30 jours de conservation
+  restent dans la politique de confidentialité. Ce point est donc un peu plus exposé : si un
+  examinateur le relevait, afficher « YouTube » sur ses vignettes comme pour les autres y répond ;
 - se déconnecter de Google efface toutes les données YouTube, et elles seules.
 
 Une lecture stricte pourrait encore viser la liste commune elle-même. À l'inverse, réunir

@@ -4,4 +4,6 @@ Les vidéos Dailymotion se lisent dans l'application.
 Gardez une vidéo TikTok pour plus tard.
 Expérimental : ajoutez le flux RSS d'un compte TikTok.
 Le compte Google devient facultatif.
-À la fin d'une vidéo, retour automatique à la liste.
+Tri, choix des sources, Shorts mélangés au flux si vous voulez.
+Onglet « À revoir » : vos vidéos déjà vues.
+À la fin d'une vidéo, retour à la liste.

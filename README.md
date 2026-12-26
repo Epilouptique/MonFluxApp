@@ -32,7 +32,7 @@ pas pour ce projet** : Google refuse son URL de retour OAuth côté iOS, et il n
 pas le SDK natif exigé côté Android. Il faut un build de développement.
 
 ```bat
-npm run verifier      :: tsc --noEmit + eslint + jest (126 tests)
+npm run verifier      :: tsc --noEmit + eslint + jest (154 tests)
 npm run lint          :: eslint seul
 npm run doctor        :: expo-doctor
 node tools/icones.mjs :: régénère les icônes
@@ -103,13 +103,14 @@ vidéos se lisent dans le lecteur officiel de TikTok.
 
 | Onglet | Contenu |
 | --- | --- |
-| La totale | Tout ce qui a été récupéré, déjà vu et Shorts compris. |
+| À revoir | Toutes les vidéos déjà vues, Shorts compris, la dernière regardée en tête. |
 | À regarder | Vidéos enregistrées pour plus tard. |
-| Flux | Au centre, sous l'icône : ce qui reste à voir. Ni vues, ni Shorts. |
-| Les Shorts | Les Shorts, isolés du flux. |
+| Flux | Au centre, sous l'icône : ce qui reste à voir. Ni vues, ni Shorts, sauf réglage « Shorts mélangés ». |
+| Les Shorts | Les Shorts, isolés du flux. L'onglet disparaît avec « Shorts mélangés ». |
 | Mes abonnements | Chaînes suivies, avec recherche, flux par chaîne, masquage, retrait. |
 
-Les réglages sont derrière le bouton « ⋯ » de l'en-tête. Glisser une vignette vers la
+Le bouton de filtre de l'en-tête trie les listes (date, durée) et choisit les sources. Les
+réglages sont derrière le bouton « ⋯ ». Glisser une vignette vers la
 droite l'enregistre, vers la gauche la marque comme vue. À la fin d'une vidéo, le lecteur
 se ferme et la liste revient.
 
@@ -125,8 +126,8 @@ synchronisation entre appareils.
 
 ## D'où viennent les données
 
-L'application le dit à l'utilisateur dans ses réglages, et chaque vidéo porte le nom de sa
-plateforme, sauf celles de YouTube :
+Chaque vidéo porte le nom de sa plateforme, sauf celles de YouTube ; l'écran de lecture la
+nomme toujours :
 
 | Donnée | Source | Conservation |
 | --- | --- | --- |
@@ -137,8 +138,9 @@ plateforme, sauf celles de YouTube :
 | Vimeo, autres sites | flux RSS publics | 30 jours |
 | Historique de lecture, « À regarder » | l'utilisateur lui-même | sans limite, local |
 
-Les flux RSS portent l'essentiel du trafic, ce qui maintient la consommation à 1 à
-3 unités de quota par ouverture, loin sous le plafond de 10 000 par jour. Les données
+Les flux RSS portent l'essentiel du trafic. Les abonnements sont relus à chaque ouverture, ce
+qui coûte une unité de quota par tranche de 50, plus une ou deux pour les durées : loin sous le
+plafond de 10 000 par jour. Les données
 venues de YouTube sont effacées de l'appareil au bout de 30 jours, comme l'exigent les
 règles de l'API ; les données de lecture sont celles de l'utilisateur et restent sur
 l'appareil sans limite de durée. L'analyse complète des règles développeur YouTube,

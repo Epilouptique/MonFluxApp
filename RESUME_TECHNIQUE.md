@@ -16,7 +16,7 @@ Trois options étaient sur la table (point 12 du cahier des charges).
 | --- | --- | --- | --- | --- |
 | API seule | `subscriptions.list` | `playlistItems.list`, 1 unité **par chaîne** | ~1 unité/chaîne/synchro | Coûteux : 150 chaînes = 150 unités par ouverture |
 | RSS seul | impossible (pas de flux des abonnements) | flux par chaîne, gratuit | 0 | Inapplicable : il faut connaître les identifiants de chaînes |
-| **Hybride** | `subscriptions.list` (1 unité/50 chaînes, une fois/jour) | **flux RSS publics**, gratuits | 1 à 3 unités/synchro | **Retenu** |
+| **Hybride** | `subscriptions.list` (1 unité/50 chaînes) | **flux RSS publics**, gratuits | 2 à 6 unités/synchro | **Retenu** |
 
 Conséquence : avec 10 000 unités gratuites par jour, le quota n'est plus un sujet.
 `videos.list` ne sert qu'aux **durées** des vidéos encore inconnues (1 unité par lot
@@ -152,6 +152,35 @@ et l'application importe les abonnements (`comptes.ts`, un compte par plateforme
   le Trousseau. Session refusée : les chaînes restent, la ligne demande de se reconnecter.
 - **Colonne `compte`** : une chaîne importée suit son compte, une chaîne ajoutée à la main
   reste quand on le délie. Une chaîne importée se masque, elle ne se retire pas.
+
+## Retouches d'avant sortie (1.1, 26/12/2026)
+
+- **Abonnements relus à chaque actualisation** (`sync.ts`, `comptes.ts`). Ils ne l'étaient
+  qu'une fois par jour : une chaîne suivie entre deux ouvertures pouvait rester invisible
+  jusqu'au lendemain. Coût : une unité de quota par 50 abonnements. Le quota de 10 000 est commun
+  à tous les utilisateurs, soit environ 2 000 ouvertures par jour ; au-delà, remettre un délai.
+- **Quota atteint** : les flux RSS, gratuits, sont relevés quand même. Seule une session close
+  arrête YouTube.
+- **Retour au premier plan** : actualisation si la précédente a plus de 15 minutes. Avant,
+  seul un vrai redémarrage de l'application en déclenchait une.
+- **Limite connue** : une chaîne YouTube dont on se désabonne reste suivie ici. On peut la
+  masquer. Les comptes Dailymotion et PeerTube, eux, retirent la chaîne.
+- **Mode réduit** : le bouton du plein écran ramène au cadre en petit, titre et actions
+  dessous, sans interrompre la lecture. Le plein écran automatique ne vaut qu'une fois par
+  vidéo (`agrandie`) : le lecteur signale « en lecture » après chaque pause, ce qui annulait
+  sinon la réduction. Le retour matériel d'Android fait de même.
+- **« À revoir »** remplace « La totale ». Les vidéos y restent tant que leur cache existe :
+  la purge des 30 jours imposée par YouTube s'y applique.
+- **Filtre** (`BoutonFiltre.tsx`) : commun aux listes, conservé d'une ouverture à l'autre, sans
+  effet sur la page d'une chaîne. On enregistre les sources écartées, pas les retenues : une source
+  ajoutée plus tard apparaît d'emblée. « Récente » suit la liste : parue, gardée ou vue.
+- **Shorts mélangés** : l'onglet disparaît (`href: null`), le flux et les pages de chaîne
+  montrent les Shorts.
+- **Soutien** (`soutien.ts`) : Ko-fi est absent sur iPhone, la règle 3.1.1 de l'App Store
+  imposant l'achat intégré pour les pourboires. Même choix que DoomName.
+- **Provenance des données** : la phrase des réglages est retirée à la demande de Hugo. Reste
+  le nom de la plateforme, sur les vignettes hors YouTube et sur tout écran de lecture. Voir
+  `docs/regles-youtube.md`.
 
 ## Fin de vidéo : retour à la liste (1.1)
 
@@ -428,8 +457,9 @@ inutilisée par un build de release.
      conservé et défendable, les autres paramètres sont documentés par Google.
    - *Fusion API / RSS* — **atténué.** Le guide interdit de fusionner des données API
      avec d'autres données et exige, quand elles sont présentées côte à côte, que la
-     différence soit claire pour l'utilisateur. L'écran de réglages énonce désormais la
-     provenance de chaque donnée. Une lecture stricte viserait la fusion elle-même :
+     différence soit claire pour l'utilisateur. Le nom de la plateforme figure sur les
+     vignettes hors YouTube et sur l'écran de lecture ; la phrase des réglages a été
+     retirée le 26/12/2026. Une lecture stricte viserait la fusion elle-même :
      la question est posée franchement dans la demande d'audit.
    - *Valeur indépendante* — **ouvert.** L'argument de vente est surtout soustractif.
      C'est une question de produit, tranchée par un examinateur et non par une règle.
@@ -447,7 +477,7 @@ inutilisée par un build de release.
 
 ## Tests
 
-`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 118 tests répartis sur
+`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 154 tests répartis sur
 les endroits où une erreur serait silencieuse et coûteuse :
 
 - `__tests__/rss.test.ts` — analyse du flux Atom, y compris le piège du `entry` unique
@@ -458,8 +488,8 @@ les endroits où une erreur serait silencieuse et coûteuse :
 - `__tests__/youtube.test.ts` — le réessai unique sur 401 et sa garde contre la boucle
   infinie, `quotaExceeded` distingué d'une panne ordinaire, la pagination des
   abonnements et son garde-fou, les vidéos disparues marquées à 0 ;
-- `__tests__/sync.test.ts` — l'économie de quota : abonnements redemandés une fois par
-  jour seulement, et surtout **une réponse vide n'écrase jamais les chaînes connues**,
+- `__tests__/sync.test.ts` — une chaîne suivie entre deux ouvertures apparaît dès la
+  suivante, le quota atteint n'arrête pas les flux gratuits, et surtout **une réponse vide n'écrase jamais les chaînes connues**,
   ce qui protège les abonnements d'un incident réseau ;
 - `__tests__/liens.test.ts`, `sources.test.ts` — reconnaissance des adresses, analyse des
   réponses réelles de chaque service, messages d'échec ;

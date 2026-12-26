@@ -227,8 +227,9 @@ CE QUE FAIT L'APPLICATION
 • Expérimental : lit le flux RSS d'un compte TikTok si vous en avez un, et range ses vidéos avec les Shorts
 • Classe les nouvelles vidéos par date de publication, sans algorithme de recommandation
 • Indique la plateforme de chaque vidéo
-• Masque les Shorts et formats courts du flux principal et les regroupe dans un onglet à part
-• Garde la trace de ce que vous avez déjà regardé
+• Regroupe les Shorts et formats courts dans un onglet à part, ou les mélange au flux si vous préférez
+• Trie par date ou par durée, et choisit les sources à afficher
+• Retrouve ce que vous avez déjà regardé, dans l'onglet « À revoir »
 • Permet de mettre une vidéo de côté pour plus tard
 • Lit les vidéos sans quitter l'application, dans le lecteur de chaque plateforme, puis revient à la liste
 • Pour Dailymotion, affiche la page de la vidéo, avec les publicités et suggestions de ce site
@@ -257,7 +258,9 @@ Les vidéos Dailymotion se lisent dans l'application.
 Gardez une vidéo TikTok pour plus tard.
 Expérimental : ajoutez le flux RSS d'un compte TikTok.
 Le compte Google devient facultatif.
-À la fin d'une vidéo, retour automatique à la liste.
+Tri, choix des sources, Shorts mélangés au flux si vous voulez.
+Onglet « À revoir » : vos vidéos déjà vues.
+À la fin d'une vidéo, retour à la liste.
 ```
 
 Notes d'examen, à mettre **à la place** de celles de la 1.0 (la vérification Google est
