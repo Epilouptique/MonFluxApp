@@ -6,8 +6,7 @@ Ce qui revient à Hugo, dans l'ordre. Textes à copier, si besoin : `docs/app-st
 **État au 26/12/2026 au soir** :
 
 - Android 1.1.0 (code 5, build EAS `580fb3c0-c517-4783-aad7-cbf9da89ac87`) et nouvelle fiche
-  **envoyés en production le 26/12/2026**, sans phase de test, à la demande de Hugo. Sortie
-  automatique dès l'approbation de Google ;
+  **publiés sur le Play Store le 26/12/2026**, sans phase de test, à la demande de Hugo ;
 - iOS : dernier build 1.1.0 (8) du 24/12, sans les retouches du 26/12. Quota de builds iOS
   gratuits épuisé jusqu'au 1er janvier 2027 ;
 - App Store Connect : version 1.1.0 créée, textes, captures et notes d'examen enregistrés.
@@ -55,7 +54,7 @@ d'examen. Vérifié le 26/12 : classification 16+, trois pays exclus.
 
 ## 4. Play Console
 
-Tout est envoyé (26/12/2026). Rien à faire, sauf refus de Google par courriel.
+Publié le 26/12/2026. Rien à faire.
 
 ## 5. Après la sortie
 

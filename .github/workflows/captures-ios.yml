@@ -51,7 +51,8 @@ jobs:
           rm -f "$DOSSIER"/monflux.db*
           python3 tools/captures/base.py "$DOSSIER/monflux.db" vide
           xcodebuild test -project tools/captures/Captures.xcodeproj -scheme Captures -destination "id=$U" \
-            -only-testing:Captures/Lectures -resultBundlePath lectures.xcresult CODE_SIGN_IDENTITY=- | tail -n 60 || true
+            -only-testing:Captures/Lectures -resultBundlePath lectures.xcresult CODE_SIGN_IDENTITY=- > lectures.log || true
+          grep -E 'error:|Test Case' lectures.log || true
           xcrun xcresulttool export attachments --path lectures.xcresult --output-path sortie/lectures
           # Témoin : la même vidéo dans Safari. Si elle y reste noire, le simulateur est en cause.
           xcrun simctl terminate "$U" fr.dahuconcept.monflux || true
