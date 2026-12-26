@@ -4,10 +4,6 @@ Ce qui revient à Hugo, dans l'ordre. Pas avant le 1er janvier 2027 : le quota d
 gratuit est épuisé jusque-là. Textes à copier : `docs/app-store.md` (section « Version 1.1 »)
 et `fastlane/metadata/android/fr-FR/`.
 
-**À faire avant l'étape 3** : les visuels `docs/app-store` et `docs/play-store` 02 à 06 datent
-d'avant les retouches du 26/12/2026 (vignettes, barre d'onglets, bouton de filtre). À régénérer
-avec `tools/generateur-captures.py`, à partir des images des workflows « Captures ».
-
 ## 1. Construire
 
 Dans un terminal, dossier `C:\Dev\MonFluxApp` :
