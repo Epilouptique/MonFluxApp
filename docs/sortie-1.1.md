@@ -13,6 +13,11 @@ Ce qui revient à Hugo, dans l'ordre. Textes à copier, si besoin : `docs/app-st
   voir `docs/play-store.md`. Le build iOS de janvier portera donc aussi le numéro 1.2.0 ;
 - App Store Connect : version 1.1.0 créée, textes, captures et notes d'examen enregistrés.
 
+Essai iPhone sur simulateur du 28/12 : affichage « Flux » et réglages corrects. Une alerte :
+la fenêtre d'ajout Bluesky n'était pas fermée au bout de 40 s, mais le compte a bien été
+ajouté et sa vidéo lue. Cause non établie : à surveiller à l'étape 2. Le voyant GitHub reste
+vert même si cet essai échoue : lire le journal.
+
 ## 1. Construire
 
 À partir du 1er janvier, dans un terminal, dossier `C:\Dev\MonFluxApp` :
