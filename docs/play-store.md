@@ -232,6 +232,20 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
+## Version 1.2.0 — en préparation le 28/12/2026
+
+Affichage « Flux » et ouverture plus rapide. Nouveautés : `changelogs/6.txt`. Fiche, captures et
+déclarations inchangées.
+
+```
+eas build --platform android --profile production
+eas submit --platform android --latest
+```
+
+Puis, dans la Play Console : test interne → version 1.2.0 → « Promouvoir la version » →
+Production, coller les nouveautés, vérifier que Chine, Russie et Biélorussie restent exclues,
+envoyer pour examen.
+
 ## Version 1.1 — publiée le 26/12/2026
 
 AAB code 5, textes, captures et nouveautés. Public cible 18+, annonces et pays vérifiés.

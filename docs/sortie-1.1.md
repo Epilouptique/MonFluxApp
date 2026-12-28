@@ -9,8 +9,8 @@ Ce qui revient à Hugo, dans l'ordre. Textes à copier, si besoin : `docs/app-st
   **publiés sur le Play Store le 26/12/2026**, sans phase de test, à la demande de Hugo ;
 - iOS : dernier build 1.1.0 (8) du 24/12, sans les retouches du 26/12. Quota de builds iOS
   gratuits épuisé jusqu'au 1er janvier 2027 ;
-- l'affichage « Flux » et l'ouverture accélérée (28/12) sont dans `main`, **pas dans l'Android
-  publié** : il faudra une nouvelle version Android. Le build iOS de janvier les contiendra ;
+- l'affichage « Flux » et l'ouverture accélérée (28/12) forment la **1.2.0**, Android d'abord :
+  voir `docs/play-store.md`. Le build iOS de janvier portera donc aussi le numéro 1.2.0 ;
 - App Store Connect : version 1.1.0 créée, textes, captures et notes d'examen enregistrés.
 
 ## 1. Construire
@@ -50,7 +50,9 @@ Facultatif : Hugo ne veut pas de phase de test, il est encore le seul utilisateu
 Déjà fait : version 1.1.0, description, mots-clés, nouveautés, captures 01 à 07, notes
 d'examen. Vérifié le 26/12 : classification 16+, trois pays exclus.
 
-1. Mon Flux Vidéo → 1.1.0 → Build : choisir le nouveau build de janvier, pas le n° 8.
+0. Renommer la version 1.1.0 en **1.2.0** (champ « Version ») : le numéro doit être celui du
+   build. Ajouter aux nouveautés la première ligne de `changelogs/6.txt`.
+1. Mon Flux Vidéo → 1.2.0 → Build : choisir le nouveau build de janvier, pas le n° 8.
 2. Publication : réglée sur automatique après l'examen ; choisir « manuellement » pour garder
    la main.
 3. Vérifier que le compte de démonstration est toujours valable.
@@ -58,7 +60,7 @@ d'examen. Vérifié le 26/12 : classification 16+, trois pays exclus.
 
 ## 4. Play Console
 
-Publié le 26/12/2026. Rien à faire.
+1.1.0 publiée le 26/12/2026. Pour la 1.2.0 : `docs/play-store.md`.
 
 ## 5. Après la sortie
 

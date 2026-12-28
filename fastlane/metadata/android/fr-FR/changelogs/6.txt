@@ -1,0 +1,2 @@
+Nouvel affichage « Flux » : de grandes vignettes, à faire défiler vers le bas. À activer dans Réglages, Affichage.
+Les nouvelles vidéos apparaissent plus vite à l'ouverture.
