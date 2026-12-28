@@ -232,10 +232,10 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
-## Version 1.2.0 — envoyée en production le 28/12/2026
+## Version 1.2.0 — publiée le 28/12/2026
 
 AAB code 6, build EAS `0ced9587-f2b5-4251-afaf-65c442aa3b12`. Déploiement à 100 %,
-envoyé pour examen à la demande de Hugo ; publication automatique dès l'accord de Google.
+à la demande de Hugo ; publiée par Google quelques minutes après l'envoi.
 Chine, Russie et Biélorussie : non ciblées, vérifié avant l'envoi.
 
 Affichage « Flux » et ouverture plus rapide. Nouveautés : `changelogs/6.txt`. Fiche, captures et

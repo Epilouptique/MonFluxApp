@@ -65,7 +65,7 @@ d'examen. Vérifié le 26/12 : classification 16+, trois pays exclus.
 
 ## 4. Play Console
 
-1.1.0 publiée le 26/12/2026, 1.2.0 envoyée en production le 28/12 : `docs/play-store.md`.
+1.1.0 publiée le 26/12/2026, 1.2.0 publiée le 28/12 : `docs/play-store.md`.
 
 ## 5. Après la sortie
 
