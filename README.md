@@ -32,7 +32,7 @@ pas pour ce projet** : Google refuse son URL de retour OAuth côté iOS, et il n
 pas le SDK natif exigé côté Android. Il faut un build de développement.
 
 ```bat
-npm run verifier      :: tsc --noEmit + eslint + jest (156 tests)
+npm run verifier      :: tsc --noEmit + eslint + jest (165 tests)
 npm run lint          :: eslint seul
 npm run doctor        :: expo-doctor
 node tools/icones.mjs :: régénère les icônes
@@ -110,7 +110,9 @@ vidéos se lisent dans le lecteur officiel de TikTok.
 | Mes abonnements | Chaînes suivies, avec recherche, flux par chaîne, masquage, retrait. |
 
 Le bouton de filtre de l'en-tête trie les listes (date, durée) et choisit les sources. Les
-réglages sont derrière le bouton « ⋯ ». Glisser une vignette vers la
+réglages sont derrière le bouton « ⋯ ». Leur option « Affichage » présente toutes les listes de
+vidéos en lignes compactes (« Liste », par défaut) ou en grandes vignettes empilées sur toute la
+largeur (« Flux »). Glisser une vignette vers la
 droite l'enregistre, vers la gauche la marque comme vue. À la fin d'une vidéo, le lecteur
 se ferme et la liste revient.
 

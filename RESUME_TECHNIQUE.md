@@ -190,6 +190,43 @@ liste en fin de vidéo Dailymotion n'est pas arrivé dans les 130 secondes : à 
 iPhone. L'essai Android se relance par le workflow « Captures Android »
 (`tools/captures/android.py`).
 
+## Affichage « Flux » et temps de chargement (1.1, 28/12/2026)
+
+**Affichage** (`VignetteVideo.tsx`, réglage `affichage`) : « Liste » par défaut, ou « Flux »,
+l'image sur toute la largeur avec avatar, titre et date dessous. Un seul composant pour les deux :
+accessibilité, glissement et actions restent communs.
+
+- **Miniatures** : celle du flux RSS YouTube fait 480 points, floue en grand. On demande
+  `hq720.jpg` (`miniatureLarge`), absente des vieilles vidéos (404) : `ImageSure` revient alors à
+  l'ordinaire. Dailymotion reste en 360 : son adresse est signée, `/x720` répond 404.
+- **Shorts** : image verticale montrée entière (`entiere`) ; rognée au format large, elle perdait
+  les deux tiers.
+- **Marque-page** : voisin de la zone d'ouverture, jamais dedans. Une cale transparente de la
+  forme de l'image le place à hauteur du titre.
+- La liste est recréée au changement d'affichage (`key`) : les hauteurs mesurées ne valent plus.
+
+**Ce qui ralentissait l'ouverture**, trouvé à la relecture :
+
+- Rien ne s'affichait avant la toute dernière chaîne. Les 40 chaînes actives le plus récemment
+  (`chainesActives`) partent désormais pendant la lecture des abonnements, et s'affichent en
+  premier. Leurs durées sont demandées avant l'affichage, sinon les Shorts traverseraient le
+  flux. Coût : au pire une unité de quota de plus par ouverture.
+- YouTube et les autres plateformes se relevaient l'un après l'autre : en parallèle maintenant.
+- L'avancement, que rien n'affichait, redessinait tous les écrans à chaque chaîne relevée. Retiré.
+- Les écritures en base allaient une ligne par requête : 50 à la fois (`insererParLots`).
+- L'analyse des flux bloque l'interface ; les descriptions, deux tiers du texte, sont ôtées avant.
+  Mesuré sur PC sans compilation à la volée, comme Hermes : 12 ms par chaîne, puis 7,5.
+- Une relecture de la base redessinait toutes les vignettes : `reprendre` garde les objets
+  inchangés et chaque ligne est mémorisée. Sa date est passée à part, pour rester juste.
+- iOS redemandait chaque miniature, leurs adresses expirant en deux heures : `force-cache`.
+- Les requêtes YouTube n'avaient aucun délai limite ; une seule chaîne muette pouvait bloquer
+  l'actualisation. Elles passent par `charger`, comme les autres sources (15 s).
+
+Essayé le 28/12/2026 sur émulateur Android 17, base de démonstration : les deux affichages, tous
+les onglets, ouverture, marque-page, glissement, image de secours, réglage conservé au redémarrage.
+Pas encore essayé : iPhone (`Captures.swift` couvre le nouvel affichage), et le relevé par vagues
+avec un vrai compte Google, couvert par `sync.test.ts` seulement. Le gain n'est donc pas chronométré.
+
 ## Fin de vidéo : retour à la liste (1.1)
 
 À l'état « terminé », l'écran se ferme, que le lancement direct soit actif ou non. Le
@@ -485,7 +522,7 @@ inutilisée par un build de release.
 
 ## Tests
 
-`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 156 tests répartis sur
+`npm run verifier` = `tsc --noEmit`, puis `eslint .`, puis `jest`. 165 tests répartis sur
 les endroits où une erreur serait silencieuse et coûteuse :
 
 - `__tests__/rss.test.ts` — analyse du flux Atom, y compris le piège du `entry` unique
@@ -499,6 +536,7 @@ les endroits où une erreur serait silencieuse et coûteuse :
 - `__tests__/sync.test.ts` — une chaîne suivie entre deux ouvertures apparaît dès la
   suivante, le quota atteint n'arrête pas les flux gratuits, et surtout **une réponse vide n'écrase jamais les chaînes connues**,
   ce qui protège les abonnements d'un incident réseau ;
+- `__tests__/vignettes.test.ts` — une vidéo inchangée garde son objet, une vidéo modifiée non ;
 - `__tests__/liens.test.ts`, `sources.test.ts` — reconnaissance des adresses, analyse des
   réponses réelles de chaque service, messages d'échec ;
 - `__tests__/lecteurs.test.ts` — syntaxe des scripts servis à la WebView, où une faute

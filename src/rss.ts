@@ -4,6 +4,7 @@
 // des nouvelles vidéos ; l'API ne sert qu'aux abonnements et aux durées.
 
 import { XMLParser } from 'fast-xml-parser';
+import { charger } from './sources';
 
 const analyseur = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@' });
 
@@ -23,8 +24,14 @@ type Entree = {
   'media:group'?: { 'media:thumbnail'?: { '@url'?: string } };
 };
 
+/**
+ * Blocs dont rien n'est lu, retirés avant l'analyse : les descriptions font les deux tiers du
+ * flux. L'analyse bloque l'interface, et se répète pour chaque chaîne à chaque ouverture.
+ */
+const INUTILE = /<(media:description|media:community|author)>[\s\S]*?<\/\1>/g;
+
 export function analyserFlux(xml: string): EntreeRss[] {
-  const doc = analyseur.parse(xml) as { feed?: { entry?: Entree | Entree[] } };
+  const doc = analyseur.parse(xml.replace(INUTILE, '')) as { feed?: { entry?: Entree | Entree[] } };
   const brut = doc.feed?.entry;
   if (!brut) return [];
   const entrees = Array.isArray(brut) ? brut : [brut];
@@ -50,7 +57,7 @@ export function analyserFlux(xml: string): EntreeRss[] {
 /** Récupère et analyse le flux d'une chaîne. Renvoie [] si la chaîne est inaccessible. */
 export async function recupererFluxChaine(chaineId: string): Promise<EntreeRss[]> {
   const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(chaineId)}`;
-  const r = await fetch(url, { headers: { Accept: 'application/atom+xml' } });
+  const r = await charger(url, { headers: { Accept: 'application/atom+xml' } });
   if (!r.ok) return [];
   return analyserFlux(await r.text());
 }
@@ -62,11 +69,9 @@ export async function recupererFluxChaine(chaineId: string): Promise<EntreeRss[]
 export async function recupererFlux(
   chaineIds: string[],
   parallele = 6,
-  surAvancee?: (faits: number, total: number) => void,
 ): Promise<EntreeRss[]> {
   const sorties: EntreeRss[] = [];
   let index = 0;
-  let faits = 0;
   async function ouvrier(): Promise<void> {
     for (;;) {
       const i = index;
@@ -77,8 +82,6 @@ export async function recupererFlux(
       } catch {
         // Une chaîne injoignable ne doit pas faire échouer la synchronisation entière.
       }
-      faits += 1;
-      surAvancee?.(faits, chaineIds.length);
     }
   }
   await Promise.all(

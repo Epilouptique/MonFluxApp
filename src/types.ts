@@ -61,6 +61,9 @@ export type VideoAffichee = Video & {
 
 export type Ordre = 'recentes' | 'anciennes' | 'courtes' | 'longues';
 
+/** Présentation des listes de vidéos : lignes compactes, ou grandes vignettes empilées. */
+export type Affichage = 'liste' | 'flux';
+
 /** Tri et sources choisis par le bouton de filtre, communs aux listes de vidéos. */
 export type Filtre = {
   ordre: Ordre;

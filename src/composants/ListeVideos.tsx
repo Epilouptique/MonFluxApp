@@ -2,15 +2,17 @@
 // Liste chronologique partagée par tous les onglets. Chaque onglet déclare lui-même
 // ce qu'il montre ; le filtre de l'en-tête (tri, sources) s'applique par-dessus.
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Erreur } from '../accessibilite';
 import * as db from '../db';
 import { useEtat } from '../etat';
 import { adressePublique, seulementAilleurs } from '../lecteurs';
+import { dateRelative } from '../format';
 import { T } from '../theme';
 import { FILTRE_NEUTRE, type VideoAffichee } from '../types';
+import { reprendre } from '../vignettes';
 import BoutonAjout from './BoutonAjout';
 import VignetteVideo from './VignetteVideo';
 import VignetteGlissante from './VignetteGlissante';
@@ -26,6 +28,47 @@ type Props = {
   messageVide: string;
 };
 
+type PropsLigne = {
+  video: VideoAffichee;
+  grande: boolean;
+  attenuerVue: boolean;
+  /** Date affichée. Sert seulement à redessiner la ligne quand « il y a 3 h » n'est plus vrai. */
+  date: string;
+  onOuvrir: (video: VideoAffichee) => Promise<void>;
+  onEnregistrer: (id: string) => Promise<void>;
+  onMarquerVue: (video: VideoAffichee) => Promise<void>;
+};
+
+/** Une ligne n'est redessinée que si sa vidéo, sa date ou l'affichage change. */
+const Ligne = memo(function Ligne({
+  video,
+  grande,
+  attenuerVue,
+  onOuvrir,
+  onEnregistrer,
+  onMarquerVue,
+}: PropsLigne) {
+  const enregistrer = useCallback(() => void onEnregistrer(video.id), [onEnregistrer, video.id]);
+  const marquerVue = useCallback(() => void onMarquerVue(video), [onMarquerVue, video]);
+  return (
+    <VignetteGlissante
+      enregistree={video.enregistreeLe != null}
+      vue={video.vueLe != null}
+      onEnregistrer={enregistrer}
+      onMarquerVue={marquerVue}
+    >
+      <VignetteVideo
+        video={video}
+        grande={grande}
+        attenuerVue={attenuerVue}
+        onOuvrir={() => void onOuvrir(video)}
+        onEnregistrer={enregistrer}
+        onMarquerVue={marquerVue}
+      />
+    </VignetteGlissante>
+  );
+});
+
 export default function ListeVideos({
   afficherShorts = false,
   afficherVues = false,
@@ -35,9 +78,8 @@ export default function ListeVideos({
   vuesSeules,
   messageVide,
 }: Props) {
-  // L'avancée de la synchronisation n'est volontairement pas affichée : elle se
-  // produit à chaque ouverture et n'appelle aucune décision de l'utilisateur.
-  const { revision, enCours, erreur, filtre, actualiser, signalerChangement } = useEtat();
+  const { revision, enCours, erreur, filtre, affichage, actualiser, signalerChangement } = useEtat();
+  const grande = affichage === 'flux';
   // La page d'une chaîne n'a pas le bouton de filtre : elle ne doit pas en subir l'effet.
   const { ordre, exclues } = chaineId ? FILTRE_NEUTRE : filtre;
   const router = useRouter();
@@ -61,7 +103,7 @@ export default function ListeVideos({
         exclues,
       });
       if (abandonne) return;
-      setVideos(liste);
+      setVideos((affichees) => reprendre(affichees, liste));
       setCharge(true);
     })();
     return () => {
@@ -117,23 +159,20 @@ export default function ListeVideos({
     <View style={s.conteneur}>
       {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
       <FlatList
+        // Les hauteurs mesurées ne valent que pour un affichage : on repart d'une liste neuve.
+        key={affichage}
         data={videos}
         keyExtractor={(v) => v.id}
         renderItem={({ item }) => (
-          <VignetteGlissante
-            enregistree={item.enregistreeLe != null}
-            vue={item.vueLe != null}
-            onEnregistrer={() => void basculerEnregistrement(item.id)}
-            onMarquerVue={() => void basculerVue(item)}
-          >
-            <VignetteVideo
-              video={item}
-              attenuerVue={!vuesSeules}
-              onOuvrir={() => void ouvrir(item)}
-              onEnregistrer={() => void basculerEnregistrement(item.id)}
-              onMarquerVue={() => void basculerVue(item)}
-            />
-          </VignetteGlissante>
+          <Ligne
+            video={item}
+            grande={grande}
+            attenuerVue={!vuesSeules}
+            date={dateRelative(item.publieLe)}
+            onOuvrir={ouvrir}
+            onEnregistrer={basculerEnregistrement}
+            onMarquerVue={basculerVue}
+          />
         )}
         refreshControl={
           <RefreshControl
@@ -152,8 +191,10 @@ export default function ListeVideos({
             <></>
           )
         }
-        initialNumToRender={10}
-        windowSize={7}
+        // De quoi remplir l'écran, pas plus : trois grandes vignettes, ou dix lignes.
+        initialNumToRender={grande ? 3 : 10}
+        maxToRenderPerBatch={grande ? 3 : 10}
+        windowSize={grande ? 5 : 7}
       />
     </View>
   );

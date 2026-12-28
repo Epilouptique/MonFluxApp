@@ -31,6 +31,7 @@ beforeEach(() => {
   simule(db.listerChaines).mockResolvedValue([
     { id: 'UC_A', titre: 'A', avatar: null, masquee: 0, plateforme: 'youtube' },
   ] as never);
+  simule(db.chainesActives).mockResolvedValue(['UC_A'] as never);
   simule(db.enregistrerChaines).mockResolvedValue(undefined as never);
   simule(db.enregistrerVideos).mockResolvedValue(undefined as never);
   simule(db.enregistrerDurees).mockResolvedValue(undefined as never);
@@ -48,6 +49,7 @@ describe('abonnements YouTube', () => {
   it('une chaîne suivie entre deux ouvertures est relevée dès la suivante', async () => {
     const connues = [{ id: 'UC_A', titre: 'A', avatar: null, masquee: 0, plateforme: 'youtube' }];
     simule(db.listerChaines).mockImplementation((async () => [...connues]) as never);
+    simule(db.chainesActives).mockImplementation((async () => connues.map((c) => c.id)) as never);
     simule(db.enregistrerChaines).mockImplementation((async (l: { id: string }[]) => {
       for (const c of l) if (!connues.some((x) => x.id === c.id)) connues.push({ ...connues[0], ...c });
     }) as never);
@@ -59,7 +61,8 @@ describe('abonnements YouTube', () => {
       { id: 'UC_B', titre: 'B', avatar: null },
     ] as never);
     await actualiser();
-    expect(simule(recupererFlux).mock.calls[1][0]).toEqual(['UC_A', 'UC_B']);
+    // UC_A est relevée d'avance, UC_B dès que les abonnements l'ont révélée : une fois chacune.
+    expect(simule(recupererFlux).mock.calls.slice(1).map(([l]) => l)).toEqual([['UC_A'], ['UC_B']]);
   });
 
   it('quota atteint : les flux gratuits sont relevés quand même, puis l’erreur est signalée', async () => {
@@ -82,9 +85,10 @@ describe('abonnements YouTube', () => {
 describe('déroulé d’une actualisation', () => {
   it('s’arrête avant les flux quand aucune chaîne n’est connue', async () => {
     simule(db.listerChaines).mockResolvedValue([] as never);
+    simule(db.chainesActives).mockResolvedValue([] as never);
     const bilan = await actualiser();
     expect(bilan).toEqual({ chaines: 0, videos: 0, purgees: 0 });
-    expect(recupererFlux).not.toHaveBeenCalled();
+    expect(simule(recupererFlux).mock.calls.flatMap(([l]) => l)).toEqual([]);
     // Rien n'a été relevé : la date de synchronisation ne doit pas être posée.
     expect(reglages.has('derniere_synchro')).toBe(false);
   });
@@ -108,13 +112,44 @@ describe('déroulé d’une actualisation', () => {
     expect(reglages.has('derniere_synchro')).toBe(true);
   });
 
-  it('rend compte de l’avancement à chaque étape', async () => {
+  it('montre la première vague une fois ses durées connues, puis relève le reste', async () => {
+    const toutes = Array.from({ length: 60 }, (_, i) => `UC_${i}`);
+    simule(db.listerChaines).mockResolvedValue(
+      toutes.map((id) => ({ id, titre: id, masquee: 0, plateforme: 'youtube' })) as never,
+    );
+    simule(db.chainesActives).mockResolvedValue(toutes.slice(0, 40) as never);
     simule(db.videosSansDuree).mockResolvedValue(['v1'] as never);
-    const etapes: string[] = [];
-    await actualiser((a) => etapes.push(a.etape));
-    expect(etapes).toContain('Abonnements');
-    expect(etapes).toContain('Nouvelles vidéos');
-    expect(etapes).toContain('Durées');
+    const deroule: string[] = [];
+    simule(recupererFlux).mockImplementation((async (l: string[]) => {
+      deroule.push(`flux ${l.length}`);
+      return [];
+    }) as never);
+    simule(db.enregistrerDurees).mockImplementation((async () => {
+      deroule.push('durées');
+    }) as never);
+    await actualiser(true, () => deroule.push('affichage'));
+    // Sans les durées, les Shorts traverseraient le flux avant d'en être retirés.
+    expect(deroule).toEqual(['flux 40', 'durées', 'affichage', 'flux 20', 'durées']);
+  });
+
+  it('à la première ouverture, relève aussi en deux vagues', async () => {
+    const toutes = Array.from({ length: 60 }, (_, i) => `UC_${i}`);
+    simule(db.listerChaines).mockResolvedValue(
+      toutes.map((id) => ({ id, titre: id, masquee: 0, plateforme: 'youtube' })) as never,
+    );
+    simule(db.chainesActives).mockResolvedValue([] as never);
+    await actualiser();
+    expect(simule(recupererFlux).mock.calls.map(([l]) => l.length)).toEqual([0, 40, 20]);
+  });
+
+  it('écarte les vidéos d’une chaîne quittée pendant le relevé', async () => {
+    simule(db.chainesActives).mockResolvedValue(['UC_A', 'UC_QUITTEE'] as never);
+    simule(recupererFlux).mockResolvedValue([
+      { id: 'v1', chaineId: 'UC_A' },
+      { id: 'v2', chaineId: 'UC_QUITTEE' },
+    ] as never);
+    await actualiser();
+    expect(db.enregistrerVideos).toHaveBeenCalledWith([{ id: 'v1', chaineId: 'UC_A' }]);
   });
 });
 
@@ -166,7 +201,7 @@ describe('autres plateformes', () => {
   });
 
   it('sans compte Google, aucun appel à YouTube', async () => {
-    await actualiser(undefined, false);
+    await actualiser(false);
     expect(recupererAbonnements).not.toHaveBeenCalled();
     expect(recupererFlux).not.toHaveBeenCalled();
     expect(db.videosSansDuree).not.toHaveBeenCalled();

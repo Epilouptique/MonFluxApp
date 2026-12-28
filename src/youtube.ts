@@ -7,11 +7,10 @@
 // qui ne consomment aucun quota.
 
 import { invaliderJetonAcces, jetonAcces } from './auth';
-import { classerShort, dureeIsoEnSecondes, rapportEmbed, SEUIL_SHORT_S } from './format';
+import { classerShort, dureeIsoEnSecondes, rapportEmbed } from './format';
+import { charger } from './sources';
 
 const BASE = 'https://www.googleapis.com/youtube/v3';
-
-export { SEUIL_SHORT_S };
 
 /**
  * Un 401 ne veut pas dire que la session est perdue : le SDK Android sert son jeton
@@ -25,7 +24,9 @@ async function appeler<T>(
 ): Promise<T> {
   const jeton = await jetonAcces();
   const url = `${BASE}/${chemin}?${new URLSearchParams(parametres).toString()}`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${jeton}` } });
+  const r = await charger(url, { headers: { Authorization: `Bearer ${jeton}` } }).catch(() => {
+    throw new Error('YouTube injoignable. Vérifie la connexion.');
+  });
   if (!r.ok) {
     const corps = await r.text().catch(() => '');
     if (r.status === 403 && corps.includes('quotaExceeded')) throw new Error('QUOTA_DEPASSE');

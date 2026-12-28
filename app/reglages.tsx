@@ -20,6 +20,12 @@ import BoutonAjout from '../src/composants/BoutonAjout';
 import { DECORATIF, Erreur } from '../src/accessibilite';
 import { SOUTIENS } from '../src/soutien';
 import { T } from '../src/theme';
+import type { Affichage } from '../src/types';
+
+const AFFICHAGES: [Affichage, string][] = [
+  ['liste', 'Liste'],
+  ['flux', 'Flux'],
+];
 
 export default function Reglages() {
   const {
@@ -31,6 +37,8 @@ export default function Reglages() {
     changerLancerDirect,
     shortsMelanges,
     changerShortsMelanges,
+    affichage,
+    changerAffichage,
   } = useEtat();
   const router = useRouter();
 
@@ -54,6 +62,32 @@ export default function Reglages() {
           onValueChange={(v) => void changerShortsMelanges(v)}
           trackColor={{ true: T.accent, false: T.trait }}
         />
+      </View>
+
+      <View style={s.ligne}>
+        <Text style={s.titre} accessibilityRole="header">Affichage</Text>
+        <View style={s.choix} accessibilityRole="radiogroup" accessibilityLabel="Affichage">
+          {AFFICHAGES.map(([valeur, titre]) => {
+            const coche = affichage === valeur;
+            return (
+              <Pressable
+                key={valeur}
+                style={s.radio}
+                onPress={() => void changerAffichage(valeur)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: coche }}
+                accessibilityLabel={titre}
+              >
+                <Ionicons
+                  name={coche ? 'radio-button-on' : 'radio-button-off'}
+                  size={22}
+                  color={coche ? T.accent : T.texteFaible}
+                />
+                <Text style={s.titre}>{titre}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
       <Pressable
@@ -118,6 +152,9 @@ const s = StyleSheet.create({
   page: { padding: T.espace, gap: 18, paddingBottom: 40 },
   ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titre: { color: T.texte, fontSize: 16 },
+  choix: { flexDirection: 'row', gap: 20 },
+  // Zone de toucher de 44 points, sans écarter les lignes voisines.
+  radio: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, marginVertical: -11 },
   groupe: { borderRadius: T.rayon, backgroundColor: T.fondCarte },
   soutien: {
     flexDirection: 'row',

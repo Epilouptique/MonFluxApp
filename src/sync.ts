@@ -8,96 +8,125 @@
 
 import { actualiserComptes } from './comptes';
 import * as db from './db';
-import { recupererFlux } from './rss';
+import { recupererFlux, type EntreeRss } from './rss';
 import { echeanceFlux, releverChaine } from './sources';
 import type { Chaine } from './types';
 import { recupererAbonnements, recupererDetails } from './youtube';
 
 const CLE_DERNIERE_SYNCHRO = 'derniere_synchro';
 
-export type Avancee = { etape: string; faits?: number; total?: number };
+/**
+ * Chaînes YouTube relevées et affichées d'abord. Une vague de plus coûte au pire une unité de
+ * quota, les durées se demandant par lots de 50 vidéos.
+ */
+const PREMIERE_VAGUE = 40;
 
 /**
- * Actualise toutes les sources. YouTube et les autres plateformes sont indépendants : une
- * session Google expirée ou un quota atteint ne doit pas empêcher Dailymotion d'arriver.
- * L'erreur YouTube est donc retenue, puis levée une fois le reste enregistré.
+ * Actualise toutes les sources. YouTube et les autres plateformes sont indépendants, donc
+ * relevés en même temps : une session Google expirée ou un quota atteint ne doit pas empêcher
+ * Dailymotion d'arriver. L'erreur YouTube est levée une fois tout enregistré.
+ *
+ * `surNouveautes` : des vidéos viennent d'être enregistrées, d'autres suivent.
  */
 export async function actualiser(
-  surAvancee?: (a: Avancee) => void,
   avecYoutube = true,
+  surNouveautes?: () => void,
 ): Promise<{ chaines: number; videos: number; purgees: number }> {
-  let erreurYoutube: unknown = null;
+  // allSettled et non all : chaque branche va au bout avant qu'une panne ne soit signalée.
+  const branches = await Promise.allSettled([
+    avecYoutube ? actualiserYoutube(surNouveautes) : { videos: 0, erreur: null },
+    actualiserAutres(surNouveautes),
+  ]);
+  const [youtube, autres] = branches.map((b) => {
+    if (b.status === 'rejected') throw b.reason;
+    return b.value;
+  });
 
-  // 1. Abonnements
-  if (avecYoutube) {
-    try {
-      surAvancee?.({ etape: 'Abonnements' });
-      const abonnements = await recupererAbonnements();
-      // Une réponse vide est plus probablement un incident qu'un compte sans abonnement.
-      if (abonnements.length > 0) {
-        await db.enregistrerChaines(abonnements);
-        // À 1 000, la lecture s'est arrêtée à son plafond : la liste n'est pas complète.
-        if (abonnements.length < 1000) await db.retirerDesabonnements(abonnements.map((a) => a.id));
-      }
-    } catch (e) {
-      erreurYoutube = e;
-    }
-  }
-
-  await actualiserComptes();
-
-  const chaines = await db.listerChaines();
-  if (chaines.length === 0) {
-    if (erreurYoutube) throw erreurYoutube;
+  const chaines = (await db.listerChaines()).length;
+  if (chaines === 0) {
+    if (youtube.erreur) throw youtube.erreur;
     return { chaines: 0, videos: 0, purgees: 0 };
   }
 
-  // 2. Nouvelles vidéos. Les chaînes masquées sont tout de même relevées : le masquage est
-  // un filtre d'affichage, l'utilisateur peut le retirer à tout moment.
-  // Quota atteint ou panne de l'API : les flux RSS, eux, répondent toujours. Seule une
-  // session close arrête YouTube.
-  const sessionClose = erreurYoutube instanceof Error && erreurYoutube.message === 'NON_CONNECTE';
-  const youtube = avecYoutube && !sessionClose
-    ? chaines.filter((c) => c.plateforme === 'youtube')
-    : [];
-  // Un compte Vimeo lié a déjà livré les vidéos de ses auteurs, en une seule requête.
-  const autres = chaines.filter(
-    (c) => c.plateforme !== 'youtube' && c.plateforme !== 'tiktok' && c.compte !== 'vimeo',
-  );
+  // Respect des 30 jours de conservation imposés par les règles de l'API
+  const purgees = await db.purgerCache();
+  if (youtube.erreur) throw youtube.erreur;
+  await db.ecrireReglage(CLE_DERNIERE_SYNCHRO, String(Date.now()));
+  return { chaines, videos: youtube.videos + autres.videos, purgees };
+}
+
+type Bilan = { videos: number; erreur: unknown };
+
+async function actualiserYoutube(surNouveautes?: () => void): Promise<Bilan> {
+  let erreur: unknown = null;
   let videos = 0;
-  if (youtube.length > 0) {
-    surAvancee?.({ etape: 'Nouvelles vidéos', faits: 0, total: youtube.length });
-    const entrees = await recupererFlux(
-      youtube.map((c) => c.id),
-      6,
-      (faits, total) => surAvancee?.({ etape: 'Nouvelles vidéos', faits, total }),
-    );
+
+  // Les flux des chaînes déjà connues partent pendant la lecture des abonnements.
+  const premieres = await db.chainesActives(PREMIERE_VAGUE);
+  const enAvance = recupererFlux(premieres);
+
+  // 1. Abonnements
+  try {
+    const abonnements = await recupererAbonnements();
+    // Une réponse vide est plus probablement un incident qu'un compte sans abonnement.
+    if (abonnements.length > 0) {
+      await db.enregistrerChaines(abonnements);
+      // À 1 000, la lecture s'est arrêtée à son plafond : la liste n'est pas complète.
+      if (abonnements.length < 1000) await db.retirerDesabonnements(abonnements.map((a) => a.id));
+    }
+  } catch (e) {
+    // Quota atteint ou panne de l'API : les flux RSS, eux, répondent toujours. Seule une
+    // session close arrête YouTube.
+    if (e instanceof Error && e.message === 'NON_CONNECTE') return { videos, erreur: e };
+    erreur = e;
+  }
+
+  // Chaque vague est enregistrée avec ses durées : sans elles, les Shorts traverseraient le
+  // flux avant d'en être retirés.
+  const enregistrer = async (entrees: EntreeRss[]) => {
     await db.enregistrerVideos(entrees);
     videos += entrees.length;
-  }
-  if (autres.length > 0) {
-    surAvancee?.({ etape: 'Autres plateformes', faits: 0, total: autres.length });
-    videos += await releverAutres(autres);
-  }
-
-  // 3. Durées YouTube manquantes (sert aussi au filtre Shorts)
-  if (youtube.length > 0 && !erreurYoutube) {
+    if (erreur) return;
     try {
       const sansDuree = await db.videosSansDuree(300);
-      if (sansDuree.length > 0) {
-        surAvancee?.({ etape: 'Durées', faits: 0, total: sansDuree.length });
-        await db.enregistrerDurees(await recupererDetails(sansDuree));
-      }
+      if (sansDuree.length > 0) await db.enregistrerDurees(await recupererDetails(sansDuree));
     } catch (e) {
-      erreurYoutube = e;
+      erreur = e;
     }
-  }
+  };
 
-  // 4. Respect des 30 jours de conservation imposés par les règles de l'API
-  const purgees = await db.purgerCache();
-  if (erreurYoutube) throw erreurYoutube;
-  await db.ecrireReglage(CLE_DERNIERE_SYNCHRO, String(Date.now()));
-  return { chaines: chaines.length, videos, purgees };
+  // 2. Nouvelles vidéos. Les chaînes masquées sont tout de même relevées : le masquage est
+  // un filtre d'affichage, l'utilisateur peut le retirer à tout moment.
+  const suivies = new Set(
+    (await db.listerChaines()).filter((c) => c.plateforme === 'youtube').map((c) => c.id),
+  );
+  // Une chaîne quittée entre-temps ne doit pas ramener ses vidéos.
+  const recues = (await enAvance).filter((v) => suivies.has(v.chaineId));
+  for (const id of premieres) suivies.delete(id);
+  let reste = [...suivies];
+  if (premieres.length > 0) {
+    await enregistrer(recues);
+  } else {
+    // Première ouverture : aucune chaîne n'était connue.
+    await enregistrer(await recupererFlux(reste.slice(0, PREMIERE_VAGUE)));
+    reste = reste.slice(PREMIERE_VAGUE);
+  }
+  if (reste.length > 0) {
+    surNouveautes?.();
+    await enregistrer(await recupererFlux(reste));
+  }
+  return { videos, erreur };
+}
+
+async function actualiserAutres(surNouveautes?: () => void): Promise<Bilan> {
+  await actualiserComptes();
+  // Un compte Vimeo lié a déjà livré les vidéos de ses auteurs, en une seule requête.
+  const autres = (await db.listerChaines()).filter(
+    (c) => c.plateforme !== 'youtube' && c.plateforme !== 'tiktok' && c.compte !== 'vimeo',
+  );
+  const videos = autres.length > 0 ? await releverAutres(autres) : 0;
+  if (videos > 0) surNouveautes?.();
+  return { videos, erreur: null };
 }
 
 /** Quatre chaînes à la fois ; une source en panne n'arrête pas les suivantes. */

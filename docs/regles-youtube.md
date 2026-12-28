@@ -243,6 +243,13 @@ Une lecture stricte pourrait encore viser la liste commune elle-même. À l'inve
 plusieurs plateformes est une fonction que YouTube n'offre pas : cela renforce la « valeur
 indépendante », jusqu'ici le point faible du dossier.
 
+Affichage « Flux » (28/12/2026) : à la demande du propriétaire, les listes peuvent se présenter
+en grandes vignettes empilées, disposition proche de celle de YouTube. Le guide demande de ne pas
+imiter ses interfaces sans valeur ajoutée : ce point s'ajoute donc au deuxième risque. Il est
+limité par trois choix : l'option est désactivée par défaut, elle n'emprunte ni logo, ni nom,
+ni couleur de YouTube, et elle sert à toutes les plateformes. Éviter de la montrer dans les
+visuels des stores.
+
 Fin de vidéo : l'écran du lecteur se ferme à l'état « terminé ». Le lecteur n'est ni modifié
 ni recouvert, mais ses recommandations de fin ne sont plus visibles. Si un examinateur le
 relevait, il suffirait de retirer l'appel à `terminer()` pour YouTube dans

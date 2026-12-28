@@ -42,6 +42,14 @@ describe('analyserFlux', () => {
     expect(e[0].publieLe).toBe(Date.parse('2026-11-17T08:30:00Z'));
   });
 
+  it('ignore les descriptions sans perdre ce qui les entoure', () => {
+    const bavard = FLUX.replace(
+      '<media:group>',
+      '<author><name>Auteur</name></author><media:group><media:description>Texte &lt;title&gt;\nlong</media:description>',
+    );
+    expect(analyserFlux(bavard)).toEqual(analyserFlux(FLUX));
+  });
+
   it('reconstruit une miniature quand media:group manque', () => {
     expect(analyserFlux(FLUX)[1].miniature).toBe(
       'https://i.ytimg.com/vi/BBBBBBBBBBB/mqdefault.jpg',

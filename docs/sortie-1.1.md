@@ -32,11 +32,13 @@ Android en test interne dans la Play Console. Rien n'est public à ce stade.
    vidéo continue en petit, titre et boutons dessous.
 6. S'abonner à une chaîne sur YouTube, tirer la liste pour actualiser : la chaîne apparaît.
    Se désabonner, actualiser deux fois : elle disparaît.
-7. Réglages : activer puis désactiver « Shorts mélangés », essayer partage et note (et Ko-fi
+7. Réglages, Affichage : choisir « Flux », faire défiler la liste (images nettes, défilement
+   fluide), puis revenir à « Liste ».
+8. Réglages : activer puis désactiver « Shorts mélangés », essayer partage et note (et Ko-fi
    sur Android ; il n'existe pas sur iPhone, Apple refusant ces liens).
-8. Se déconnecter puis se reconnecter à Google.
+9. Se déconnecter puis se reconnecter à Google.
 
-Sur un téléphone Android, refaire au moins les points 1, 3, 5, 7 et 8 par le test interne.
+Sur un téléphone Android, refaire au moins les points 1, 3, 5 et 7 à 9 par le test interne.
 Un défaut : s'arrêter là et le signaler, rien n'est encore parti.
 
 ## 3. App Store Connect

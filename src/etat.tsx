@@ -7,14 +7,15 @@ import { AppState } from 'react-native';
 import * as auth from './auth';
 import * as comptes from './comptes';
 import * as db from './db';
-import { actualiser as lancerActualisation, type Avancee } from './sync';
-import { FILTRE_NEUTRE, type Filtre } from './types';
+import { actualiser as lancerActualisation } from './sync';
+import { FILTRE_NEUTRE, type Affichage, type Filtre } from './types';
 
 const CLE_LANCER_DIRECT = 'lancer_direct';
 /** Posée quand l'utilisateur choisit de se passer de compte Google. */
 const CLE_SANS_GOOGLE = 'sans_google';
 const CLE_SHORTS_MELANGES = 'shorts_melanges';
 const CLE_FILTRE = 'filtre';
+const CLE_AFFICHAGE = 'affichage';
 
 /** Un retour au premier plan n'actualise qu'au-delà de ce délai. */
 const DELAI_RETOUR_MS = 15 * 60 * 1000;
@@ -31,10 +32,11 @@ type Contexte = {
   /** Les Shorts rejoignent le flux, et leur onglet disparaît. */
   shortsMelanges: boolean;
   changerShortsMelanges: (valeur: boolean) => Promise<void>;
+  affichage: Affichage;
+  changerAffichage: (affichage: Affichage) => Promise<void>;
   filtre: Filtre;
   changerFiltre: (filtre: Filtre) => Promise<void>;
   enCours: boolean;
-  avancee: Avancee | null;
   erreur: string | null;
   /** Incrémenté à chaque changement de données : les écrans s'y abonnent pour relire. */
   revision: number;
@@ -55,12 +57,12 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
   const [connecte, setConnecte] = useState(false);
   const [sansGoogle, setSansGoogle] = useState(false);
   const [enCours, setEnCours] = useState(false);
-  const [avancee, setAvancee] = useState<Avancee | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [lancerDirect, setLancerDirect] = useState(true);
   const [shortsMelanges, setShortsMelanges] = useState(false);
   const [filtre, setFiltre] = useState<Filtre>(FILTRE_NEUTRE);
+  const [affichage, setAffichage] = useState<Affichage>('liste');
   const derniereReleve = useRef(0);
 
   const signalerChangement = useCallback(() => setRevision((r) => r + 1), []);
@@ -70,7 +72,8 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
     setEnCours(true);
     setErreur(null);
     try {
-      await lancerActualisation(setAvancee, avecYoutube);
+      // Les vidéos s'affichent par vagues, sans attendre la dernière chaîne.
+      await lancerActualisation(avecYoutube, signalerChangement);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       if (message === 'NON_CONNECTE') {
@@ -91,7 +94,6 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
       // Même après une erreur YouTube : les autres plateformes ont pu rapporter du neuf.
       signalerChangement();
       setEnCours(false);
-      setAvancee(null);
     }
   }, [signalerChangement]);
 
@@ -103,18 +105,16 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
     let annule = false;
     (async () => {
       try {
-        await db.ouvrir();
-        // Activé par défaut : toucher une vidéo pour la regarder est le geste attendu,
-        // le double appui actuel est une étape de trop.
-        const direct = await db.lireReglage(CLE_LANCER_DIRECT);
-        const melanges = await db.lireReglage(CLE_SHORTS_MELANGES);
-        const choix = await db.lireReglage(CLE_FILTRE);
-        const ok = await auth.estConnecte();
-        const sans = (await db.lireReglage(CLE_SANS_GOOGLE)) === '1';
+        const [reglages, ok] = await Promise.all([db.lireReglages(), auth.estConnecte()]);
         if (annule) return;
+        const sans = reglages.get(CLE_SANS_GOOGLE) === '1';
+        const choix = reglages.get(CLE_FILTRE);
         setSansGoogle(sans);
-        setLancerDirect(direct == null ? true : direct === '1');
-        setShortsMelanges(melanges === '1');
+        // Activé par défaut : toucher une vidéo pour la regarder est le geste attendu,
+        // un second appui serait une étape de trop.
+        setLancerDirect(reglages.get(CLE_LANCER_DIRECT) !== '0');
+        setShortsMelanges(reglages.get(CLE_SHORTS_MELANGES) === '1');
+        setAffichage(reglages.get(CLE_AFFICHAGE) === 'flux' ? 'flux' : 'liste');
         if (choix) setFiltre(JSON.parse(choix) as Filtre);
         setConnecte(ok);
         setPret(true);
@@ -167,7 +167,6 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
     connecte,
     entre,
     enCours,
-    avancee,
     erreur,
     revision,
     lancerDirect,
@@ -177,6 +176,9 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
     shortsMelanges,
     changerShortsMelanges: (v) =>
       regler(CLE_SHORTS_MELANGES, v ? '1' : '0', () => setShortsMelanges(v), () => setShortsMelanges(!v)),
+    affichage,
+    changerAffichage: (a) =>
+      regler(CLE_AFFICHAGE, a, () => setAffichage(a), () => setAffichage(affichage)),
     filtre,
     changerFiltre: (f) =>
       regler(CLE_FILTRE, JSON.stringify(f), () => setFiltre(f), () => setFiltre(filtre)),
@@ -221,6 +223,7 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
       setLancerDirect(true);
       setShortsMelanges(false);
       setFiltre(FILTRE_NEUTRE);
+      setAffichage('liste');
       signalerChangement();
     },
     actualiser,

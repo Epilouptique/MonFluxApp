@@ -103,6 +103,25 @@ function enTransaction(tache: () => Promise<void>): Promise<void> {
   return suite;
 }
 
+/**
+ * Lignes regroupées dans une même requête. Chaque appel à la base traverse le pont natif :
+ * une actualisation écrivait deux mille vidéos une à une.
+ */
+const PAR_REQUETE = 50;
+
+async function insererParLots<E>(
+  db: SQLite.SQLiteDatabase,
+  elements: E[],
+  enLigne: (e: E) => SQLite.SQLiteBindValue[],
+  requete: (valeurs: string) => string,
+): Promise<void> {
+  for (let i = 0; i < elements.length; i += PAR_REQUETE) {
+    const lignes = elements.slice(i, i + PAR_REQUETE).map(enLigne);
+    const valeurs = lignes.map((l) => `(${l.map(() => '?').join(', ')})`).join(', ');
+    await db.runAsync(requete(valeurs), lignes.flat());
+  }
+}
+
 /* ------------------------------------------------------------------ chaînes */
 
 export async function enregistrerChaines(
@@ -111,22 +130,22 @@ export async function enregistrerChaines(
 ): Promise<void> {
   const db = await ouvrir();
   const t = Date.now();
-  await enTransaction(async () => {
-    for (const c of chaines) {
-      await db.runAsync(
-        // Ajouter une vidéo seule d'une chaîne déjà suivie ne doit pas faire cesser le
-        // suivi (MAX), ni effacer le nom ou l'avatar, que cette voie-là connaît moins bien.
-        `INSERT INTO chaines (id, titre, avatar, recupere_le, plateforme, adresse, suivie)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
+  await enTransaction(() =>
+    insererParLots(
+      db,
+      chaines,
+      (c) => [c.id, c.titre, c.avatar, t, c.plateforme ?? 'youtube', c.adresse ?? null, c.suivie ?? 1],
+      // Ajouter une vidéo seule d'une chaîne déjà suivie ne doit pas faire cesser le
+      // suivi (MAX), ni effacer le nom ou l'avatar, que cette voie-là connaît moins bien.
+      (valeurs) => `INSERT INTO chaines (id, titre, avatar, recupere_le, plateforme, adresse, suivie)
+         VALUES ${valeurs}
          ON CONFLICT(id) DO UPDATE SET
            titre = CASE excluded.suivie WHEN 1 THEN excluded.titre ELSE chaines.titre END,
            avatar = COALESCE(excluded.avatar, chaines.avatar),
            recupere_le = excluded.recupere_le,
            adresse = excluded.adresse, suivie = MAX(chaines.suivie, excluded.suivie)`,
-        [c.id, c.titre, c.avatar, t, c.plateforme ?? 'youtube', c.adresse ?? null, c.suivie ?? 1],
-      );
-    }
-  });
+    ),
+  );
 }
 
 export async function listerChaines(): Promise<Chaine[]> {
@@ -135,6 +154,21 @@ export async function listerChaines(): Promise<Chaine[]> {
     `SELECT id, titre, avatar, recupere_le AS recupereLe, masquee, plateforme, adresse, suivie, compte
      FROM chaines WHERE suivie = 1 ORDER BY titre COLLATE NOCASE`,
   );
+}
+
+/**
+ * Chaînes YouTube à relever en premier : celles qui ont publié le plus récemment, donc les
+ * plus susceptibles d'avoir du neuf. Les masquées, invisibles dans le flux, passent après.
+ */
+export async function chainesActives(limite: number): Promise<string[]> {
+  const db = await ouvrir();
+  const lignes = await db.getAllAsync<{ id: string }>(
+    `SELECT c.id FROM chaines c LEFT JOIN videos v ON v.chaine_id = c.id
+     WHERE c.suivie = 1 AND c.plateforme = 'youtube'
+     GROUP BY c.id ORDER BY c.masquee, MAX(v.publie_le) DESC LIMIT ?`,
+    [limite],
+  );
+  return lignes.map((l) => l.id);
 }
 
 /**
@@ -241,16 +275,31 @@ export async function enregistrerVideos(
 ): Promise<void> {
   const db = await ouvrir();
   const t = Date.now();
-  await enTransaction(async () => {
-    for (const v of videos) {
+  await enTransaction(() =>
+    insererParLots(
+      db,
+      videos,
+      (v) => [
+        v.id,
+        v.chaineId,
+        v.titre,
+        v.publieLe,
+        v.miniature,
+        t,
+        v.dureeS ?? null,
+        v.estShort ?? null,
+        v.plateforme ?? 'youtube',
+        v.url ?? null,
+        v.lecture ?? null,
+        v.rapport ?? null,
+      ],
       // Le titre et la miniature peuvent changer : on rafraîchit. La durée et l'indicateur
       // Short viennent, pour YouTube, d'un second appel : on ne les écrase que si la
       // source vient de les donner. Une vidéo Vimeo peut arriver par son auteur et par une
       // chaîne thématique : elle reste à la première, sauf si celle-ci n'est pas suivie.
-      await db.runAsync(
-        `INSERT INTO videos (id, chaine_id, titre, publie_le, miniature, recupere_le,
+      (valeurs) => `INSERT INTO videos (id, chaine_id, titre, publie_le, miniature, recupere_le,
                              duree_s, est_short, plateforme, url, lecture, rapport)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         VALUES ${valeurs}
          ON CONFLICT(id) DO UPDATE SET
            chaine_id = CASE (SELECT suivie FROM chaines WHERE id = videos.chaine_id)
              WHEN 1 THEN videos.chaine_id ELSE excluded.chaine_id END,
@@ -258,23 +307,8 @@ export async function enregistrerVideos(
            duree_s = COALESCE(excluded.duree_s, videos.duree_s),
            est_short = COALESCE(excluded.est_short, videos.est_short),
            url = excluded.url, lecture = excluded.lecture, rapport = excluded.rapport`,
-        [
-          v.id,
-          v.chaineId,
-          v.titre,
-          v.publieLe,
-          v.miniature,
-          t,
-          v.dureeS ?? null,
-          v.estShort ?? null,
-          v.plateforme ?? 'youtube',
-          v.url ?? null,
-          v.lecture ?? null,
-          v.rapport ?? null,
-        ],
-      );
-    }
-  });
+    ),
+  );
 }
 
 /** Vidéos YouTube dont on ne connaît pas encore la durée. Les autres plateformes la
@@ -439,6 +473,15 @@ export async function lireReglage(cle: string): Promise<string | null> {
     [cle],
   );
   return l?.valeur ?? null;
+}
+
+/** Tous les réglages d'un coup, pour le démarrage. */
+export async function lireReglages(): Promise<Map<string, string>> {
+  const db = await ouvrir();
+  const lignes = await db.getAllAsync<{ cle: string; valeur: string }>(
+    'SELECT cle, valeur FROM reglages',
+  );
+  return new Map(lignes.map((l) => [l.cle, l.valeur]));
 }
 
 export async function ecrireReglage(cle: string, valeur: string): Promise<void> {

@@ -178,6 +178,39 @@ describe('filtres du flux', () => {
   });
 });
 
+describe('écriture par lots', () => {
+  it('enregistre plus de vidéos qu’une requête n’en porte, et met à jour les doublons', async () => {
+    await db.enregistrerChaines([{ id: 'UC_A', titre: 'A', avatar: null }]);
+    const videos = Array.from({ length: 120 }, (_, i) => ({
+      id: `v${i}`, chaineId: 'UC_A', titre: `Vidéo ${i}`, publieLe: i, miniature: null,
+    }));
+    await db.enregistrerVideos([...videos, { ...videos[119], titre: 'Titre corrigé' }]);
+    const lues = await db.listerFlux({ afficherShorts: true, afficherVues: true });
+    expect(lues).toHaveLength(120);
+    expect(lues[0].titre).toBe('Titre corrigé');
+  });
+
+  it('range d’abord les chaînes au contenu le plus récent, masquées en dernier', async () => {
+    await db.enregistrerChaines(
+      ['UC_VIEILLE', 'UC_VIDE', 'UC_NEUVE', 'UC_MASQUEE'].map((id) => ({ id, titre: id, avatar: null })),
+    );
+    await db.enregistrerVideos(
+      [['UC_VIEILLE', 1], ['UC_NEUVE', 5], ['UC_MASQUEE', 9]].map(([c, date]) => ({
+        id: `v${date}`, chaineId: String(c), titre: 't', publieLe: Number(date), miniature: null,
+      })),
+    );
+    await db.basculerMasquage('UC_MASQUEE');
+    expect(await db.chainesActives(10)).toEqual(['UC_NEUVE', 'UC_VIEILLE', 'UC_VIDE', 'UC_MASQUEE']);
+    expect(await db.chainesActives(1)).toEqual(['UC_NEUVE']);
+  });
+
+  it('rend tous les réglages d’un coup', async () => {
+    await db.ecrireReglage('affichage', 'flux');
+    await db.ecrireReglage('sans_google', '1');
+    expect([...(await db.lireReglages())].sort()).toEqual([['affichage', 'flux'], ['sans_google', '1']]);
+  });
+});
+
 describe('états de lecture', () => {
   it('bascule l’enregistrement dans les deux sens', async () => {
     await garnir();
