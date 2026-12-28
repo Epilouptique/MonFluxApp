@@ -199,7 +199,9 @@ Biélorussie et Russie), localisation anglaise vide supprimée (le français res
 langue), droits relatifs au contenu déclarés (accès à des contenus tiers, YouTube).
 Validation Google : branding et accès aux données `youtube.readonly` validés.
 
-## Version 1.1 — textes prêts, non envoyés
+## Version 1.1 — enregistrée dans App Store Connect, non envoyée
+
+Textes, captures et notes d'examen saisis le 26/12/2026 dans la version 1.1.0. Reste le build.
 
 Publiée le 23/12/2026 : la 1.0. La 1.1 ajoute les autres plateformes ; la description plus
 haut est celle de la 1.0, à remplacer par celle-ci en même temps que l'envoi du build.
@@ -258,7 +260,7 @@ Les vidéos Dailymotion se lisent dans l'application.
 Gardez une vidéo TikTok pour plus tard.
 Expérimental : ajoutez le flux RSS d'un compte TikTok.
 Le compte Google devient facultatif.
-Au choix : grandes vignettes, tri, sources, Shorts mélangés.
+Tri, choix des sources, Shorts mélangés au flux si vous voulez.
 Onglet « À revoir » : vos vidéos déjà vues.
 À la fin d'une vidéo, retour à la liste.
 ```

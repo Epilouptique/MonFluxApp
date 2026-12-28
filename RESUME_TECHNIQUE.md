@@ -190,7 +190,7 @@ liste en fin de vidéo Dailymotion n'est pas arrivé dans les 130 secondes : à 
 iPhone. L'essai Android se relance par le workflow « Captures Android »
 (`tools/captures/android.py`).
 
-## Affichage « Flux » et temps de chargement (1.1, 28/12/2026)
+## Affichage « Flux » et temps de chargement (28/12/2026, après la 1.1 Android)
 
 **Affichage** (`VignetteVideo.tsx`, réglage `affichage`) : « Liste » par défaut, ou « Flux »,
 l'image sur toute la largeur avec avatar, titre et date dessous. Un seul composant pour les deux :

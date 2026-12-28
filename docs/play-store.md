@@ -232,7 +232,15 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
-## Version 1.1 — prête, non envoyée
+## Version 1.1 — publiée le 26/12/2026
+
+AAB code 5, textes, captures et nouveautés. Public cible 18+, annonces et pays vérifiés.
+Déclaration « éléments d'IA » : ne pas signaler (captures réelles assemblées par
+`tools/generateur-captures.py`, aucune image générée).
+
+`eas submit` dépose en test interne ; la mise en production se fait dans la console. Ne pas
+modifier la console pendant l'envoi, il serait refusé (« A change was made… outside of this
+Edit »).
 
 Marche à suivre complète : `docs/sortie-1.1.md`.
 
