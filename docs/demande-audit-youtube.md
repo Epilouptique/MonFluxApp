@@ -4,6 +4,8 @@ Rédigé le 24/11/2026. Point 3 du plan arrêté le 21/11.
 
 ## ENVOYÉE LE 07/12/2026
 
+**29/12/2026 : YouTube réclame un film en anglais.** Suite dans `reponse-youtube-quota.md`.
+
 Formulaire *YouTube API Services — Audit and Quota Extension* envoyé depuis le compte
 `dahu.concept@gmail.com`, pour le projet Cloud 631781454408 (`monflux-515013`).
 

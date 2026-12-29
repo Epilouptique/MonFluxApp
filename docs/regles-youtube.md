@@ -254,3 +254,10 @@ Fin de vidéo : l'écran du lecteur se ferme à l'état « terminé ». Le lecte
 ni recouvert, mais ses recommandations de fin ne sont plus visibles. Si un examinateur le
 relevait, il suffirait de retirer l'appel à `terminer()` pour YouTube dans
 `app/video/[id].tsx`.
+
+## Lecteur recouvert : corrigé en 1.2.1 (29/12/2026)
+
+« Retour » et « Réduire » étaient posés sur le lecteur, ce que le texte *Required Minimum
+Functionality* interdit sans exception. Ils sont maintenant dans un bandeau à côté de l'image. Le
+lien vers les conditions de YouTube, exigé dans l'application, est en bas des réglages. Ne rien
+remettre devant le lecteur, et ne pas retirer ce lien.

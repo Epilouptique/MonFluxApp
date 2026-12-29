@@ -232,6 +232,12 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
+## Version 1.2.1 — en test interne, pas encore publiée
+
+Boutons du lecteur à côté de l'image, liens légaux dans les réglages : voir
+`docs/reponse-youtube-quota.md`. Nouveautés : `changelogs/7.txt`. Production seulement après
+l'essai de Hugo sur son Nokia.
+
 ## Version 1.2.0 — publiée le 28/12/2026
 
 AAB code 6, build EAS `0ced9587-f2b5-4251-afaf-65c442aa3b12`. Déploiement à 100 %,

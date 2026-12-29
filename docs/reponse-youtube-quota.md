@@ -32,15 +32,21 @@ anglais montrant comment ses vidéos sont intégrées dans l'application. Suite 
 Restent interprétables, et non corrigés : liste commune à plusieurs plateformes, vignettes YouTube
 sans mention, fermeture du lecteur à la fin de la vidéo, affichage « Flux ». Voir `regles-youtube.md`.
 
-## Refaire le film
+## Le film
 
-Le workflow « Démonstration YouTube » filme l'application sur émulateur et dépose les plans sur la
-branche `film-youtube`. Puis, avec ffmpeg et Pillow :
+YouTube refuse la lecture aux machines de GitHub (« confirmez que vous n'êtes pas un robot ») : la
+partie importante, la lecture, **se filme sur le Nokia**, avec le compte de test et
+l'enregistreur d'écran d'Android, en une seule prise de deux à trois minutes :
 
-```
-git clone -b film-youtube https://github.com/Epilouptique/MonFluxApp plans
-python tools/demo-youtube/monter.py plans demo.mp4
-```
+1. Réglages, « Tout effacer ». Lancer l'enregistrement, puis ouvrir Mon Flux sur l'accueil.
+2. « Se connecter avec Google », choisir le compte de test, attendre la liste.
+3. « Mes abonnements » cinq secondes, puis « Mon Flux », faire défiler lentement.
+4. Ouvrir une vidéo YouTube, la laisser jouer 20 secondes. Toucher l'image : les commandes de
+   YouTube apparaissent. Mettre en pause, relancer.
+5. « Réduire », attendre cinq secondes, « Plein écran », puis « Retour ».
+6. « Les Shorts » : en ouvrir un de YouTube, 10 secondes. Retour.
+7. Réglages, descendre jusqu'aux « Conditions d'utilisation de YouTube », les ouvrir. Fin.
 
-L'émulateur n'a pas de compte Google : la connexion se filme sur téléphone, avec le compte de test.
-Posée dans `plans/connexion.mp4` (portrait, 40 s environ), elle s'insère toute seule.
+Les légendes anglaises s'ajoutent au montage (`tools/demo-youtube/monter.py`). Le workflow
+« Démonstration YouTube » filme les autres écrans sur émulateur, vérifie que les boutons restent à
+côté du lecteur, et dépose le tout sur la branche `film-youtube`.
