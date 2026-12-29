@@ -6,7 +6,7 @@ on:
   push:
     paths: ['.github/workflows/demo-youtube.yml', 'tools/demo-youtube/enregistrer.py']
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: demo-youtube
   cancel-in-progress: true
@@ -55,3 +55,11 @@ jobs:
           name: demo-youtube
           path: sortie
           retention-days: 14
+      # Les artefacts GitHub ne sont pas lisibles de partout : copie sur une branche à part,
+      # sans historique, réécrite à chaque tournage. Aucune donnée personnelle dans ces plans.
+      - name: Déposer les plans sur la branche film-youtube
+        if: always()
+        run: |
+          cd sortie && git init -q -b film-youtube && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm 'Plans du film de démonstration'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" film-youtube
