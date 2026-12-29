@@ -74,7 +74,8 @@ final class Lectures: XCTestCase {
     XCTAssertTrue(bouton("Partager").exists, "Actions absentes en mode réduit")
     sleep(6); image("reduit-apres")
     XCTAssertTrue(bouton("Plein écran").exists, "Le mode réduit n'a pas tenu")
-    bouton("Revenir à la liste").tap()
+    // En petit, plus de bouton sur le lecteur : la flèche de l'en-tête.
+    app.navigationBars.buttons.firstMatch.tap()
     sleep(2)
   }
 

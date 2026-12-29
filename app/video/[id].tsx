@@ -73,6 +73,11 @@ export default function Lecteur() {
    *  après chaque pause ou mise en mémoire : il annulerait sinon le mode réduit. */
   const agrandie = useRef(false);
   const estShort = video != null && estVerticale(video);
+  /** Bandeau du plein écran, en haut du téléphone : nos deux boutons y tiennent. YouTube
+   *  interdit de poser quoi que ce soit devant son lecteur, qui commence donc dessous.
+   *  Un écran allongé y perd ses bandes noires, pas de l'image. */
+  const bandeau = Math.max(56, marges.top);
+  const hauteurLibre = hauteurEcran - bandeau;
 
   /**
    * Plein écran maison. Celui du lecteur YouTube repose sur l'API de plein écran du
@@ -90,16 +95,16 @@ export default function Lecteur() {
       // centré, sinon la vidéo se retrouve collée à gauche entre deux bandes noires.
       {
         position: 'absolute' as const,
-        top: 0,
-        left: Math.max(0, (largeurEcran - hauteurEcran * (9 / 16)) / 2),
-        width: Math.min(largeurEcran, hauteurEcran * (9 / 16)),
-        height: hauteurEcran,
+        top: bandeau,
+        left: Math.max(0, (largeurEcran - hauteurLibre * (9 / 16)) / 2),
+        width: Math.min(largeurEcran, hauteurLibre * (9 / 16)),
+        height: hauteurLibre,
       }
     : {
         position: 'absolute' as const,
-        left: (largeurEcran - hauteurEcran) / 2,
-        top: (hauteurEcran - largeurEcran) / 2,
-        width: hauteurEcran,
+        left: (largeurEcran - hauteurLibre) / 2,
+        top: bandeau + (hauteurLibre - largeurEcran) / 2,
+        width: hauteurLibre,
         height: largeurEcran,
         transform: [{ rotate: '90deg' }],
       };
@@ -175,7 +180,7 @@ export default function Lecteur() {
   };
 
   return (
-    <View style={s.page}>
+    <View style={[s.page, pleinEcran && s.noir]}>
       <Stack.Screen options={{ headerShown: !pleinEcran }} />
       <StatusBar hidden={pleinEcran} />
       <View
@@ -270,34 +275,30 @@ export default function Lecteur() {
             </Text>
           </Pressable>
         ) : null}
-        {/* Les deux seuls éléments que nous superposons au lecteur. Ils vivent dans
-            le cadre, donc ils suivent la rotation du plein écran et restent lisibles.
-            Retour en haut à gauche, plein écran en bas à droite : les emplacements
-            attendus, ceux de tous les lecteurs vidéo. Rien par-dessus la page d'un site :
-            la flèche de l'en-tête suffit. */}
-        {pageSite ? null : (
+      </View>
+      {/* À côté du lecteur, jamais devant. Hors plein écran, la flèche de l'en-tête suffit.
+          Pour une vidéo couchée, le haut du téléphone est le bord gauche de l'image : les
+          icônes tournent avec elle, et le retour se retrouve en haut à gauche. */}
+      {pleinEcran ? (
+        <View style={[s.bandeau, { height: bandeau }, !estShort && s.bandeauCouche]}>
           <Pressable
             onPress={() => router.back()}
-            hitSlop={16}
-            style={[s.commande, s.retour]}
+            style={[s.commande, !estShort && s.commandeCouchee]}
             accessibilityLabel="Revenir à la liste"
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={28} color="#FFF" />
           </Pressable>
-        )}
-        {pleinEcran ? (
           <Pressable
             onPress={reduire}
-            hitSlop={16}
-            style={[s.commande, s.sortie]}
+            style={[s.commande, !estShort && s.commandeCouchee]}
             accessibilityLabel="Réduire"
             accessibilityRole="button"
           >
             <Ionicons name="contract-outline" size={28} color="#FFF" />
           </Pressable>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
       {!pleinEcran && html ? (
         <Pressable
           style={s.agrandir}
@@ -406,14 +407,19 @@ const s = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, rowGap: 12, marginTop: 8 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   actionTexte: { color: T.texte, fontSize: 14 },
-  commande: {
+  bandeau: {
     position: 'absolute',
-    padding: 11,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
   },
-  retour: { top: 12, left: 12 },
-  sortie: { bottom: 12, right: 12 },
+  bandeauCouche: { flexDirection: 'row-reverse' },
+  commande: { padding: 11 },
+  commandeCouchee: { transform: [{ rotate: '90deg' }] },
   agrandir: {
     flexDirection: 'row',
     alignItems: 'center',

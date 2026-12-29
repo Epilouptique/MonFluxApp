@@ -5,6 +5,7 @@
 import React from 'react';
 import {
   Alert,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,6 +22,12 @@ import { DECORATIF, Erreur } from '../src/accessibilite';
 import { SOUTIENS } from '../src/soutien';
 import { T } from '../src/theme';
 import type { Affichage } from '../src/types';
+
+/** Lien exigé par les règles de l'API YouTube (III.A.1), avec notre propre politique. */
+const LIENS: [string, string][] = [
+  ['Conditions d’utilisation de YouTube', 'https://www.youtube.com/t/terms'],
+  ['Confidentialité', 'https://dahu-concept.fr/references/mon-flux/confidentialite/'],
+];
 
 const AFFICHAGES: [Affichage, string][] = [
   ['liste', 'Liste'],
@@ -140,6 +147,16 @@ export default function Reglages() {
       {erreur ? <Erreur style={s.erreur}>{erreur}</Erreur> : null}
 
       <View style={s.pied}>
+        {LIENS.map(([titre, url]) => (
+          <Pressable
+            key={url}
+            style={s.lienPied}
+            onPress={() => void Linking.openURL(url)}
+            accessibilityRole="link"
+          >
+            <Text style={s.lien}>{titre}</Text>
+          </Pressable>
+        ))}
         <Text style={s.mention}>
           Mon Flux {Constants.expoConfig?.version ?? ''} — Hugo Vial-Jaime, Dahu-Concept
         </Text>
@@ -174,6 +191,7 @@ const s = StyleSheet.create({
   effacer: { paddingVertical: 14, marginVertical: -14 },
   lien: { color: T.texteFaible, fontSize: 13, textAlign: 'center' },
   erreur: { color: T.accent, fontSize: 12, textAlign: 'center' },
+  lienPied: { paddingVertical: 10 },
   pied: { marginTop: 10, gap: 3 },
   mention: { color: T.texteFaible, fontSize: 11, textAlign: 'center' },
 });
