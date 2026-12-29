@@ -1,14 +1,17 @@
-"""Filme le lecteur YouTube intégré sur émulateur Android — Mon Flux.
+"""Filme l'application sur émulateur Android — Mon Flux.
 
     python tools/demo-youtube/enregistrer.py app-release.apk sortie
 
 Produit des plans .mp4 et reperes.json, l'instant de chaque action dans son plan, dont se sert
 monter.py pour caler les légendes. La liste affichée est la base de démonstration des captures
-(chaînes publiques) ; la lecture, elle, est réelle.
+(chaînes publiques). YouTube refuse la lecture aux machines de GitHub (« confirmez que vous
+n'êtes pas un robot ») : la lecture YouTube se filme donc sur téléphone. Ici, une vidéo libre
+d'Internet Archive, dans le même cadre, vérifie la place des boutons.
 """
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -109,6 +112,13 @@ shell(f"am force-stop {PAQUET}")
 uid = shell(f"stat -c %u /data/data/{PAQUET}").strip()
 ICI = os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable, os.path.join(ICI, "../captures/base.py"), "monflux.db"], check=True)
+b = sqlite3.connect("monflux.db")
+for i, titre, rapport in (("ia:couchee", "Essai couché", 1.33), ("ia:debout", "Essai debout", 0.5625)):
+    b.execute("INSERT INTO videos VALUES (?, 'esa', ?, ?, NULL, 600, 0, ?, 'archive', NULL, ?, ?)",
+              (i, titre, int(time.time() * 1000), int(time.time() * 1000),
+               "https://archive.org/download/Orphaned1950/Orphaned1950.mp4", rapport))
+b.commit()
+b.close()
 shell(f"rm -f {BASES}/monflux.db*; mkdir -p {BASES}")
 adb("push", "monflux.db", f"{BASES}/monflux.db")
 shell(f"chown -R {uid}:{uid} /data/data/{PAQUET}/files; restorecon -R /data/data/{PAQUET}/files")
@@ -122,37 +132,18 @@ toucher("Mon Flux", "flux")
 time.sleep(5)
 couper()
 
-tourner("lecture")
-toucher("Last orders: A farewell to Cluster", "ouvrir")
-time.sleep(30)
-photo("lecture-plein-ecran")
-appui(540, 1240, "commandes")  # les commandes du lecteur YouTube apparaissent
-time.sleep(4)
-photo("lecture-commandes")
-appui(97, 74, "reduire")
-time.sleep(5)
-photo("lecture-reduite")
-toucher("Plein écran", "agrandir", secours=(540, 900))
-time.sleep(6)
-appui(97, 74, "reduire2")
-time.sleep(4)
-shell("input keyevent BACK")
-repere("retour")
-time.sleep(4)
-couper()
+for titre, nom, x in (("Essai couché", "couche", 97), ("Essai debout", "debout", 983)):
+    tourner(nom)
+    toucher(titre, "ouvrir")
+    time.sleep(15)
+    photo(nom + "-plein-ecran")
+    appui(x, 74, "reduire")
+    time.sleep(4)
+    photo(nom + "-reduite")
+    couper()
+    shell("input keyevent BACK")
+    time.sleep(3)
 
-tourner("short")
-toucher("Les Shorts", "onglet")
-time.sleep(3)
-toucher("Klaus Nomi, l'alien qui a inspiré David Bowie 👽", "ouvrir", delai=12, secours=(540, 1500))
-time.sleep(18)
-photo("short")
-couper()
-
-shell("input keyevent BACK; sleep 1; input keyevent BACK")
-time.sleep(2)
-ouvrir()
-time.sleep(3)
 tourner("reglages")
 toucher("Réglages", "ouvrir")
 time.sleep(3)
