@@ -5,8 +5,8 @@
 Produit des plans .mp4 et reperes.json, l'instant de chaque action dans son plan, dont se sert
 monter.py pour caler les légendes. La liste affichée est la base de démonstration des captures
 (chaînes publiques). YouTube refuse la lecture aux machines de GitHub (« confirmez que vous
-n'êtes pas un robot ») : la lecture YouTube se filme donc sur téléphone. Ici, une vidéo libre
-d'Internet Archive, dans le même cadre, vérifie la place des boutons.
+n'êtes pas un robot ») : la lecture YouTube se filme donc sur téléphone. Ici, le lecteur est
+ouvert sans lancer la lecture, pour vérifier que nos boutons restent à côté de lui.
 """
 import json
 import os
@@ -113,10 +113,7 @@ uid = shell(f"stat -c %u /data/data/{PAQUET}").strip()
 ICI = os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable, os.path.join(ICI, "../captures/base.py"), "monflux.db"], check=True)
 b = sqlite3.connect("monflux.db")
-for i, titre, rapport in (("ia:couchee", "Essai couché", 1.33), ("ia:debout", "Essai debout", 0.5625)):
-    b.execute("INSERT INTO videos VALUES (?, 'esa', ?, ?, NULL, 600, 0, ?, 'archive', NULL, ?, ?)",
-              (i, titre, int(time.time() * 1000), int(time.time() * 1000),
-               "https://archive.org/download/Orphaned1950/Orphaned1950.mp4", rapport))
+b.execute("INSERT INTO reglages VALUES ('lancer_direct', '0')")
 b.commit()
 b.close()
 shell(f"rm -f {BASES}/monflux.db*; mkdir -p {BASES}")
@@ -132,15 +129,23 @@ toucher("Mon Flux", "flux")
 time.sleep(5)
 couper()
 
-for titre, nom, x in (("Essai couché", "couche", 97), ("Essai debout", "debout", 983)):
-    tourner(nom)
-    toucher(titre, "ouvrir")
-    time.sleep(15)
+for titre, nom, x in (("Last orders: A farewell to Cluster", "couche", 97),
+                      ("Klaus Nomi, l'alien qui a inspiré David Bowie 👽", "debout", 983)):
+    if nom == "debout":
+        toucher("Les Shorts", "onglet")
+        time.sleep(3)
+    p = None
+    while not p:  # l'apostrophe est échappée dans l'arbre d'accessibilité
+        p = trouver(titre) or trouver(titre.replace("'", "&apos;")) or (nom == "debout" and (540, 1500))
+    shell(f"input tap {p[0]} {p[1]}")
+    time.sleep(8)
+    photo(nom + "-reduite")
+    toucher("Plein écran", "agrandir")
+    time.sleep(4)
     photo(nom + "-plein-ecran")
     appui(x, 74, "reduire")
-    time.sleep(4)
-    photo(nom + "-reduite")
-    couper()
+    time.sleep(3)
+    photo(nom + "-apres")
     shell("input keyevent BACK")
     time.sleep(3)
 
