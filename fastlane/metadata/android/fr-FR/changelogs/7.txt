@@ -1,0 +1,2 @@
+Lecture : les boutons « Retour » et « Réduire » passent à côté de la vidéo et ne la recouvrent plus.
+Réglages : liens vers les conditions de YouTube et la confidentialité.

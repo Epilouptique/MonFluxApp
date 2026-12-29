@@ -45,7 +45,7 @@ module.exports = {
     scheme: ['monflux', IDENTIFIANT],
     // Version affichée. Le buildNumber est géré par EAS (appVersionSource « remote » dans
     // eas.json) : app.config.js est dynamique, EAS ne peut pas l'y réécrire.
-    version: '1.2.0',
+    version: '1.2.1',
     orientation: 'portrait',
     icon: './assets/icon.png',
     // L'interface est sombre en dur (src/theme.ts) : annoncer « automatic » laisserait
