@@ -286,14 +286,41 @@ describe('purge du cache à 30 jours', () => {
     expect(await db.listerFlux({ afficherShorts: true, afficherVues: true })).toEqual([]);
   });
 
-  it('épargne les vidéos rangées dans « À regarder »', async () => {
+  it('n’épargne pas une vidéo YouTube gardée, mais sait la redemander', async () => {
     await garnir();
     await db.basculerEnregistrement('longue');
-    const supprimees = await db.purgerCache(Date.now() + 31 * JOUR);
-    expect(supprimees).toBe(1);
-    expect(ids(await db.listerFlux({ afficherShorts: true, afficherVues: true }))).toEqual([
-      'longue',
+    expect(await db.videosARafraichir(Date.now() + 24 * JOUR)).toEqual([]);
+    expect(await db.videosARafraichir(Date.now() + 26 * JOUR)).toEqual(['longue']);
+    expect(await db.purgerCache(Date.now() + 31 * JOUR)).toBe(2);
+    expect(await db.videosARafraichir()).toEqual(['longue']);
+
+    await db.enregistrerRafraichies(
+      ['longue'],
+      [{ id: 'longue', chaineId: 'UC_Z', chaineTitre: 'Z', titre: 'Neuf', publieLe: 2000, miniature: null }],
+    );
+    expect(await db.videosARafraichir()).toEqual([]);
+    expect(await db.lireVideo('longue')).toMatchObject({ titre: 'Neuf', chaineTitre: 'Z' });
+    expect((await db.lireVideo('longue'))?.enregistreeLe).not.toBeNull();
+  });
+
+  it('oublie une vidéo gardée que YouTube ne connaît plus', async () => {
+    await garnir();
+    await db.basculerEnregistrement('longue');
+    await db.enregistrerRafraichies(['longue'], []);
+    expect(await db.lireVideo('longue')).toBeNull();
+    expect(await db.videosARafraichir()).toEqual([]);
+  });
+
+  it('épargne les vidéos gardées des autres plateformes', async () => {
+    await db.enregistrerChaines([
+      { id: 'dm:c', titre: 'C', avatar: null, plateforme: 'dailymotion', adresse: 'c' },
     ]);
+    await db.enregistrerVideos([
+      { id: 'dm:1', chaineId: 'dm:c', titre: 'D', publieLe: 1, miniature: null, plateforme: 'dailymotion' },
+    ]);
+    await db.basculerEnregistrement('dm:1');
+    expect(await db.videosARafraichir(Date.now() + 40 * JOUR)).toEqual([]);
+    expect(await db.purgerCache(Date.now() + 31 * JOUR)).toBe(0);
   });
 
   it('ne touche à rien avant l’échéance', async () => {

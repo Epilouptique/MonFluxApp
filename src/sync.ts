@@ -11,7 +11,7 @@ import * as db from './db';
 import { recupererFlux, type EntreeRss } from './rss';
 import { echeanceFlux, releverChaine } from './sources';
 import type { Chaine } from './types';
-import { recupererAbonnements, recupererDetails } from './youtube';
+import { recupererAbonnements, recupererDetails, recupererFiches } from './youtube';
 
 const CLE_DERNIERE_SYNCHRO = 'derniere_synchro';
 
@@ -79,6 +79,18 @@ async function actualiserYoutube(surNouveautes?: () => void): Promise<Bilan> {
     // session close arrête YouTube.
     if (e instanceof Error && e.message === 'NON_CONNECTE') return { videos, erreur: e };
     erreur = e;
+  }
+
+  // Vidéos gardées dans « À regarder » : à rafraîchir avant que la purge des 30 jours ne les prenne.
+  if (!erreur) {
+    try {
+      const anciennes = await db.videosARafraichir();
+      if (anciennes.length > 0) {
+        await db.enregistrerRafraichies(anciennes, await recupererFiches(anciennes));
+      }
+    } catch (e) {
+      erreur = e;
+    }
   }
 
   // Chaque vague est enregistrée avec ses durées : sans elles, les Shorts traverseraient le

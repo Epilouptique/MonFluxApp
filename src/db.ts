@@ -507,17 +507,60 @@ export async function effacerReglage(cle: string): Promise<void> {
 
 /* -------------------------------------------------------------------- purge */
 
+/** Marge laissée au rafraîchissement : il lui reste cinq jours pour aboutir avant la purge. */
+const RAFRAICHIR_MS = CONSERVATION_MS - 5 * 24 * 3600 * 1000;
+
 /**
- * Supprime le cache YouTube plus vieux que 30 jours, sauf les vidéos encore utiles
- * à l'utilisateur (enregistrées « à regarder »), qui sont rafraîchies à la synchro.
- * Les états de lecture ne sont jamais supprimés : ce sont nos données.
+ * Vidéos YouTube de « À regarder » à redemander à l'API : bientôt périmées, ou déjà purgées
+ * faute de connexion. Les états survivent à la purge, une vidéo gardée peut donc revenir.
+ */
+export async function videosARafraichir(maintenant = Date.now()): Promise<string[]> {
+  const db = await ouvrir();
+  // Seul YouTube n'a pas de préfixe dans ses identifiants (voir plateformes.ts).
+  const lignes = await db.getAllAsync<{ id: string }>(
+    `SELECT e.video_id AS id FROM etats e LEFT JOIN videos v ON v.id = e.video_id
+     WHERE e.enregistree_le IS NOT NULL AND e.video_id NOT LIKE '%:%'
+       AND (v.id IS NULL OR v.recupere_le < ?)`,
+    [maintenant - RAFRAICHIR_MS],
+  );
+  return lignes.map((l) => l.id);
+}
+
+/** Enregistre les vidéos rafraîchies ; celles que YouTube ne connaît plus sont oubliées. */
+export async function enregistrerRafraichies(
+  demandees: string[],
+  recues: (Parameters<typeof enregistrerVideos>[0][number] & { chaineTitre: string })[],
+): Promise<void> {
+  const db = await ouvrir();
+  const suivies = new Set((await listerChaines()).map((c) => c.id));
+  // Chaîne quittée depuis : son nom vient de la même réponse, il est donc à jour lui aussi.
+  const auteurs = new Map(
+    recues
+      .filter((v) => !suivies.has(v.chaineId))
+      .map((v) => [v.chaineId, { id: v.chaineId, titre: v.chaineTitre, avatar: null, suivie: 0 as const }]),
+  );
+  await enregistrerChaines([...auteurs.values()]);
+  await enregistrerVideos(recues);
+  const vues = new Set(recues.map((v) => v.id));
+  for (const id of demandees.filter((x) => !vues.has(x))) {
+    await db.runAsync('DELETE FROM videos WHERE id = ?', [id]);
+    await db.runAsync('UPDATE etats SET enregistree_le = NULL WHERE video_id = ?', [id]);
+  }
+}
+
+/**
+ * Supprime le cache plus vieux que 30 jours. Les vidéos YouTube n'y échappent jamais, même
+ * gardées dans « À regarder » : les règles de l'API l'imposent, et la synchronisation les a
+ * rafraîchies avant (videosARafraichir). Celles des autres plateformes, si elles sont gardées,
+ * restent. Les états de lecture ne sont jamais supprimés : ce sont nos données.
  */
 export async function purgerCache(maintenant = Date.now()): Promise<number> {
   const db = await ouvrir();
   const limite = maintenant - CONSERVATION_MS;
   const r = await db.runAsync(
     `DELETE FROM videos WHERE recupere_le < ?
-       AND id NOT IN (SELECT video_id FROM etats WHERE enregistree_le IS NOT NULL)`,
+       AND (plateforme = 'youtube'
+         OR id NOT IN (SELECT video_id FROM etats WHERE enregistree_le IS NOT NULL))`,
     [limite],
   );
   await db.runAsync(SUPPRIMER_AUTEURS_ORPHELINS);

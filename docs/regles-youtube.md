@@ -263,3 +263,11 @@ relevait, il suffirait de retirer l'appel à `terminer()` pour YouTube dans
 Functionality* interdit sans exception. Ils sont maintenant dans un bandeau à côté de l'image. Le
 lien vers les conditions de YouTube, exigé dans l'application, est en bas des réglages. Ne rien
 remettre devant le lecteur, et ne pas retirer ce lien.
+
+## Conservation de 30 jours : corrigée en 1.3.2 (31/12/2026)
+
+Les vidéos YouTube gardées dans « À regarder » échappaient à la purge sans être rafraîchies,
+contrairement à ce qu'annoncent la politique de confidentialité et la demande du 07/12. Elles sont
+maintenant relues par `videos.list` à partir du 25e jour (1 unité pour 50), et purgées à 30 jours
+comme les autres si la relecture échoue. L'état « gardée » survit : elles reviennent à la
+synchronisation suivante.

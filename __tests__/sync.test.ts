@@ -12,7 +12,7 @@ jest.mock('../src/comptes');
 
 import * as db from '../src/db';
 import { recupererFlux } from '../src/rss';
-import { recupererAbonnements, recupererDetails } from '../src/youtube';
+import { recupererAbonnements, recupererDetails, recupererFiches } from '../src/youtube';
 import { echeanceFlux, releverChaine } from '../src/sources';
 import { actualiser } from '../src/sync';
 
@@ -37,6 +37,7 @@ beforeEach(() => {
   simule(db.enregistrerDurees).mockResolvedValue(undefined as never);
   simule(db.videosSansDuree).mockResolvedValue([] as never);
   simule(db.purgerCache).mockResolvedValue(0 as never);
+  simule(db.videosARafraichir).mockResolvedValue([] as never);
 
   simule(recupererFlux).mockResolvedValue([] as never);
   simule(recupererAbonnements).mockResolvedValue([
@@ -103,6 +104,16 @@ describe('déroulé d’une actualisation', () => {
     await actualiser();
     expect(recupererDetails).toHaveBeenCalledWith(['v1', 'v2']);
     expect(db.enregistrerDurees).toHaveBeenCalledTimes(1);
+  });
+
+  it('rafraîchit les vidéos gardées avant de purger', async () => {
+    simule(db.videosARafraichir).mockResolvedValue(['v1'] as never);
+    simule(recupererFiches).mockResolvedValue([{ id: 'v1' }] as never);
+    await actualiser();
+    expect(db.enregistrerRafraichies).toHaveBeenCalledWith(['v1'], [{ id: 'v1' }]);
+    expect(simule(db.enregistrerRafraichies).mock.invocationCallOrder[0]).toBeLessThan(
+      simule(db.purgerCache).mock.invocationCallOrder[0],
+    );
   });
 
   it('purge le cache et date la synchronisation en fin de parcours', async () => {

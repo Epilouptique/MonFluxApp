@@ -2,7 +2,8 @@
 // Appels à l'API YouTube Data v3, réduits au strict nécessaire pour tenir dans le quota
 // gratuit (10 000 unités/jour) :
 //   - subscriptions.list : 1 unité par page de 50 abonnements, une fois par synchro ;
-//   - videos.list        : 1 unité par lot de 50 vidéos, seulement pour les durées.
+//   - videos.list        : 1 unité par lot de 50 vidéos, pour les durées, et pour rafraîchir
+//     avant 30 jours les vidéos gardées dans « À regarder ».
 // Les nouvelles vidéos elles-mêmes arrivent par les flux RSS publics (voir rss.ts),
 // qui ne consomment aucun quota.
 
@@ -126,4 +127,40 @@ export async function recupererDetails(
     }
   }
   return details;
+}
+
+type ReponseFiches = {
+  items?: {
+    id: string;
+    snippet: {
+      title: string;
+      channelId: string;
+      channelTitle: string;
+      publishedAt: string;
+      thumbnails?: Record<string, { url: string }>;
+    };
+  }[];
+};
+
+/** Titre, miniature et auteur à jour. Une vidéo absente de la réponse n'existe plus. */
+export async function recupererFiches(ids: string[]) {
+  const fiches = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const r = await appeler<ReponseFiches>('videos', {
+      part: 'snippet',
+      id: ids.slice(i, i + 50).join(','),
+      maxResults: '50',
+    });
+    for (const { id, snippet: s } of r.items ?? []) {
+      fiches.push({
+        id,
+        chaineId: s.channelId,
+        chaineTitre: s.channelTitle,
+        titre: s.title,
+        publieLe: Date.parse(s.publishedAt),
+        miniature: s.thumbnails?.medium?.url ?? s.thumbnails?.default?.url ?? null,
+      });
+    }
+  }
+  return fiches;
 }

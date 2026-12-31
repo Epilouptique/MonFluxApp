@@ -1,0 +1,5 @@
+Grandes vignettes par défaut, ou « Affichage liste » dans les réglages.
+Tri aléatoire.
+Les boutons ne recouvrent plus la vidéo.
+Nouvelle icône et nouvel écran de lancement.
+Les vidéos gardées dans « À regarder » restent à jour.
