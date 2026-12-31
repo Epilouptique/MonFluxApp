@@ -76,7 +76,11 @@ subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "base.py
 shell(f"mkdir -p {BASES}")
 adb("push", "monflux.db", f"{BASES}/monflux.db")
 shell(f"chown -R {uid}:{uid} /data/data/{PAQUET}/files; restorecon -R /data/data/{PAQUET}/files")
-print(shell(f"am start -W -n {PAQUET}/.MainActivity"))
+# L'écran de lancement ne dure qu'un instant : une rafale, on garde ce qu'on attrape.
+print(shell(f"am start -n {PAQUET}/.MainActivity"))
+for i in range(6):
+    with open(os.path.join(sortie, f"android-lancement-{i}.png"), "wb") as f:
+        f.write(adb("exec-out", "screencap", "-p"))
 time.sleep(20)
 
 
@@ -104,6 +108,8 @@ toucher("À revoir"); noter("revoir")
 toucher("Trier et filtrer"); noter("filtre")
 toucher("Dailymotion"); noter("filtre-actif")
 toucher("Dailymotion")
+toucher("Aléatoire"); noter("tri-aleatoire")
+toucher("Plus récentes")
 shell("input keyevent BACK"); time.sleep(2)
 toucher("Les Shorts")
 toucher("Réglages"); noter("reglages")
@@ -115,6 +121,8 @@ toucher("À regarder"); noter("affichage-flux-aregarder")
 toucher("Les Shorts"); noter("affichage-flux-shorts")
 toucher("Réglages"); toucher("Affichage liste")
 toucher("Shorts mélangés"); noter("reglages-melanges")
+if not trouver("Dahu-Concept"):
+    echecs.append("lien Dahu-Concept")
 shell("input keyevent BACK"); time.sleep(2)
 noter("flux-melange")
 if not trouver("Mon Flux") or trouver("Les Shorts"):
