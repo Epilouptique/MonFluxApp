@@ -8,7 +8,9 @@ anglais montrant comment ses vidéos sont intégrées dans l'application. Suite 
 
 1. Corriger ce qui se verrait à l'écran, version **1.2.1**.
 2. **Hugo l'essaie sur son Nokia.** Rien n'est publié ni envoyé avant.
-3. Publier la 1.2.1 sur le Play Store.
+3. Publier sur le Play Store. La 1.2.1, essayée avec succès, est remplacée par la **1.3.0**
+   (retouches du 31/12). Hugo a suspendu toute publication : attendre son feu vert. Un mail demandant
+   un délai jusqu'au 22 janvier lui est proposé.
 4. Mettre le film en ligne sur YouTube en « non répertorié », coller le lien dans la réponse.
 5. Répondre dans le fil du mail reçu, depuis l'adresse de contact.
 
