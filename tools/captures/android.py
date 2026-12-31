@@ -70,6 +70,9 @@ time.sleep(3)
 adb("wait-for-device")
 # Même format que les captures de la 1.0 : 1080 pixels de large, 420 points par pouce.
 shell("wm size 1080x2400; wm density 420; settings put global window_animation_scale 0")
+# Émulateur lent : l'alerte « Pixel Launcher ne répond pas » masquerait l'application.
+shell("settings put global hide_error_dialogs 1")
+time.sleep(20)
 print(adb("install", "-r", apk).decode())
 uid = shell(f"stat -c %u /data/data/{PAQUET}").strip()
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "base.py"), "monflux.db"], check=True)
