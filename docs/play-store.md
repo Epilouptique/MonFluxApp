@@ -243,10 +243,10 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
-## Version 1.3.2 — prête, pas construite
+## Version 1.3.2 — en construction le 31/12/2026
 
 Conservation des vidéos gardées : voir `docs/regles-youtube.md`. Nouveautés : `changelogs/10.txt`.
-Sur la branche `conservation-30-jours`, en attente de l'accord de Hugo.
+Publication Android et iPhone décidée par Hugo le 31/12.
 
 ## Version 1.3.1 — en ligne depuis le 31/12/2026
 
