@@ -82,7 +82,7 @@ incomplète, au risque d'une reprise qui aurait retardé l'App Store autant que 
 Store. Le coût d'attendre était faible, celui de ne pas attendre se comptait en
 semaines. La validation accordée le 20/11, le client a été créé le soir même.
 
-## Les quatre clients OAuth et à quoi chacun sert
+## Les clients OAuth et à quoi chacun sert
 
 Fait le 21/11/2026. C'est le point le plus facile à rater du projet, et celui qui
 produit le classique « ça marchait en test, plus depuis le magasin ».
@@ -96,6 +96,8 @@ dont ils ont été construits. Il faut donc un client par signature.
 | `Mon Flux Android (debug local)` | `FF:89:CB:4F:92:03:DB:4A:6D:FE:D5:73:C2:12:D3:A5:E2:F1:3F:87` | builds compilés en local (`tools\build-local.bat`) | `.env.local`, non versionné |
 | `Mon Flux Android (cle EAS)` | `68:24:38:03:70:1B:61:8D:6C:D3:CA:FC:85:95:E7:B3:C7:79:7B:13` | APK construits par EAS et installés à la main | environnement EAS `preview` |
 | `Mon Flux Android (cle Play Store)` | `14:A6:9F:E6:59:B8:1F:A2:E2:B0:3F:D2:93:55:A8:38:E4:7F:9A:1C` | l'application telle que distribuée par le magasin | environnement EAS `production` |
+| `Mon Flux Android (cle Play Store, Android 12 et avant)` | `0A:A4:52:2F:AF:FB:3B:6B:DC:B2:14:1B:02:F8:89:6A:B2:CE:1D:1A` | la version du magasin sur Android 7 à 12 | nulle part, l'existence du client suffit |
+| `Mon Flux Android (cle Play Store, Android 17 et plus)` | `A8:F2:48:91:9D:CF:3B:2C:99:5A:3F:50:60:3A:B8:5F:90:AF:B8:EF` | la version du magasin sur Android 17 et plus | nulle part, l'existence du client suffit |
 | `Mon Flux Web` | — | audience du jeton d'identité exigée par le SDK natif | les trois, et `.env.local` |
 
 **Le piège, précisément** : un AAB envoyé au Play Store est **resigné par Google**
@@ -103,6 +105,15 @@ avec sa propre clé. L'empreinte qui compte à l'exécution n'est donc pas celle
 qui n'est que la *clé d'importation*, mais celle de la *clé de signature
 d'application* générée par Google. D'où l'environnement `production` pointant vers le
 troisième client et non le second.
+
+**Le magasin signe avec trois clés, selon la version d'Android** (constaté le
+31/12/2026). La clé de signature a été mise à niveau dans la Play Console : Android 7
+à 12 reconnaît l'ancienne clé, Android 13 à 16 la clé classique actuelle (`14:A6…`),
+Android 17 et plus la clé post-quantique. Un seul client manquant, et la connexion
+Google répond `DEVELOPER_ERROR` sur ces téléphones-là uniquement : vu sur le Nokia
+sous Android 12. À chaque nouvelle mise à niveau de clé, relever les empreintes dans
+Play Console → Signature d'application et créer le client correspondant. Aucun build
+n'est nécessaire ; la prise en compte va de cinq minutes à quelques heures.
 
 Les variables EAS sont **une par environnement**. Attention : `eas env:set` modifie la
 variable existante, et si elle est rattachée à plusieurs environnements, elle change
