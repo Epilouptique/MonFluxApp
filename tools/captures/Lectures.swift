@@ -29,8 +29,9 @@ final class Lectures: XCTestCase {
     sleep(1)
     let valide = app.buttons.matching(NSPredicate(format: "label == 'Ajouter'")).firstMatch
     if valide.exists { valide.tap() } else { champ.typeText("\n") }
-    // La fenêtre d'ajout se ferme quand la source est trouvée.
-    let ferme = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: bouton(ligne))
+    // La fenêtre d'ajout se ferme quand la source est trouvée. On guette son bouton « Fermer », pas
+    // la ligne : le compte bsky.app s'appelle « Bluesky », comme elle, et reste dans la liste.
+    let ferme = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: bouton("Fermer"))
     if XCTWaiter().wait(for: [ferme], timeout: 40) != .completed {
       image("echec-ajout-\(ligne)")
       XCTFail("Ajout sans suite : \(ligne)")
