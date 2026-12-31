@@ -243,7 +243,7 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
-## Version 1.3.2 — envoyée en examen le 31/12/2026
+## Version 1.3.2 — en ligne depuis le 31/12/2026
 
 AAB code 10, build EAS `3ce2420b-0cca-4b55-b162-272697bca77e`, déploiement à 100 %, pays inchangés.
 Conservation des vidéos gardées : voir `docs/regles-youtube.md`. Nouveautés : `changelogs/10.txt`.
