@@ -202,8 +202,8 @@ Après l'essai de la 1.2.1 sur le Nokia (Android 12).
   `RANDOM()` aurait remélangé la liste à chaque vidéo marquée vue.
 - **Partage d'une vidéo** : ajoute « Visionnée depuis Mon Flux » et l'adresse de la page. Un texte
   partagé ne peut pas porter de lien caché sous des mots : l'adresse s'écrit en entier.
-- **Écran de lancement** : fond `#E0564B`, motif blanc. `assets/icon-rouge.png` est la même
-  variante pour l'icône, non utilisée tant que Hugo n'a pas choisi.
+- **Écran de lancement** : fond `#E0564B`, motif blanc. Même dessin pour l'icône de l'application, validé
+  par Hugo le 31/12 et intégré dans la 1.3.1.
 - « Dahu-Concept », en bas des réglages, ouvre dahu-concept.fr.
 
 ## Affichage « Flux » et temps de chargement (28/12/2026, après la 1.1 Android)
@@ -595,8 +595,8 @@ Sa mise en place a révélé deux défauts réels, corrigés :
 
 ## Icônes
 
-`node tools/icones.mjs` régénère `assets/` : trois barres empilées, la première
-accentuée. Encodeur PNG écrit à la main (zlib seul), donc aucune dépendance de build
+`node tools/icones.mjs` régénère `assets/` : trois barres blanches sur le rouge
+`#E0564B`, icône adaptative Android et icône de la fiche Play comprises. Encodeur PNG écrit à la main (zlib seul), donc aucune dépendance de build
 et aucun binaire à committer sans savoir d'où il vient. Aucun élément de marque
 YouTube : interdit sur l'icône d'une application tierce.
 

@@ -1,8 +1,8 @@
 // Tous droits réservés — Hugo Vial-Jaime / Dahu-Concept
 //
 // Génère les icônes de l'application sans aucune dépendance (encodeur PNG minimal :
-// zlib est dans Node). Motif : trois barres empilées — une liste chronologique — dont
-// la première est accentuée, pour « ce qui est nouveau arrive en haut ».
+// zlib est dans Node). Motif : trois barres blanches empilées sur le rouge de
+// l'application — une liste chronologique.
 // Aucun élément de marque YouTube : interdit sur l'icône d'une application tierce.
 //
 //   node tools/icones.mjs
@@ -14,8 +14,6 @@ import path from 'node:path';
 
 const DOSSIER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 
-const FOND = [0x0e, 0x0e, 0x10, 255];
-const CLAIR = [0xf2, 0xf2, 0xf4, 255];
 const ACCENT = [0xe0, 0x56, 0x4b, 255];
 const BLANC = [255, 255, 255, 255];
 const RIEN = [0, 0, 0, 0];
@@ -101,7 +99,7 @@ function crc32(buf) {
 }
 
 /** Les trois barres, dimensionnées en proportion de la taille demandée. */
-function motif(px, taille, marge, [premiere, autres] = [ACCENT, CLAIR]) {
+function motif(px, taille, marge, [premiere, autres]) {
   const l = taille - marge * 2;
   const hauteur = l * 0.16;
   const ecart = l * 0.1;
@@ -123,18 +121,20 @@ function motif(px, taille, marge, [premiere, autres] = [ACCENT, CLAIR]) {
 
 function ecrire(nom, taille, fond, marge, couleurs) {
   const px = canevas(taille, fond);
-  motif(px, taille, marge, couleurs);
+  if (couleurs) motif(px, taille, marge, couleurs);
   fs.writeFileSync(path.join(DOSSIER, nom), encoderPng(px, taille));
-  console.log(`assets/${nom} — ${taille}×${taille}`);
+  console.log(`${path.join('assets', nom)} — ${taille}×${taille}`);
 }
 
+const BLANCHES = [BLANC, BLANC];
 // Icône iOS : opaque et sans transparence, Apple la refuse autrement.
-ecrire('icon.png', 1024, FOND, 1024 * 0.22);
+ecrire('icon.png', 1024, ACCENT, 1024 * 0.22, BLANCHES);
 // Écran de démarrage : motif sur fond transparent, la couleur vient d'app.config.js.
-ecrire('splash-icon.png', 1024, RIEN, 1024 * 0.3, [BLANC, BLANC]);
-// Variante de l'icône, fond rouge et barres blanches. Pas utilisée par app.config.js.
-ecrire('icon-rouge.png', 1024, ACCENT, 1024 * 0.22, [BLANC, BLANC]);
-ecrire('favicon.png', 64, FOND, 64 * 0.16);
-// Icône adaptative Android, réservée pour plus tard.
-// Attention : le fichier en place a été retouché depuis (motif plus large), ne pas l’écraser.
-// ecrire('android-icon-foreground.png', 1024, RIEN, 1024 * 0.3);
+ecrire('splash-icon.png', 1024, RIEN, 1024 * 0.3, BLANCHES);
+ecrire('favicon.png', 64, ACCENT, 64 * 0.16, BLANCHES);
+// Icône adaptative Android : le motif tient dans la zone que toutes les formes conservent.
+ecrire('android-icon-background.png', 1024, ACCENT);
+ecrire('android-icon-foreground.png', 1024, RIEN, 1024 * 0.28, BLANCHES);
+ecrire('android-icon-monochrome.png', 1024, RIEN, 1024 * 0.28, BLANCHES);
+// Icône de la fiche Play Store.
+ecrire('../docs/play-store/play-icone-512.png', 512, ACCENT, 512 * 0.22, BLANCHES);

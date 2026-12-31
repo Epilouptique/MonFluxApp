@@ -1,7 +1,9 @@
 # Sortie de la 1.1, pas à pas
 
 **Suspendu le 31/12/2026 par Hugo** : aucune publication ni envoi à Apple ou Google avant qu'il
-le redemande. La version à sortir est la 1.3.0, sur les deux systèmes.
+le redemande. La version à sortir est la 1.3.1, sur les deux systèmes : la
+1.3.0, validée par Hugo sur son Nokia, plus la nouvelle icône. Déposer aussi l'icône de la fiche
+Play, `docs/play-store/play-icone-512.png`, en même temps que cette version.
 
 Ce qui revient à Hugo, dans l'ordre. Textes à copier, si besoin : `docs/app-store.md`
 (section « Version 1.1 ») et `fastlane/metadata/android/fr-FR/`.

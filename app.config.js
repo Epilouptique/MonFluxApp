@@ -45,7 +45,7 @@ module.exports = {
     scheme: ['monflux', IDENTIFIANT],
     // Version affichée. Le buildNumber est géré par EAS (appVersionSource « remote » dans
     // eas.json) : app.config.js est dynamique, EAS ne peut pas l'y réécrire.
-    version: '1.3.0',
+    version: '1.3.1',
     orientation: 'portrait',
     icon: './assets/icon.png',
     // L'interface est sombre en dur (src/theme.ts) : annoncer « automatic » laisserait
@@ -82,7 +82,7 @@ module.exports = {
         foregroundImage: './assets/android-icon-foreground.png',
         backgroundImage: './assets/android-icon-background.png',
         monochromeImage: './assets/android-icon-monochrome.png',
-        backgroundColor: '#0E0E10',
+        backgroundColor: '#E0564B',
       },
       // Thème sombre : l'application n'a pas de mode clair, autant que le système
       // le sache avant même le premier rendu.
