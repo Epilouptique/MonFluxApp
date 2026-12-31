@@ -82,7 +82,7 @@ carton("Mon Flux: how YouTube videos are embedded in the app",
        "Screencast for the YouTube API Services compliance review\n"
        "Google Cloud project number 631781454408\n"
        "Free Android and iOS app by Hugo Vial-Jaime (Dahu-Concept, France)\n"
-       "Recorded on an Android emulator, version 1.3.0. The interface is in French; captions translate it. "
+       "Recorded on an Android emulator, version 1.3.1. The interface is in French; captions translate it. "
        "Video playback is real. The video list is sample data from public channels, so that no personal "
        "subscriptions are shown.", 12)
 scene("accueil", 1, "fin", "1. First launch",
