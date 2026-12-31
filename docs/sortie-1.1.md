@@ -1,9 +1,9 @@
 # Sortie de la 1.1, pas à pas
 
-**Suspendu le 31/12/2026 par Hugo** : aucune publication ni envoi à Apple ou Google avant qu'il
-le redemande. La version à sortir est la 1.3.1, sur les deux systèmes : la
-1.3.0, validée par Hugo sur son Nokia, plus la nouvelle icône. Déposer aussi l'icône de la fiche
-Play, `docs/play-store/play-icone-512.png`, en même temps que cette version.
+**État au 31/12/2026 au soir** : la version à sortir est la 1.3.1, sur les deux systèmes.
+Android envoyé à Google le 31/12, avec la nouvelle icône de fiche (voir `docs/play-store.md`).
+iPhone : build prévu le 1er janvier, à l'ouverture du quota ; la version 1.1.0 d'App Store
+Connect sera renommée 1.3.1.
 
 Ce qui revient à Hugo, dans l'ordre. Textes à copier, si besoin : `docs/app-store.md`
 (section « Version 1.1 ») et `fastlane/metadata/android/fr-FR/`.

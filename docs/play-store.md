@@ -243,6 +243,13 @@ Release de production (AAB code de version 4) envoyée en examen le 21/12/2026.
 175 pays, hors Chine, Biélorussie et Russie. Déclaration « identifiant publicitaire » :
 non. Publication gérée désactivée : l'app sera en ligne dès l'approbation.
 
+## Version 1.3.1 — envoyée en examen le 31/12/2026
+
+AAB code 9, build EAS `e4f677c4-b1c7-4809-9566-2f64e031885a`, déploiement à 100 %, avec la nouvelle
+icône de la fiche. Publication automatique dès l'accord de Google. Pays ciblés inchangés.
+Nouveautés : celles des 1.2.1 et 1.3.0 réunies, `changelogs/9.txt`. La 1.3.0 (code 8) et la 1.2.1
+(code 7) n'ont connu que le test interne.
+
 ## Version 1.2.1 — en test interne depuis le 29/12/2026, pas encore publiée
 
 AAB code 7, build EAS `f68f085d-60da-4c2a-b9df-0730a8cec37b`.
