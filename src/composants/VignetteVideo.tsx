@@ -18,6 +18,8 @@ type Props = {
   video: VideoAffichee;
   /** Affichage « Flux ». */
   grande: boolean;
+  /** Fond un peu plus clair, une ligne sur deux en liste. */
+  alternee: boolean;
   onOuvrir: () => void;
   onEnregistrer: () => void;
   onMarquerVue: () => void;
@@ -28,6 +30,7 @@ type Props = {
 export default function VignetteVideo({
   video,
   grande,
+  alternee,
   onOuvrir,
   onEnregistrer,
   onMarquerVue,
@@ -68,7 +71,12 @@ export default function VignetteVideo({
   // Le marque-page est le voisin de la zone d'ouverture, pas son enfant : VoiceOver
   // n'atteint pas un bouton placé dans un autre.
   return (
-    <View style={[p.carte, attenuee && p.carteVue]}>
+    <View style={[
+        p.carte,
+        alternee && liste.carteAlt,
+        attenuee && p.carteVue,
+        attenuee && alternee && liste.carteVueAlt,
+      ]}>
       <Pressable
         onPress={onOuvrir}
         style={p.ouvrir}
@@ -158,10 +166,12 @@ const liste = StyleSheet.create({
     borderBottomColor: T.trait,
     alignItems: 'center',
   },
+  carteAlt: { backgroundColor: T.fondCarteAlt },
   // Une vidéo vue doit se lire comme un second plan : fond plus sombre, miniature
   // atténuée, texte en gris. C'est surtout vrai dans « Les Shorts » et
   // « À regarder », où les deux états cohabitent.
   carteVue: { backgroundColor: T.fondCarteVue, opacity: 0.62 },
+  carteVueAlt: { backgroundColor: T.fondCarteVueAlt },
   ouvrir: {
     flex: 1,
     flexDirection: 'row',

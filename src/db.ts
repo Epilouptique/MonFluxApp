@@ -349,6 +349,8 @@ type OptionsFlux = {
   /** Mode « À revoir » : uniquement les vidéos déjà vues. */
   vuesSeules?: boolean;
   ordre?: Ordre;
+  /** Tirage du tri aléatoire : le même tirage rend toujours le même ordre. */
+  tirage?: number;
   exclues?: Plateforme[];
   limite?: number;
 };
@@ -405,11 +407,16 @@ export async function listerFlux(o: OptionsFlux): Promise<VideoAffichee[]> {
   const date = o.enregistreesSeules ? 'e.enregistree_le' : o.vuesSeules ? 'e.vue_le' : 'v.publie_le';
   // Durée inconnue (null) ou vidéo disparue (0) : en dernier, dans les deux sens.
   const sansDuree = 'COALESCE(v.duree_s, 0) = 0';
+  // Mélange stable : un polynôme du numéro de ligne, modulo le nombre premier 2^31 - 1. Les
+  // carrés tiennent dans les 64 bits de SQLite. RANDOM() changerait l'ordre à chaque relecture.
+  const t = Math.trunc(o.tirage ?? 1);
+  const x = `((v.rowid * ${t}) % 2147483647)`;
   const tri: Record<Ordre, string> = {
     recentes: `${date} DESC`,
     anciennes: `${date} ASC`,
     courtes: `${sansDuree}, v.duree_s ASC, ${date} DESC`,
     longues: `${sansDuree}, v.duree_s DESC, ${date} DESC`,
+    aleatoire: `(${x} * ${x} + ${x}) % 2147483647, v.rowid`,
   };
   // « À revoir » promet toutes les vidéos vues : son plafond est donc bien plus haut.
   params.push(o.limite ?? (o.vuesSeules ? 5000 : 300));

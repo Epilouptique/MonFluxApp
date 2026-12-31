@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { annoncer, Erreur } from '../../src/accessibilite';
 import * as db from '../../src/db';
 import { useEtat } from '../../src/etat';
+import { PAGE } from '../../src/soutien';
 import { T } from '../../src/theme';
 import { dateParlee, dateRelative } from '../../src/format';
 import {
@@ -377,7 +378,7 @@ export default function Lecteur() {
               accessibilityLabel="Partager"
               onPress={() =>
                 void Share.share({
-                  message: `${video.titre}\n${adressePublique(video)}`,
+                  message: `${video.titre}\n${adressePublique(video)}\n\nVisionnée depuis Mon Flux\n${PAGE}`,
                 })
               }
             >

@@ -59,7 +59,7 @@ export type VideoAffichee = Video & {
   enregistreeLe: number | null;
 };
 
-export type Ordre = 'recentes' | 'anciennes' | 'courtes' | 'longues';
+export type Ordre = 'recentes' | 'anciennes' | 'courtes' | 'longues' | 'aleatoire';
 
 /** Présentation des listes de vidéos : lignes compactes, ou grandes vignettes empilées. */
 export type Affichage = 'liste' | 'flux';

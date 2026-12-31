@@ -190,10 +190,26 @@ liste en fin de vidéo Dailymotion n'est pas arrivé dans les 130 secondes : à 
 iPhone. L'essai Android se relance par le workflow « Captures Android »
 (`tools/captures/android.py`).
 
+## 1.3.0 : retours du 31/12/2026
+
+Après l'essai de la 1.2.1 sur le Nokia (Android 12).
+
+- **Affichage** : « Flux » par défaut, interrupteur « Affichage liste » dans les réglages.
+  « À regarder » et « À revoir » sont toujours en liste. Un choix déjà enregistré est conservé.
+- **Liste** : une ligne sur deux a un fond un peu plus clair (`fondCarteAlt`).
+- **Tri « Aléatoire »** : mélange stable, calculé en SQL à partir d'un tirage gardé en mémoire
+  (`db.listerFlux`). Nouveau tirage à l'ouverture de l'application, ou en retouchant « Aléatoire ».
+  `RANDOM()` aurait remélangé la liste à chaque vidéo marquée vue.
+- **Partage d'une vidéo** : ajoute « Visionnée depuis Mon Flux » et l'adresse de la page. Un texte
+  partagé ne peut pas porter de lien caché sous des mots : l'adresse s'écrit en entier.
+- **Écran de lancement** : fond `#E0564B`, motif blanc. `assets/icon-rouge.png` est la même
+  variante pour l'icône, non utilisée tant que Hugo n'a pas choisi.
+- « Dahu-Concept », en bas des réglages, ouvre dahu-concept.fr.
+
 ## Affichage « Flux » et temps de chargement (28/12/2026, après la 1.1 Android)
 
-**Affichage** (`VignetteVideo.tsx`, réglage `affichage`) : « Liste » par défaut, ou « Flux »,
-l'image sur toute la largeur avec avatar, titre et date dessous. Un seul composant pour les deux :
+**Affichage** (`VignetteVideo.tsx`, réglage `affichage`) : « Flux » par défaut depuis la 1.3.0, ou « Affichage liste » ;
+« Flux » montre l'image sur toute la largeur avec avatar, titre et date dessous. Un seul composant pour les deux :
 accessibilité, glissement et actions restent communs.
 
 - **Miniatures** : celle du flux RSS YouTube fait 480 points, floue en grand. On demande

@@ -1,0 +1,3 @@
+Grandes vignettes par défaut, ou « Affichage liste » dans les réglages.
+Tri aléatoire.
+Nouvel écran de lancement.

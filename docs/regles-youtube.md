@@ -246,9 +246,11 @@ indépendante », jusqu'ici le point faible du dossier.
 Affichage « Flux » (28/12/2026) : à la demande du propriétaire, les listes peuvent se présenter
 en grandes vignettes empilées, disposition proche de celle de YouTube. Le guide demande de ne pas
 imiter ses interfaces sans valeur ajoutée : ce point s'ajoute donc au deuxième risque. Il est
-limité par trois choix : l'option est désactivée par défaut, elle n'emprunte ni logo, ni nom,
-ni couleur de YouTube, et elle sert à toutes les plateformes. Éviter de la montrer dans les
-visuels des stores.
+limité par trois choix : la présentation n'emprunte ni logo, ni nom, ni couleur de YouTube,
+elle sert à toutes les plateformes, et le réglage « Affichage liste » la retire. Depuis la 1.3.0
+(31/12/2026, décision du propriétaire) elle est **active par défaut**, ce qui retire la principale
+précaution d'origine : premier point à inverser si YouTube le relevait (`src/etat.tsx`, valeur
+initiale de `affichage`). Éviter de la montrer dans les visuels des stores.
 
 Fin de vidéo : l'écran du lecteur se ferme à l'état « terminé ». Le lecteur n'est ni modifié
 ni recouvert, mais ses recommandations de fin ne sont plus visibles. Si un examinateur le

@@ -34,6 +34,10 @@ type Contexte = {
   changerShortsMelanges: (valeur: boolean) => Promise<void>;
   affichage: Affichage;
   changerAffichage: (affichage: Affichage) => Promise<void>;
+  /** Tirage du tri aléatoire. Fixe entre deux tirages, sinon la liste sauterait à chaque vidéo vue. */
+  tirage: number;
+  /** Nouveau tirage. */
+  melanger: () => void;
   filtre: Filtre;
   changerFiltre: (filtre: Filtre) => Promise<void>;
   enCours: boolean;
@@ -50,6 +54,9 @@ type Contexte = {
   signalerChangement: () => void;
 };
 
+/** Entier de 1 à 2^31 - 2 : voir le tri « aleatoire » de db.listerFlux. */
+const tirer = () => 1 + Math.floor(Math.random() * 2147483646);
+
 const Ctx = createContext<Contexte | null>(null);
 
 export function FournisseurEtat({ children }: { children: React.ReactNode }) {
@@ -62,7 +69,8 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
   const [lancerDirect, setLancerDirect] = useState(true);
   const [shortsMelanges, setShortsMelanges] = useState(false);
   const [filtre, setFiltre] = useState<Filtre>(FILTRE_NEUTRE);
-  const [affichage, setAffichage] = useState<Affichage>('liste');
+  const [affichage, setAffichage] = useState<Affichage>('flux');
+  const [tirage, setTirage] = useState(tirer);
   const derniereReleve = useRef(0);
 
   const signalerChangement = useCallback(() => setRevision((r) => r + 1), []);
@@ -114,7 +122,7 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
         // un second appui serait une étape de trop.
         setLancerDirect(reglages.get(CLE_LANCER_DIRECT) !== '0');
         setShortsMelanges(reglages.get(CLE_SHORTS_MELANGES) === '1');
-        setAffichage(reglages.get(CLE_AFFICHAGE) === 'flux' ? 'flux' : 'liste');
+        setAffichage(reglages.get(CLE_AFFICHAGE) === 'liste' ? 'liste' : 'flux');
         if (choix) setFiltre(JSON.parse(choix) as Filtre);
         setConnecte(ok);
         setPret(true);
@@ -179,6 +187,8 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
     affichage,
     changerAffichage: (a) =>
       regler(CLE_AFFICHAGE, a, () => setAffichage(a), () => setAffichage(affichage)),
+    tirage,
+    melanger: () => setTirage(tirer()),
     filtre,
     changerFiltre: (f) =>
       regler(CLE_FILTRE, JSON.stringify(f), () => setFiltre(f), () => setFiltre(filtre)),
@@ -223,7 +233,7 @@ export function FournisseurEtat({ children }: { children: React.ReactNode }) {
       setLancerDirect(true);
       setShortsMelanges(false);
       setFiltre(FILTRE_NEUTRE);
-      setAffichage('liste');
+      setAffichage('flux');
       signalerChangement();
     },
     actualiser,

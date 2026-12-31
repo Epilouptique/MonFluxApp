@@ -47,11 +47,11 @@ final class Captures: XCTestCase {
     toucher("Dailymotion"); toucher("Plus récentes"); toucher("Fermer")
     toucher("Les Shorts")
     toucher("Réglages"); noter("reglages")
-    toucher("Flux"); noter("reglages-flux")
+    app.switches["Affichage liste"].firstMatch.tap(); noter("reglages-flux")
     toucher("Fermer"); toucher("Mon Flux"); noter("affichage-flux")
     app.swipeUp(); noter("affichage-flux-suite")
     toucher("Les Shorts"); noter("affichage-flux-shorts")
-    toucher("Réglages"); toucher("Liste")
+    toucher("Réglages"); app.switches["Affichage liste"].firstMatch.tap()
     // Le réglage retire l'onglet où l'on se trouve : on doit revenir au flux.
     app.switches["Shorts mélangés"].firstMatch.tap(); noter("reglages-melanges")
     toucher("Fermer"); noter("flux-melange")

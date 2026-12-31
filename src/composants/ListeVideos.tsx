@@ -31,6 +31,8 @@ type Props = {
 type PropsLigne = {
   video: VideoAffichee;
   grande: boolean;
+  /** Une ligne sur deux. */
+  alternee: boolean;
   attenuerVue: boolean;
   /** Date affichée. Sert seulement à redessiner la ligne quand « il y a 3 h » n'est plus vrai. */
   date: string;
@@ -43,6 +45,7 @@ type PropsLigne = {
 const Ligne = memo(function Ligne({
   video,
   grande,
+  alternee,
   attenuerVue,
   onOuvrir,
   onEnregistrer,
@@ -60,6 +63,7 @@ const Ligne = memo(function Ligne({
       <VignetteVideo
         video={video}
         grande={grande}
+        alternee={alternee}
         attenuerVue={attenuerVue}
         onOuvrir={() => void onOuvrir(video)}
         onEnregistrer={enregistrer}
@@ -78,7 +82,9 @@ export default function ListeVideos({
   vuesSeules,
   messageVide,
 }: Props) {
-  const { revision, enCours, erreur, filtre, affichage, actualiser, signalerChangement } = useEtat();
+  const { revision, enCours, erreur, filtre, affichage: reglage, tirage, actualiser, signalerChangement } = useEtat();
+  // « À regarder » et « À revoir » se parcourent comme des listes, quel que soit le réglage.
+  const affichage = enregistreesSeules || vuesSeules ? 'liste' : reglage;
   const grande = affichage === 'flux';
   // La page d'une chaîne n'a pas le bouton de filtre : elle ne doit pas en subir l'effet.
   const { ordre, exclues } = chaineId ? FILTRE_NEUTRE : filtre;
@@ -100,6 +106,7 @@ export default function ListeVideos({
         enregistreesSeules,
         vuesSeules,
         ordre,
+        tirage,
         exclues,
       });
       if (abandonne) return;
@@ -117,6 +124,7 @@ export default function ListeVideos({
     enregistreesSeules,
     vuesSeules,
     ordre,
+    tirage,
     exclues,
     revision,
   ]);
@@ -163,10 +171,11 @@ export default function ListeVideos({
         key={affichage}
         data={videos}
         keyExtractor={(v) => v.id}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <Ligne
             video={item}
             grande={grande}
+            alternee={!grande && index % 2 === 1}
             attenuerVue={!vuesSeules}
             date={dateRelative(item.publieLe)}
             onOuvrir={ouvrir}

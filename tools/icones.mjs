@@ -17,6 +17,7 @@ const DOSSIER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'a
 const FOND = [0x0e, 0x0e, 0x10, 255];
 const CLAIR = [0xf2, 0xf2, 0xf4, 255];
 const ACCENT = [0xe0, 0x56, 0x4b, 255];
+const BLANC = [255, 255, 255, 255];
 const RIEN = [0, 0, 0, 0];
 
 /** Canevas RGBA. */
@@ -100,14 +101,14 @@ function crc32(buf) {
 }
 
 /** Les trois barres, dimensionnées en proportion de la taille demandée. */
-function motif(px, taille, marge) {
+function motif(px, taille, marge, [premiere, autres] = [ACCENT, CLAIR]) {
   const l = taille - marge * 2;
   const hauteur = l * 0.16;
   const ecart = l * 0.1;
   const depart = (taille - (hauteur * 3 + ecart * 2)) / 2;
   const rayon = hauteur / 2;
-  rectangle(px, taille, marge, depart, l, hauteur, rayon, ACCENT);
-  rectangle(px, taille, marge, depart + hauteur + ecart, l * 0.78, hauteur, rayon, CLAIR);
+  rectangle(px, taille, marge, depart, l, hauteur, rayon, premiere);
+  rectangle(px, taille, marge, depart + hauteur + ecart, l * 0.78, hauteur, rayon, autres);
   rectangle(
     px,
     taille,
@@ -116,13 +117,13 @@ function motif(px, taille, marge) {
     l * 0.56,
     hauteur,
     rayon,
-    CLAIR,
+    autres,
   );
 }
 
-function ecrire(nom, taille, fond, marge) {
+function ecrire(nom, taille, fond, marge, couleurs) {
   const px = canevas(taille, fond);
-  motif(px, taille, marge);
+  motif(px, taille, marge, couleurs);
   fs.writeFileSync(path.join(DOSSIER, nom), encoderPng(px, taille));
   console.log(`assets/${nom} — ${taille}×${taille}`);
 }
@@ -130,7 +131,10 @@ function ecrire(nom, taille, fond, marge) {
 // Icône iOS : opaque et sans transparence, Apple la refuse autrement.
 ecrire('icon.png', 1024, FOND, 1024 * 0.22);
 // Écran de démarrage : motif sur fond transparent, la couleur vient d'app.config.js.
-ecrire('splash-icon.png', 1024, RIEN, 1024 * 0.3);
+ecrire('splash-icon.png', 1024, RIEN, 1024 * 0.3, [BLANC, BLANC]);
+// Variante de l'icône, fond rouge et barres blanches. Pas utilisée par app.config.js.
+ecrire('icon-rouge.png', 1024, ACCENT, 1024 * 0.22, [BLANC, BLANC]);
 ecrire('favicon.png', 64, FOND, 64 * 0.16);
 // Icône adaptative Android, réservée pour plus tard.
-ecrire('android-icon-foreground.png', 1024, RIEN, 1024 * 0.3);
+// Attention : le fichier en place a été retouché depuis (motif plus large), ne pas l’écraser.
+// ecrire('android-icon-foreground.png', 1024, RIEN, 1024 * 0.3);

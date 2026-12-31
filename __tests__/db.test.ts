@@ -127,6 +127,23 @@ describe('filtres du flux', () => {
     expect(ids(await db.listerFlux({ ...tout, ordre: 'longues' }))).toEqual(['longue', 'courte', 'inconnue']);
   });
 
+  it('mélange sans perdre de vidéo, dans un ordre stable pour un même tirage', async () => {
+    await db.enregistrerChaines([{ id: 'UC_A', titre: 'Chaîne A', avatar: null }]);
+    await db.enregistrerVideos(
+      Array.from({ length: 40 }, (_, i) => ({
+        id: `v${i}`, chaineId: 'UC_A', titre: `V${i}`, publieLe: i, miniature: null,
+      })),
+    );
+    const melange = async (tirage: number) =>
+      ids(await db.listerFlux({ afficherShorts: true, afficherVues: true, ordre: 'aleatoire', tirage }));
+    const premier = await melange(1234567890);
+    expect(new Set(premier).size).toBe(40);
+    expect(await melange(1234567890)).toEqual(premier);
+    expect(await melange(987654321)).not.toEqual(premier);
+    // Le plus grand tirage possible : les carrés ne doivent pas déborder.
+    expect(new Set(await melange(2147483646)).size).toBe(40);
+  });
+
   it('écarte les sources décochées, et ne propose que celles présentes', async () => {
     await garnir();
     await db.enregistrerChaines([

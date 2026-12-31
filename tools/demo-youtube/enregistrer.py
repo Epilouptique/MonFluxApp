@@ -114,6 +114,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable, os.path.join(ICI, "../captures/base.py"), "monflux.db"], check=True)
 b = sqlite3.connect("monflux.db")
 b.execute("INSERT INTO reglages VALUES ('lancer_direct', '0')")
+# Le film montre l'affichage par défaut de l'application.
+b.execute("DELETE FROM reglages WHERE cle = 'affichage'")
 b.commit()
 b.close()
 shell(f"rm -f {BASES}/monflux.db*; mkdir -p {BASES}")

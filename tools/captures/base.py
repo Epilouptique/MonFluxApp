@@ -88,6 +88,8 @@ CREATE TABLE videos (id TEXT PRIMARY KEY NOT NULL, chaine_id TEXT NOT NULL, titr
 CREATE TABLE etats (video_id TEXT PRIMARY KEY NOT NULL, vue_le INTEGER, enregistree_le INTEGER);
 CREATE TABLE reglages (cle TEXT PRIMARY KEY NOT NULL, valeur TEXT NOT NULL);
 INSERT INTO reglages VALUES ('sans_google', '1');
+-- Les visuels des stores montrent la liste ; « Flux » est le défaut de l'application.
+INSERT INTO reglages VALUES ('affichage', 'liste');
 """)
 if sys.argv[2:] == ["vide"]:
     CHAINES, VIDEOS = [], []

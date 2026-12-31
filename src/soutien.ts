@@ -6,7 +6,7 @@ import { Linking, Platform, Share } from 'react-native';
 
 const KOFI = 'https://ko-fi.com/hugovialjaime';
 /** Renvoie vers les deux stores : le destinataire n'a pas forcément le même téléphone. */
-const PAGE = 'https://dahu-concept.fr/references/mon-flux/';
+export const PAGE = 'https://dahu-concept.fr/references/mon-flux/';
 
 const IOS = Platform.OS === 'ios';
 const PAQUET = 'fr.dahuconcept.monflux';

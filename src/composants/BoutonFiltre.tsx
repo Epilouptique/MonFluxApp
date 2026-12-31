@@ -17,6 +17,7 @@ const ORDRES: [Ordre, string][] = [
   ['anciennes', 'Plus anciennes'],
   ['courtes', 'Plus courtes'],
   ['longues', 'Plus longues'],
+  ['aleatoire', 'Aléatoire'],
 ];
 
 function Choix({ titre, coche, role, onPress }: {
@@ -40,7 +41,7 @@ function Choix({ titre, coche, role, onPress }: {
 }
 
 export default function BoutonFiltre() {
-  const { filtre, changerFiltre } = useEtat();
+  const { filtre, changerFiltre, melanger } = useEtat();
   const marges = useSafeAreaInsets();
   const [ouvert, setOuvert] = useState(false);
   const [sources, setSources] = useState<Plateforme[]>([]);
@@ -94,7 +95,11 @@ export default function BoutonFiltre() {
                 titre={titre}
                 role="radio"
                 coche={ordre === valeur}
-                onPress={() => void changerFiltre({ ordre: valeur, exclues })}
+                onPress={() => {
+                  // Un second appui sur « Aléatoire » mélange à nouveau.
+                  if (valeur === 'aleatoire') melanger();
+                  void changerFiltre({ ordre: valeur, exclues });
+                }}
               />
             ))}
             {choisirSource ? (
