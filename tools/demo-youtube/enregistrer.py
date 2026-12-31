@@ -132,14 +132,14 @@ time.sleep(5)
 couper()
 
 for titre, nom, x in (("Last orders: A farewell to Cluster", "couche", 97),
-                      ("Klaus Nomi, l'alien qui a inspiré David Bowie 👽", "debout", 983)):
+                      ("Klaus Nomi", "debout", 983)):
     if nom == "debout":
         toucher("Les Shorts", "onglet")
         time.sleep(3)
     p = None
     for _ in range(12):  # en grandes vignettes, le titre peut être plus bas dans la liste
-        # l'apostrophe est échappée dans l'arbre d'accessibilité
-        p = trouver(titre) or trouver(titre.replace("'", "&apos;"))
+        # début du titre seulement : apostrophes et émojis sont codés autrement dans l'arbre
+        p = trouver(titre)
         if p:
             break
         shell("input swipe 540 1700 540 900 400")
