@@ -137,8 +137,16 @@ for titre, nom, x in (("Last orders: A farewell to Cluster", "couche", 97),
         toucher("Les Shorts", "onglet")
         time.sleep(3)
     p = None
-    while not p:  # l'apostrophe est échappée dans l'arbre d'accessibilité
-        p = trouver(titre) or trouver(titre.replace("'", "&apos;")) or (nom == "debout" and (540, 1500))
+    for _ in range(12):  # en grandes vignettes, le titre peut être plus bas dans la liste
+        # l'apostrophe est échappée dans l'arbre d'accessibilité
+        p = trouver(titre) or trouver(titre.replace("'", "&apos;"))
+        if p:
+            break
+        shell("input swipe 540 1700 540 900 400")
+        time.sleep(1)
+    if not p:
+        photo("echec-" + nom)
+        sys.exit(f"Introuvable : {titre}")
     shell(f"input tap {p[0]} {p[1]}")
     time.sleep(8)
     photo(nom + "-reduite")
