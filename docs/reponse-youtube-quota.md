@@ -38,6 +38,7 @@ sans mention, fermeture du lecteur à la fin de la vidéo, affichage « Flux ».
 
 **Monté le 31/12/2026** : `C:\Dev\RESSOURCES\monflux\mon-flux-youtube-screencast.mp4` (3 min 22,
 muet, tourné en 1.3.0). Il contient l'adresse du compte de test : ne pas le verser au dépôt.
+Réponse validée par Hugo le 31/12 : elle part dès que la 1.3.2 est en ligne sur le Play Store.
 
 YouTube refuse la lecture aux machines de GitHub (« confirmez que vous n'êtes pas un robot ») : la
 partie importante, la lecture, **se filme sur le Nokia**, avec le compte de test et
