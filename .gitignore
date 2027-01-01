@@ -59,3 +59,13 @@ coverage/
 builds/
 docs/app-store/sources/
 docs/captures-store/
+
+# --- regles ClaudeApp (binaires et secrets) ---
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p8
+*.p12
+builds/
+_livraison/
