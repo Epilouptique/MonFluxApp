@@ -199,7 +199,15 @@ Biélorussie et Russie), localisation anglaise vide supprimée (le français res
 langue), droits relatifs au contenu déclarés (accès à des contenus tiers, YouTube).
 Validation Google : branding et accès aux données `youtube.readonly` validés.
 
-## Version 1.1 — enregistrée dans App Store Connect, non envoyée
+## Version 1.3.2 — envoyée en vérification le 01/01/2027
+
+Build iOS n° 11, depuis le commit 6bfff7f de main. La version 1.1.0 préparée le 26/12 a été
+renommée 1.3.2 ; description, mots-clés, captures et notes d'examen inchangés, les nouveautés
+de la 1.1 complétées par celles des 1.2 et 1.3 (affichage « Flux » par défaut, tri aléatoire,
+boutons hors du lecteur, nouvelle icône, « À regarder » tenu à jour). Publication automatique
+après vérification, note conservée. Les builds 4 à 8 n'ont servi qu'à TestFlight.
+
+## Version 1.1 — jamais envoyée seule, reprise dans la 1.3.2
 
 Textes, captures et notes d'examen saisis le 26/12/2026 dans la version 1.1.0. Reste le build, qui
 portera le numéro 1.2.0 : renommer la version avant de le choisir (`docs/sortie-1.1.md`).

@@ -1,9 +1,10 @@
 # Sortie de la 1.1, pas à pas
 
-**État au 31/12/2026 au soir** : la version à sortir est la 1.3.1, sur les deux systèmes.
-Android envoyé à Google le 31/12, avec la nouvelle icône de fiche (voir `docs/play-store.md`).
-iPhone : build prévu le 1er janvier, à l'ouverture du quota ; la version 1.1.0 d'App Store
-Connect sera renommée 1.3.1.
+**Sortie terminée le 1er janvier 2027.** La 1.3.2 est publiée sur le Play Store (31/12, code 9
+puis 10) et envoyée à Apple le 1er janvier à 12 h 34 : version 1.3.2, build iOS n° 11
+(`89d2d126-3fb5-414e-aea4-16e2bcd7355b`), publication automatique après vérification, note
+conservée, mise à jour immédiate pour tous. Vérification annoncée sous 48 h, mail d'Apple à la
+fin. Les étapes ci-dessous valent pour la prochaine sortie.
 
 Ce qui revient à Hugo, dans l'ordre. Textes à copier, si besoin : `docs/app-store.md`
 (section « Version 1.1 ») et `fastlane/metadata/android/fr-FR/`.
